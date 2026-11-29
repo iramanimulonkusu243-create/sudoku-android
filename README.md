@@ -26,6 +26,7 @@ supported: English, Russian, Spanish, Portuguese (Brazil), French, German,
 Italian, Ukrainian and Belarusian. The default language comes from the system
 and is changed through the native Android app-language settings.
 
+
 The app is free software under the GNU General Public License v3.0 or later.
 The source code is hosted on GitHub, and the project ships the metadata needed
 for distribution on Google Play and F-Droid.
