@@ -17,7 +17,6 @@
     <string name="action_undo">Deshacer</string>
     <string name="action_erase">Borrar</string>
     <string name="action_notes">Notas</string>
-    <string name="action_fast_input">Modo rápido</string>
     <string name="action_hint">Pista</string>
     <string name="action_pause">Pausa</string>
     <string name="action_resume">Reanudar</string>
@@ -27,7 +26,6 @@
 
     <string name="timer_content_description">Tiempo: %1$s</string>
     <string name="number_remaining" tools:ignore="PluralsCandidate">Dígito %1$d, quedan %2$d</string>
-    <string name="number_armed">Dígito %1$d seleccionado</string>
     <string name="number_complete">Dígito %1$d, todos colocados</string>
 
     <string name="cell_empty">Fila %1$d, columna %2$d, vacía</string>
@@ -39,7 +37,7 @@
     <string name="pause_title">En pausa</string>
     <string name="pause_subtitle">Tiempo detenido</string>
     <string name="loading_generating">Generando un sudoku…</string>
-    <string name="win_title">¡Resuelto!</string>
+    <string name="win_title">Resuelto</string>
     <string name="win_new_record">¡Nuevo récord!</string>
     <string name="win_close">Cerrar</string>
 
@@ -60,7 +58,6 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
     <string name="settings_board">Tablero</string>
-    <string name="settings_straight_grid">Líneas rectas de la cuadrícula</string>
     <string name="settings_same_digits">Resaltar los mismos dígitos</string>
     <string name="settings_language_current">Idioma: %1$s</string>
     <string name="settings_language_open">Cambiar idioma</string>

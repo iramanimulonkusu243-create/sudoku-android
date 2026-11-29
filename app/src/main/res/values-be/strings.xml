@@ -17,7 +17,6 @@
     <string name="action_undo">Адмяніць</string>
     <string name="action_erase">Сцерці</string>
     <string name="action_notes">Нататкі</string>
-    <string name="action_fast_input">Хуткі рэжым</string>
     <string name="action_hint">Падказка</string>
     <string name="action_pause">Пауза</string>
     <string name="action_resume">Працягнуць</string>
@@ -27,7 +26,6 @@
 
     <string name="timer_content_description">Час: %1$s</string>
     <string name="number_remaining" tools:ignore="PluralsCandidate">Лічба %1$d, засталося %2$d</string>
-    <string name="number_armed">Лічба %1$d выбрана</string>
     <string name="number_complete">Лічба %1$d, усе расстаўлены</string>
 
     <string name="cell_empty">Радок %1$d, слупок %2$d, пуста</string>
@@ -39,7 +37,7 @@
     <string name="pause_title">Пауза</string>
     <string name="pause_subtitle">Час спынены</string>
     <string name="loading_generating">Генерацыя поля…</string>
-    <string name="win_title">Вырашана!</string>
+    <string name="win_title">Вырашана</string>
     <string name="win_new_record">Новы рэкорд!</string>
     <string name="win_close">Закрыць</string>
 
@@ -60,7 +58,6 @@
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Цёмная</string>
     <string name="settings_board">Поле</string>
-    <string name="settings_straight_grid">Роўныя лініі сеткі</string>
     <string name="settings_same_digits">Падсвятляць аднолькавыя лічбы</string>
     <string name="settings_language_current">Мова: %1$s</string>
     <string name="settings_language_open">Змяніць мову</string>

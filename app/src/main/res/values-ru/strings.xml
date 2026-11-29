@@ -17,7 +17,6 @@
     <string name="action_undo">Отменить</string>
     <string name="action_erase">Стереть</string>
     <string name="action_notes">Заметки</string>
-    <string name="action_fast_input">Быстрый ввод</string>
     <string name="action_hint">Подсказка</string>
     <string name="action_pause">Пауза</string>
     <string name="action_resume">Продолжить</string>
@@ -27,7 +26,6 @@
 
     <string name="timer_content_description">Время: %1$s</string>
     <string name="number_remaining">Цифра %1$d, осталось %2$d</string>
-    <string name="number_armed">Цифра %1$d выбрана</string>
     <string name="number_complete">Цифра %1$d, все расставлены</string>
 
     <string name="cell_empty">Строка %1$d, столбец %2$d, пусто</string>
@@ -39,7 +37,7 @@
     <string name="pause_title">Пауза</string>
     <string name="pause_subtitle">Таймер остановлен</string>
     <string name="loading_generating">Генерация поля…</string>
-    <string name="win_title">Решено!</string>
+    <string name="win_title">Решено</string>
     <string name="win_new_record">Новый рекорд!</string>
     <string name="win_close">Закрыть</string>
 
@@ -60,7 +58,6 @@
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
     <string name="settings_board">Поле</string>
-    <string name="settings_straight_grid">Ровные линии сетки</string>
     <string name="settings_same_digits">Подсвечивать одинаковые цифры</string>
     <string name="settings_language_current">Язык: %1$s</string>
     <string name="settings_language_open">Сменить язык</string>

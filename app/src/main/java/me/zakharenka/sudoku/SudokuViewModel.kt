@@ -38,8 +38,6 @@ data class GameUiState(
     val cells: List<Cell> = emptyList(),
     val selectedIndex: Int? = null,
     val notesMode: Boolean = false,
-    val fastInput: Boolean = false,
-    val armedNumber: Int? = null,
     val showErrors: Boolean = true,
     val mistakes: Int = 0,
     val hintsRemaining: Int = SudokuSession.MAX_HINTS,
@@ -68,13 +66,10 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
     private var timerJob: Job? = null
     private var elapsedMillis = 0L
     private var timerStartedAt = 0L
+    private var uiVisible = false
     private var notesMode = settings.notesMode
-    private var fastInput = settings.fastInput
 
     var themeMode by mutableStateOf(settings.themeMode)
-        private set
-
-    var straightGrid by mutableStateOf(settings.straightGrid)
         private set
 
     var sameHighlight by mutableStateOf(settings.sameHighlight)
@@ -86,7 +81,6 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
     var uiState by mutableStateOf(
         GameUiState(
             notesMode = notesMode,
-            fastInput = fastInput,
             showErrors = showErrorsDefault,
         ),
     )
@@ -98,8 +92,9 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
 
             val current = data.currentGame()
 
-            if (current != null) {
-                restoreGame(current)
+            // Launch straight into play: resume an unfinished game, else start an easy one.
+            if (current != null && !current.solved) {
+                restoreGame(current, startPaused = false)
             } else {
                 startGame(Difficulty.EASY, showErrorsDefault)
             }
@@ -109,11 +104,6 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
     fun updateThemeMode(mode: ThemeMode) {
         themeMode = mode
         settings.themeMode = mode
-    }
-
-    fun updateStraightGrid(enabled: Boolean) {
-        straightGrid = enabled
-        settings.straightGrid = enabled
     }
 
     fun updateSameHighlight(enabled: Boolean) {
@@ -179,19 +169,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         session.select(index)
-
-        val armed = uiState.armedNumber
-        if (!fastInput || armed == null) {
-            refresh()
-            return
-        }
-
-        val outcome = session.enter(armed)
-        if (outcome.changed || outcome.won) {
-            handleOutcome(session, outcome)
-        } else {
-            refresh()
-        }
+        refresh()
     }
 
     fun moveSelection(rowDelta: Int, colDelta: Int) {
@@ -227,14 +205,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
 
-        if (!fastInput) {
-            handleOutcome(session, session.enter(number))
-            return
-        }
-
-        uiState = uiState.copy(
-            armedNumber = if (uiState.armedNumber == number) null else number,
-        )
+        handleOutcome(session, session.enter(number))
     }
 
     fun erase() {
@@ -278,24 +249,6 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         notesMode = session.notesMode
         settings.notesMode = notesMode
         refresh()
-    }
-
-    fun toggleFastInput() {
-        if (uiState.loading || uiState.paused) {
-            return
-        }
-
-        val session = session ?: return
-        if (session.won) {
-            return
-        }
-
-        fastInput = !fastInput
-        settings.fastInput = fastInput
-        uiState = uiState.copy(
-            fastInput = fastInput,
-            armedNumber = if (fastInput) uiState.armedNumber else null,
-        )
     }
 
     fun togglePause() {
@@ -451,7 +404,6 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             cells = emptyList(),
             selectedIndex = null,
             notesMode = notesMode,
-            armedNumber = null,
             mistakes = 0,
             hintsRemaining = SudokuSession.MAX_HINTS,
             elapsedSeconds = 0,
@@ -534,18 +486,12 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         isNewRecord: Boolean = uiState.isNewRecord,
     ) {
         val session = session ?: return
-        val armed = uiState.armedNumber?.takeIf {
-            fastInput && !session.won && session.remaining(it) > 0
-        }
-
         uiState = uiState.copy(
             difficulty = session.difficulty,
             showErrors = session.showErrors,
             cells = session.cells.toList(),
             selectedIndex = session.selected,
             notesMode = session.notesMode,
-            fastInput = fastInput,
-            armedNumber = armed,
             mistakes = session.mistakes,
             hintsRemaining = session.hintsRemaining,
             won = session.won,
@@ -557,8 +503,18 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         )
     }
 
+    /** Called when the launch splash is gone, so hidden time is never counted. */
+    fun onUiVisible() {
+        if (uiVisible) {
+            return
+        }
+
+        uiVisible = true
+        startTimer()
+    }
+
     private fun startTimer() {
-        if (timerJob?.isActive == true) {
+        if (!uiVisible || timerJob?.isActive == true) {
             return
         }
 
@@ -627,7 +583,6 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             cells = restored.cells.toList(),
             selectedIndex = restored.selected,
             notesMode = restored.notesMode,
-            armedNumber = null,
             mistakes = restored.mistakes,
             hintsRemaining = restored.hintsRemaining,
             elapsedSeconds = game.elapsedSeconds,

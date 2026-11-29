@@ -1,4 +1,6 @@
 <p align="center">
+
+> **Modified version (2026-11-29).** This fork changes the original app by Aliaksandr Zakharenka: new interface and system typography, hand-drawn style and fast mode removed, digit animations, new victory panel, direct launch into play. Some of the description below and in `docs/` still refers to the original. Licensed under GPL-3.0-or-later.
   <img src="fastlane/metadata/android/en-US/images/icon.png" width="96" alt="Sudoku app icon">
 </p>
 

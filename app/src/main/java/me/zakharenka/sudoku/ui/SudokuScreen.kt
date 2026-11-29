@@ -1,5 +1,9 @@
 package me.zakharenka.sudoku.ui
 
+import me.zakharenka.sudoku.ui.sketch.SketchIcon.REFRESH
+import me.zakharenka.sudoku.ui.sketch.SketchIcon.PLAY
+import me.zakharenka.sudoku.ui.sketch.SketchIcon.PAUSE
+import androidx.compose.foundation.shape.RoundedCornerShape
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -120,7 +124,7 @@ import me.zakharenka.sudoku.ui.sketch.sketchFill
 import me.zakharenka.sudoku.ui.sketch.sketchLine
 import me.zakharenka.sudoku.ui.sketch.sketchOval
 import me.zakharenka.sudoku.ui.sketch.sketchRect
-import me.zakharenka.sudoku.ui.theme.HandFont
+import me.zakharenka.sudoku.ui.theme.AppFont
 import me.zakharenka.sudoku.ui.theme.SudokuTheme
 
 @Composable
@@ -161,10 +165,6 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
         viewModel.resume()
     }
 
-    BackHandler(enabled = state.won && !winDismissed && !dialogOpen) {
-        dismissedGameId = state.gameId
-    }
-
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -192,51 +192,66 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
-            val isWide = maxWidth >= 900.dp
-            val contentMax = when {
-                isWide -> 1120.dp
-                maxWidth >= 600.dp -> minOf(720.dp, maxWidth * 0.9f)
-                else -> 720.dp
+            val isWide = maxWidth > maxHeight && maxWidth >= 600.dp
+            val contentMax = if (isWide) 1120.dp else 600.dp
+            // Portrait: the grid has priority. The 3×3 keypad is used when it
+            // costs the grid at most 20 dp; otherwise the keys form one tall row.
+            val widthBoard = minOf(maxWidth - 12.dp, contentMax)
+            val boardWithKeypad = maxHeight - KeypadLayoutReserved
+            val useKeypad = isWide || boardWithKeypad >= widthBoard - 20.dp
+            val boardSize = when {
+                isWide -> maxOf(240.dp, minOf(maxHeight - 112.dp, maxWidth * 0.55f))
+                useKeypad -> minOf(widthBoard, boardWithKeypad)
+                else -> maxOf(240.dp, minOf(widthBoard, maxHeight - RowLayoutReserved))
             }
-            val wideBoardMax = maxOf(
-                320.dp,
-                minOf(760.dp, maxWidth * 0.56f, maxHeight - 160.dp),
-            )
 
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .padding(horizontal = 6.dp, vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Header(
-                    isWide = isWide,
                     contentMax = contentMax,
+                    state = state,
                     onRules = { showRules = true },
                     onHistory = {
                         viewModel.openHistory()
                         showHistory = true
                     },
                     onSettings = { showSettings = true },
+                    onTogglePause = viewModel::togglePause,
+                    onNewGame = { showNewGameDialog = true },
                 )
 
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
 
                 GamePanel(
                     state = state,
                     isWide = isWide,
                     contentMax = contentMax,
-                    boardMax = wideBoardMax,
-                    straightGrid = viewModel.straightGrid,
+                    boardSize = boardSize,
+                    keypadColumns = if (useKeypad) 3 else 9,
+                    keyHeight = if (useKeypad) {
+                        if (isWide) 52.dp else 48.dp
+                    } else {
+                        72.dp
+                    },
                     sameHighlight = viewModel.sameHighlight,
-                    winDismissed = winDismissed,
-                    onDismissWin = { dismissedGameId = state.gameId },
                     onNewGameClick = { showNewGameDialog = true },
                     viewModel = viewModel,
                 )
             }
         }
+    }
+
+    if (state.won && !winDismissed && !dialogOpen) {
+        WinPanel(
+            elapsedSeconds = state.elapsedSeconds,
+            onNewGame = { viewModel.newGame() },
+            onDismiss = { dismissedGameId = state.gameId },
+        )
     }
 
     if (showHistory) {
@@ -271,8 +286,6 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
         SettingsDialog(
             themeMode = viewModel.themeMode,
             onThemeModeChange = viewModel::updateThemeMode,
-            straightGrid = viewModel.straightGrid,
-            onStraightGridChange = viewModel::updateStraightGrid,
             sameHighlight = viewModel.sameHighlight,
             onSameHighlightChange = viewModel::updateSameHighlight,
             onExport = viewModel::exportData,
@@ -367,139 +380,81 @@ private fun GamePanel(
     state: GameUiState,
     isWide: Boolean,
     contentMax: Dp,
-    boardMax: Dp,
-    straightGrid: Boolean,
+    boardSize: Dp,
+    keypadColumns: Int,
+    keyHeight: Dp,
     sameHighlight: Boolean,
-    winDismissed: Boolean,
-    onDismissWin: () -> Unit,
     onNewGameClick: () -> Unit,
     viewModel: SudokuViewModel,
 ) {
-    val colors = SudokuTheme.colors
+    val board: @Composable () -> Unit = {
+        BoardBox(
+            state = state,
+            sameHighlight = sameHighlight,
+            onSelect = viewModel::select,
+            onResume = viewModel::resume,
+            modifier = Modifier.size(boardSize),
+        )
+    }
 
-    SketchSurface(
-        modifier = Modifier
-            .widthIn(max = contentMax)
-            .fillMaxWidth(),
-        fill = colors.paperAlt,
-        border = colors.inkSoft,
-        strokeWidth = 1.6.dp,
-        seed = 10,
-        shadow = colors.shadow,
-        contentPadding = PaddingValues(10.dp),
-        contentAlignment = Alignment.TopStart,
-    ) {
-        if (isWide) {
-            Column(Modifier.fillMaxWidth()) {
-                TopToolbar(
-                    difficulty = state.difficulty,
-                    mistakes = state.mistakes,
-                    showErrors = state.showErrors,
-                    elapsedSeconds = state.elapsedSeconds,
-                    paused = state.paused,
-                    enabled = !state.loading && !state.won,
-                    onTogglePause = viewModel::togglePause,
-                    onNewGame = onNewGameClick,
-                )
-
-                Spacer(Modifier.height(10.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    BoardBox(
-                        state = state,
-                        straightGrid = straightGrid,
-                        sameHighlight = sameHighlight,
-                        winDismissed = winDismissed,
-                        onDismissWin = onDismissWin,
-                        onSelect = viewModel::select,
-                        onResume = viewModel::resume,
-                        onNewGame = onNewGameClick,
-                        modifier = Modifier
-                            .width(boardMax)
-                            .aspectRatio(1f),
-                    )
-
-                    GameControls(
-                        state = state,
-                        onNewGameClick = onNewGameClick,
-                        viewModel = viewModel,
-                        boardCellSize = boardMax / 9,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        } else {
-            Column(Modifier.fillMaxWidth()) {
-                TopToolbar(
-                    difficulty = state.difficulty,
-                    mistakes = state.mistakes,
-                    showErrors = state.showErrors,
-                    elapsedSeconds = state.elapsedSeconds,
-                    paused = state.paused,
-                    enabled = !state.loading && !state.won,
-                    onTogglePause = viewModel::togglePause,
-                    onNewGame = onNewGameClick,
-                )
-
-                Spacer(Modifier.height(10.dp))
-
-                BoardBox(
-                    state = state,
-                    straightGrid = straightGrid,
-                    sameHighlight = sameHighlight,
-                    winDismissed = winDismissed,
-                    onDismissWin = onDismissWin,
-                    onSelect = viewModel::select,
-                    onResume = viewModel::resume,
-                    onNewGame = onNewGameClick,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                Spacer(Modifier.height(8.dp))
-
-                GameControls(
-                    state = state,
-                    onNewGameClick = onNewGameClick,
-                    viewModel = viewModel,
-                )
-            }
+    if (isWide) {
+        Row(
+            modifier = Modifier
+                .widthIn(max = contentMax)
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            board()
+            GameControls(
+                state = state,
+                keypadColumns = keypadColumns,
+                keyHeight = keyHeight,
+                viewModel = viewModel,
+                modifier = Modifier.weight(1f),
+            )
         }
+    } else {
+        board()
+        Spacer(Modifier.height(12.dp))
+        GameControls(
+            state = state,
+            keypadColumns = keypadColumns,
+            keyHeight = keyHeight,
+            viewModel = viewModel,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
 @Composable
 private fun GameControls(
     state: GameUiState,
-    onNewGameClick: () -> Unit,
+    keypadColumns: Int,
+    keyHeight: Dp,
     viewModel: SudokuViewModel,
-    boardCellSize: Dp? = null,
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.Center,
+        modifier = modifier.padding(horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        NumberPad(
-            cells = state.cells,
-            enabled = !state.loading && !state.paused && !state.won,
-            onNumber = viewModel::pressPadNumber,
-            boardCellSize = boardCellSize,
-            armedNumber = state.armedNumber,
-        )
-
-        Spacer(Modifier.height(8.dp))
-
         ActionRow(
             state = state,
             onUndo = viewModel::undo,
             onErase = viewModel::erase,
             onNotes = viewModel::toggleNotes,
             onHint = viewModel::hint,
-            onFastInput = viewModel::toggleFastInput,
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        NumberPad(
+            cells = state.cells,
+            enabled = !state.loading && !state.paused && !state.won,
+            onNumber = viewModel::pressPadNumber,
+            columns = keypadColumns,
+            keyHeight = keyHeight,
         )
     }
 }
@@ -507,124 +462,75 @@ private fun GameControls(
 @Composable
 private fun BoardBox(
     state: GameUiState,
-    straightGrid: Boolean,
     sameHighlight: Boolean,
-    winDismissed: Boolean,
-    onDismissWin: () -> Unit,
     onSelect: (Int) -> Unit,
     onResume: () -> Unit,
-    onNewGame: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = SudokuTheme.colors
-
     Box(modifier = modifier.aspectRatio(1f)) {
-        SketchSurface(
-            modifier = Modifier.fillMaxSize(),
-            fill = colors.paperAlt,
-            border = null,
-            strokeWidth = 2.dp,
-            seed = 20,
-            shadow = colors.shadow,
-            straight = straightGrid,
-            contentPadding = PaddingValues(0.dp),
-            contentAlignment = Alignment.TopStart,
-        ) {
-            Box(Modifier.fillMaxSize()) {
-                SudokuBoard(
-                    cells = state.cells,
-                    selectedIndex = state.selectedIndex,
-                    straightGrid = straightGrid,
-                    highlightSameDigits = sameHighlight,
-                    armedNumber = state.armedNumber,
-                    gameId = state.gameId,
-                    enabled = !state.loading && !state.paused && !state.won,
-                    onSelect = onSelect,
-                )
+        SudokuBoard(
+            cells = state.cells,
+            selectedIndex = state.selectedIndex,
+            highlightSameDigits = sameHighlight,
+            gameId = state.gameId,
+            enabled = !state.loading && !state.paused && !state.won,
+            onSelect = onSelect,
+        )
 
-                when {
-                    state.loading -> LoadingOverlay()
-
-                    state.paused -> PauseOverlay(onResume = onResume)
-
-                    state.won && !winDismissed -> WinOverlay(
-                        elapsedSeconds = state.elapsedSeconds,
-                        isNewRecord = state.isNewRecord,
-                        onNewGame = onNewGame,
-                        onDismiss = onDismissWin,
-                    )
-                }
-            }
+        when {
+            state.loading -> LoadingOverlay()
+            state.paused -> PauseOverlay(onResume = onResume)
         }
 
-        SudokuBoardFrame(straightGrid = straightGrid)
+        SudokuBoardFrame()
     }
 }
 
+/** Discreet header: a row of round tool buttons, then the level and the time. */
 @Composable
 private fun Header(
-    isWide: Boolean,
     contentMax: Dp,
+    state: GameUiState,
     onRules: () -> Unit,
     onHistory: () -> Unit,
     onSettings: () -> Unit,
+    onTogglePause: () -> Unit,
+    onNewGame: () -> Unit,
 ) {
-    val colors = SudokuTheme.colors
-    val buttonSize = if (isWide) 44.dp else 40.dp
-    val iconSpacing = if (isWide) 4.dp else 2.dp
-
-    Row(
+    Column(
         modifier = Modifier
             .widthIn(max = contentMax)
-            .fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+            .fillMaxWidth()
+            .padding(horizontal = 6.dp),
     ) {
-        SketchLogo(if (isWide) 56.dp else 50.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            HeaderIconButton(INFO, stringResource(R.string.header_rules), onRules)
+            HeaderIconButton(HISTORY, stringResource(R.string.header_history), onHistory)
+            HeaderIconButton(SETTINGS, stringResource(R.string.header_settings), onSettings)
+            Spacer(Modifier.weight(1f))
+            HeaderIconButton(
+                icon = if (state.paused) PLAY else PAUSE,
+                description = stringResource(
+                    if (state.paused) R.string.action_resume else R.string.action_pause,
+                ),
+                onClick = onTogglePause,
+                enabled = !state.loading && !state.won,
+            )
+            HeaderIconButton(REFRESH, stringResource(R.string.new_game), onNewGame)
+        }
 
-        Spacer(Modifier.width(if (isWide) 12.dp else 8.dp))
+        Spacer(Modifier.height(4.dp))
 
-        BasicText(
-            text = stringResource(R.string.app_name),
-            style = TextStyle(
-                color = colors.ink,
-                fontFamily = HandFont,
-                fontWeight = FontWeight.Bold,
-            ),
-            maxLines = 1,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = 20.sp,
-                maxFontSize = if (isWide) 36.sp else 31.sp,
-                stepSize = 1.sp,
-            ),
-            modifier = Modifier.weight(1f),
-        )
-
-        HeaderIconButton(
-            icon = INFO,
-            description = stringResource(R.string.header_rules),
-            seed = 700,
-            size = buttonSize,
-            onClick = onRules,
-        )
-
-        Spacer(Modifier.width(iconSpacing))
-
-        HeaderIconButton(
-            icon = HISTORY,
-            description = stringResource(R.string.header_history),
-            seed = 703,
-            size = buttonSize,
-            onClick = onHistory,
-        )
-
-        Spacer(Modifier.width(iconSpacing))
-
-        HeaderIconButton(
-            icon = SETTINGS,
-            description = stringResource(R.string.header_settings),
-            seed = 702,
-            size = buttonSize,
-            onClick = onSettings,
+        TopToolbar(
+            difficulty = state.difficulty,
+            mistakes = state.mistakes,
+            showErrors = state.showErrors,
+            elapsedSeconds = state.elapsedSeconds,
+            onNewGame = onNewGame,
         )
     }
 }
@@ -633,94 +539,21 @@ private fun Header(
 private fun HeaderIconButton(
     icon: SketchIcon,
     description: String,
-    seed: Int,
-    size: Dp,
     onClick: () -> Unit,
+    enabled: Boolean = true,
 ) {
     val colors = SudokuTheme.colors
 
     SketchButton(
         onClick = onClick,
-        modifier = Modifier.size(size),
-        fill = colors.paperSunken,
+        modifier = Modifier.size(44.dp),
+        enabled = enabled,
+        fill = colors.paper,
         border = colors.gridLine,
-        seed = seed,
         contentPadding = PaddingValues(0.dp),
         description = description,
     ) {
-        SketchIcon(
-            icon = icon,
-            tint = colors.inkSoft,
-            modifier = Modifier.size(22.dp),
-        )
-    }
-}
-
-@Composable
-private fun SketchLogo(size: Dp) {
-    val colors = SudokuTheme.colors
-
-    SketchSurface(
-        modifier = Modifier.size(size),
-        fill = colors.accentWash,
-        border = colors.ink,
-        strokeWidth = 1.6.dp,
-        seed = 710,
-        shadow = colors.shadow,
-        contentPadding = PaddingValues(0.dp),
-    ) {
-        Canvas(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(6.dp),
-        ) {
-            val cell = this.size.width / 3f
-
-            for (index in 1..2) {
-                val offset = index * cell
-                sketchLine(
-                    start = Offset(offset, 0f),
-                    end = Offset(offset, this.size.height),
-                    color = colors.ink,
-                    strokeWidth = 1.dp.toPx(),
-                    seed = 720 + index,
-                    wobble = 0.7.dp.toPx(),
-                )
-                sketchLine(
-                    start = Offset(0f, offset),
-                    end = Offset(this.size.width, offset),
-                    color = colors.ink,
-                    strokeWidth = 1.dp.toPx(),
-                    seed = 730 + index,
-                    wobble = 0.7.dp.toPx(),
-                )
-            }
-
-            sketchFill(
-                topLeft = Offset(cell, cell),
-                size = Size(cell, cell),
-                color = colors.paperAlt,
-                seed = 740,
-                wobble = 0.8.dp.toPx(),
-            )
-            sketchRect(
-                topLeft = Offset(cell, cell),
-                size = Size(cell, cell),
-                color = colors.ink,
-                strokeWidth = 1.2.dp.toPx(),
-                seed = 741,
-                wobble = 0.7.dp.toPx(),
-            )
-        }
-
-        Text(
-            text = "9",
-            color = colors.ink,
-            fontSize = 24.sp,
-            fontFamily = HandFont,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.align(Alignment.Center),
-        )
+        SketchIcon(icon = icon, tint = colors.inkSoft, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -841,7 +674,7 @@ private fun DialogHeader(
             text = title,
             style = TextStyle(
                 color = colors.ink,
-                fontFamily = HandFont,
+                fontFamily = AppFont,
                 fontWeight = FontWeight.Bold,
             ),
             maxLines = 1,
@@ -924,7 +757,7 @@ private fun RecordsDialog(
             ),
             color = colors.inkSoft,
             fontSize = 13.sp,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
             lineHeight = 18.sp,
         )
 
@@ -943,7 +776,7 @@ private fun RecordsDialog(
                         text = stringResource(difficulty.labelRes()),
                         color = colors.inkSoft,
                         fontSize = 20.sp,
-                        fontFamily = HandFont,
+                        fontFamily = AppFont,
                     )
                     Text(
                         text = stringResource(
@@ -952,14 +785,14 @@ private fun RecordsDialog(
                         ),
                         color = colors.inkSoft.copy(alpha = 0.7f),
                         fontSize = 14.sp,
-                        fontFamily = HandFont,
+                        fontFamily = AppFont,
                     )
                 }
                 Text(
                     text = record.bestSeconds?.let(::formatTime) ?: "—",
                     color = colors.accent,
                     fontSize = 23.sp,
-                    fontFamily = HandFont,
+                    fontFamily = AppFont,
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -991,7 +824,7 @@ private fun ModeButton(
             text = label,
             color = if (active) colors.accent else colors.inkSoft,
             fontSize = 16.sp,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
             maxLines = 2,
             textAlign = TextAlign.Center,
@@ -1028,8 +861,6 @@ private fun HistoryDialog(
             HeaderIconButton(
                 icon = TROPHY,
                 description = stringResource(R.string.header_records),
-                seed = 808,
-                size = 44.dp,
                 onClick = onRecords,
             )
         },
@@ -1039,7 +870,7 @@ private fun HistoryDialog(
                 text = stringResource(R.string.history_empty),
                 color = colors.inkSoft,
                 fontSize = 17.sp,
-                fontFamily = HandFont,
+                fontFamily = AppFont,
             )
             return@SketchDialog
         }
@@ -1088,7 +919,7 @@ private fun HistoryDateHeader(date: LocalDate, formatter: DateTimeFormatter) {
         text = date.format(formatter),
         color = SudokuTheme.colors.inkSoft,
         fontSize = 15.sp,
-        fontFamily = HandFont,
+        fontFamily = AppFont,
         fontWeight = FontWeight.Bold,
         letterSpacing = 0.6.sp,
         modifier = Modifier.padding(top = 12.dp, bottom = 6.dp),
@@ -1138,7 +969,7 @@ private fun HistoryRow(
                     text = stringResource(game.difficulty.labelRes()),
                     color = colors.ink,
                     fontSize = 18.sp,
-                    fontFamily = HandFont,
+                    fontFamily = AppFont,
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(Modifier.width(6.dp))
@@ -1149,7 +980,7 @@ private fun HistoryRow(
                         text = stringResource(R.string.history_current),
                         color = colors.accent,
                         fontSize = 13.sp,
-                        fontFamily = HandFont,
+                        fontFamily = AppFont,
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -1161,7 +992,7 @@ private fun HistoryRow(
                 ),
                 color = colors.inkSoft,
                 fontSize = 13.sp,
-                fontFamily = HandFont,
+                fontFamily = AppFont,
                 lineHeight = 17.sp,
             )
             Text(
@@ -1178,7 +1009,7 @@ private fun HistoryRow(
                 },
                 color = colors.inkSoft,
                 fontSize = 13.sp,
-                fontFamily = HandFont,
+                fontFamily = AppFont,
                 lineHeight = 17.sp,
             )
             Row(
@@ -1193,7 +1024,7 @@ private fun HistoryRow(
                     ),
                     color = colors.accent,
                     fontSize = 13.sp,
-                    fontFamily = HandFont,
+                    fontFamily = AppFont,
                     fontWeight = FontWeight.Bold,
                 )
                 if (statsText.isNotEmpty()) {
@@ -1202,7 +1033,7 @@ private fun HistoryRow(
                         text = statsText,
                         color = colors.inkSoft,
                         fontSize = 13.sp,
-                        fontFamily = HandFont,
+                        fontFamily = AppFont,
                         textAlign = TextAlign.End,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -1248,7 +1079,7 @@ private fun PuzzleThumbnail(
         val strongWidth = 1.3.dp.toPx()
         val textStyle = TextStyle(
             color = colors.ink,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
             fontSize = with(density) { (cell * 0.78f).toSp() },
         )
@@ -1329,7 +1160,7 @@ private fun RulesDialog(onDismiss: () -> Unit) {
             text = stringResource(R.string.rules_text),
             color = colors.inkSoft,
             fontSize = 17.sp,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
             lineHeight = 24.sp,
         )
     }
@@ -1344,7 +1175,7 @@ private fun RuleLine(text: String) {
             text = "•",
             color = colors.accent,
             fontSize = 20.sp,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.width(8.dp))
@@ -1352,7 +1183,7 @@ private fun RuleLine(text: String) {
             text = text,
             color = colors.ink,
             fontSize = 18.sp,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
             lineHeight = 24.sp,
         )
     }
@@ -1362,8 +1193,6 @@ private fun RuleLine(text: String) {
 private fun SettingsDialog(
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
-    straightGrid: Boolean,
-    onStraightGridChange: (Boolean) -> Unit,
     sameHighlight: Boolean,
     onSameHighlightChange: (Boolean) -> Unit,
     onExport: (Uri, (DataTransferResult) -> Unit) -> Unit,
@@ -1417,6 +1246,7 @@ private fun SettingsDialog(
                 border = colors.gridLine,
                 active = active,
                 seed = 830 + index,
+                shape = RoundedCornerShape(16.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 Row(
@@ -1429,7 +1259,7 @@ private fun SettingsDialog(
                         text = stringResource(mode.labelRes()),
                         color = if (active) colors.accent else colors.ink,
                         fontSize = 19.sp,
-                        fontFamily = HandFont,
+                        fontFamily = AppFont,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                     )
                 }
@@ -1439,15 +1269,6 @@ private fun SettingsDialog(
         }
 
         SectionLabel(stringResource(R.string.settings_board))
-
-        SettingsCheckRow(
-            label = stringResource(R.string.settings_straight_grid),
-            checked = straightGrid,
-            seed = 835,
-            onToggle = { onStraightGridChange(!straightGrid) },
-        )
-
-        Spacer(Modifier.height(6.dp))
 
         SettingsCheckRow(
             label = stringResource(R.string.settings_same_digits),
@@ -1462,7 +1283,7 @@ private fun SettingsDialog(
             text = stringResource(R.string.settings_language_current, currentLanguage),
             color = colors.ink,
             fontSize = 18.sp,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
             modifier = Modifier.padding(top = 16.dp),
         )
 
@@ -1512,7 +1333,7 @@ private fun SettingsDialog(
                         text = stringResource(R.string.settings_import_confirm),
                         color = colors.danger,
                         fontSize = 17.sp,
-                        fontFamily = HandFont,
+                        fontFamily = AppFont,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                     )
@@ -1540,7 +1361,7 @@ private fun SettingsDialog(
                                 text = stringResource(R.string.settings_import_yes),
                                 color = colors.danger,
                                 fontSize = 17.sp,
-                                fontFamily = HandFont,
+                                fontFamily = AppFont,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
@@ -1556,7 +1377,7 @@ private fun SettingsDialog(
                                 text = stringResource(R.string.settings_import_no),
                                 color = colors.inkSoft,
                                 fontSize = 17.sp,
-                                fontFamily = HandFont,
+                                fontFamily = AppFont,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
@@ -1577,7 +1398,7 @@ private fun SettingsDialog(
                     colors.danger
                 },
                 fontSize = 17.sp,
-                fontFamily = HandFont,
+                fontFamily = AppFont,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
@@ -1590,7 +1411,7 @@ private fun SettingsDialog(
             text = stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME),
             color = colors.inkSoft,
             fontSize = 17.sp,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
         )
 
         Spacer(Modifier.height(10.dp))
@@ -1654,7 +1475,7 @@ private fun NewGameDialog(
             text = stringResource(R.string.new_game_confirm),
             color = colors.inkSoft,
             fontSize = 17.sp,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
             lineHeight = 24.sp,
         )
 
@@ -1672,6 +1493,7 @@ private fun NewGameDialog(
                 border = colors.gridLine,
                 active = active,
                 seed = 870 + index,
+                shape = RoundedCornerShape(16.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 Row(
@@ -1685,14 +1507,14 @@ private fun NewGameDialog(
                             text = stringResource(difficulty.labelRes()),
                             color = if (active) colors.accent else colors.ink,
                             fontSize = 19.sp,
-                            fontFamily = HandFont,
+                            fontFamily = AppFont,
                             fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                         )
                         Text(
                             text = stringResource(difficulty.noteRes()),
                             color = colors.inkSoft,
                             fontSize = 14.sp,
-                            fontFamily = HandFont,
+                            fontFamily = AppFont,
                         )
                     }
                 }
@@ -1714,7 +1536,7 @@ private fun NewGameDialog(
             text = stringResource(R.string.new_game_show_errors_note),
             color = colors.inkSoft,
             fontSize = 13.sp,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
             lineHeight = 18.sp,
             modifier = Modifier.padding(start = 32.dp, top = 4.dp, end = 4.dp),
         )
@@ -1740,7 +1562,7 @@ private fun NewGameDialog(
                     text = stringResource(R.string.new_game_start),
                     color = colors.accent,
                     fontSize = 18.sp,
-                    fontFamily = HandFont,
+                    fontFamily = AppFont,
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -1759,7 +1581,7 @@ private fun NewGameDialog(
                     text = stringResource(R.string.new_game_cancel),
                     color = colors.inkSoft,
                     fontSize = 18.sp,
-                    fontFamily = HandFont,
+                    fontFamily = AppFont,
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -1775,7 +1597,7 @@ private fun SectionLabel(text: String) {
         text = text,
         color = colors.inkSoft,
         fontSize = 14.sp,
-        fontFamily = HandFont,
+        fontFamily = AppFont,
         fontWeight = FontWeight.Bold,
         letterSpacing = 1.sp,
         modifier = Modifier.padding(top = 16.dp, bottom = 6.dp),
@@ -1868,6 +1690,7 @@ private fun SettingsCheckRow(
         border = colors.gridLine,
         active = checked,
         seed = seed,
+        shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Row(
@@ -1880,7 +1703,7 @@ private fun SettingsCheckRow(
                 text = label,
                 color = if (checked) colors.accent else colors.ink,
                 fontSize = 19.sp,
-                fontFamily = HandFont,
+                fontFamily = AppFont,
                 fontWeight = if (checked) FontWeight.Bold else FontWeight.Normal,
             )
         }
@@ -1918,7 +1741,7 @@ private fun SettingsActionButton(
                 text = label,
                 color = colors.ink,
                 fontSize = 16.sp,
-                fontFamily = HandFont,
+                fontFamily = AppFont,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -1944,6 +1767,10 @@ private fun Difficulty.noteRes(): Int = when (this) {
     Difficulty.HARD -> R.string.difficulty_hard_note
     Difficulty.EXPERT -> R.string.difficulty_expert_note
 }
+
+/** Height taken by everything except the grid, for each portrait keypad layout. */
+private val KeypadLayoutReserved = 360.dp
+private val RowLayoutReserved = 272.dp
 
 private const val APP_LOCALE_SETTINGS_ACTION = "android.settings.APP_LOCALE_SETTINGS"
 private const val DEVELOPER_WEBSITE = "https://zakharenka.me"

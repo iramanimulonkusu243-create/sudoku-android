@@ -1,10 +1,16 @@
 package me.zakharenka.sudoku.ui
 
+import me.zakharenka.sudoku.ui.sketch.SketchIcon.CHECK
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -26,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -45,22 +49,16 @@ import me.zakharenka.sudoku.R
 import me.zakharenka.sudoku.game.Cell
 import me.zakharenka.sudoku.game.Difficulty
 import me.zakharenka.sudoku.game.formatTime
-import me.zakharenka.sudoku.ui.sketch.HandwrittenDigit
 import me.zakharenka.sudoku.ui.sketch.SketchButton
 import me.zakharenka.sudoku.ui.sketch.SketchIcon
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.CLOCK
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.ERASE
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.FAST_INPUT
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.HINT
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.NOTES
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.PAUSE
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.PLAY
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.REFRESH
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.TROPHY
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.UNDO
 import me.zakharenka.sudoku.ui.sketch.SketchSpinner
 import me.zakharenka.sudoku.ui.sketch.SketchSurface
-import me.zakharenka.sudoku.ui.theme.HandFont
+import me.zakharenka.sudoku.ui.theme.AppFont
 import me.zakharenka.sudoku.ui.theme.SudokuTheme
 
 @Composable
@@ -69,16 +67,8 @@ fun TopToolbar(
     mistakes: Int,
     showErrors: Boolean,
     elapsedSeconds: Long,
-    paused: Boolean,
-    enabled: Boolean,
-    onTogglePause: () -> Unit,
     onNewGame: () -> Unit,
 ) {
-    val colors = SudokuTheme.colors
-    val pauseDescription = stringResource(
-        if (paused) R.string.action_resume else R.string.action_pause,
-    )
-    val newGameDescription = stringResource(R.string.new_game)
     val time = formatTime(elapsedSeconds)
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
@@ -86,11 +76,7 @@ fun TopToolbar(
         with(density) {
             textMeasurer.measure(
                 text = "00:00",
-                style = TextStyle(
-                    fontFamily = HandFont,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                ),
+                style = TextStyle(fontFamily = AppFont, fontSize = 18.sp),
             ).size.width.toDp() + 4.dp
         }
     }
@@ -102,75 +88,26 @@ fun TopToolbar(
         stringResource(difficulty.labelRes()) + ", " +
             stringResource(R.string.timer_content_description, time)
     }
+
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 32.dp)
+            .semantics { contentDescription = statsDescription },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        SketchSurface(
-            modifier = Modifier
-                .weight(1f)
-                .heightIn(min = 52.dp)
-                .semantics { contentDescription = statsDescription },
-            fill = colors.paperSunken,
-            border = colors.gridLine,
-            seed = 300,
-            shadow = colors.shadow,
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                DifficultyTitle(
-                    difficulty = difficulty,
-                    onNewGame = onNewGame,
-                    modifier = Modifier.weight(1f),
-                )
+        DifficultyTitle(
+            difficulty = difficulty,
+            onNewGame = onNewGame,
+            modifier = Modifier.weight(1f),
+        )
 
-                if (showErrors) {
-                    MistakesCounter(mistakes = mistakes)
-                    Spacer(Modifier.width(6.dp))
-                }
-
-                TimerValue(time = time, minWidth = timerMinWidth)
-            }
+        if (showErrors) {
+            MistakesCounter(mistakes = mistakes)
+            Spacer(Modifier.width(16.dp))
         }
 
-        SketchButton(
-            onClick = onTogglePause,
-            modifier = Modifier
-                .size(52.dp)
-                .semantics { contentDescription = pauseDescription },
-            enabled = enabled,
-            fill = colors.paperSunken,
-            border = colors.accent,
-            seed = 301,
-            contentPadding = PaddingValues(0.dp),
-        ) {
-            SketchIcon(
-                icon = if (paused) PLAY else PAUSE,
-                tint = colors.accent,
-                modifier = Modifier.size(28.dp),
-            )
-        }
-
-        SketchButton(
-            onClick = onNewGame,
-            modifier = Modifier
-                .size(52.dp)
-                .semantics { contentDescription = newGameDescription },
-            fill = colors.paperSunken,
-            border = colors.gridLine,
-            seed = 302,
-            contentPadding = PaddingValues(0.dp),
-        ) {
-            SketchIcon(
-                icon = REFRESH,
-                tint = colors.inkSoft,
-                modifier = Modifier.size(28.dp),
-            )
-        }
+        TimerValue(time = time, minWidth = timerMinWidth)
     }
 }
 
@@ -190,7 +127,7 @@ private fun DifficultyTitle(
         text = stringResource(difficulty.labelRes()),
         style = TextStyle(
             color = colors.ink,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
             platformStyle = PlatformTextStyle(includeFontPadding = false),
         ),
@@ -213,7 +150,7 @@ private fun MistakesCounter(mistakes: Int) {
             text = "×",
             color = colors.danger,
             fontSize = 20.sp,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
             style = ToolbarTextStyle,
         )
@@ -222,7 +159,7 @@ private fun MistakesCounter(mistakes: Int) {
             text = mistakes.toString(),
             color = colors.accent,
             fontSize = 18.sp,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
             style = ToolbarTextStyle,
         )
@@ -244,7 +181,7 @@ private fun TimerValue(time: String, minWidth: Dp) {
             text = time,
             color = colors.accent,
             fontSize = 18.sp,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
             style = ToolbarTextStyle,
             maxLines = 1,
@@ -258,8 +195,8 @@ fun NumberPad(
     cells: List<Cell>,
     enabled: Boolean,
     onNumber: (Int) -> Unit,
-    boardCellSize: Dp? = null,
-    armedNumber: Int? = null,
+    columns: Int,
+    keyHeight: Dp,
 ) {
     val colors = SudokuTheme.colors
     val counts = remember(cells) {
@@ -271,72 +208,64 @@ fun NumberPad(
         }
         result
     }
-    val spacing = 4.dp
-    val countSize = with(LocalDensity.current) { 14.dp.toSp() }
+    val spacing = if (columns == 3) 8.dp else 4.dp
+    val countSize = with(LocalDensity.current) { 12.dp.toSp() }
 
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val buttonWidth = (maxWidth - spacing * 8) / 9
-        val cellSize = minOf(boardCellSize ?: (maxWidth / 9), buttonWidth / 0.66f)
-        val digitHeight = cellSize * 0.66f
-        val buttonHeight = maxOf(52.dp, digitHeight + 20.dp)
+    Column(
+        modifier = Modifier
+            .widthIn(max = 520.dp)
+            .fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(spacing),
+    ) {
+        (1..9).chunked(columns).forEach { numbers ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(spacing),
+            ) {
+                numbers.forEach { number ->
+                    val remaining = (9 - counts[number]).coerceAtLeast(0)
+                    val complete = remaining == 0
+                    val description = if (complete) {
+                        stringResource(R.string.number_complete, number)
+                    } else {
+                        stringResource(R.string.number_remaining, number, remaining)
+                    }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(spacing),
-        ) {
-            for (number in 1..9) {
-                val remaining = (9 - counts[number]).coerceAtLeast(0)
-                val complete = remaining == 0
-                val armed = armedNumber == number
-                val description = when {
-                    armed -> stringResource(R.string.number_armed, number)
-                    complete -> stringResource(R.string.number_complete, number)
-                    else -> stringResource(R.string.number_remaining, number, remaining)
-                }
-
-                SketchButton(
-                    onClick = { onNumber(number) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(buttonHeight),
-                    enabled = enabled && !complete,
-                    fill = colors.paperSunken,
-                    border = colors.gridLine,
-                    active = armed,
-                    seed = 400 + number,
-                    contentPadding = PaddingValues(2.dp),
-                    description = description,
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
+                    SketchButton(
+                        onClick = { onNumber(number) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(keyHeight),
+                        enabled = enabled && !complete,
+                        fill = colors.paperSunken,
+                        border = colors.gridLine,
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(0.dp),
+                        description = description,
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(digitHeight)
-                                .clipToBounds(),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            HandwrittenDigit(
-                                value = number,
-                                color = colors.accent,
-                                seed = 9_000 + number,
-                                modifier = Modifier.requiredSize(cellSize),
-                                boxFraction = 0.66f,
+                        if (columns == 3) {
+                            DigitText(value = number, color = colors.accent, size = 30.dp)
+                            Text(
+                                text = remaining.toString(),
+                                color = colors.inkSoft,
+                                fontSize = countSize,
+                                fontFamily = AppFont,
+                                modifier = Modifier
+                                    .align(Alignment.CenterEnd)
+                                    .padding(end = 12.dp),
                             )
+                        } else {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                DigitText(value = number, color = colors.accent, size = 30.dp)
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = remaining.toString(),
+                                    color = colors.inkSoft,
+                                    fontSize = countSize,
+                                    fontFamily = AppFont,
+                                )
+                            }
                         }
-                        Text(
-                            text = remaining.toString(),
-                            color = colors.ink,
-                            fontSize = countSize,
-                            fontFamily = HandFont,
-                            fontWeight = FontWeight.Bold,
-                            lineHeight = countSize * 1.15f,
-                            maxLines = 1,
-                            modifier = Modifier.padding(top = 1.dp),
-                        )
                     }
                 }
             }
@@ -344,6 +273,7 @@ fun NumberPad(
     }
 }
 
+/** Undo, Erase, Notes and Hint: always one row, in this order. */
 @Composable
 fun ActionRow(
     state: GameUiState,
@@ -351,162 +281,110 @@ fun ActionRow(
     onErase: () -> Unit,
     onNotes: () -> Unit,
     onHint: () -> Unit,
-    onFastInput: () -> Unit,
 ) {
     val locked = state.loading || state.paused || state.won
-    val fontScale = LocalDensity.current.fontScale.coerceIn(1f, 2f)
-    val gap = 6.dp
-    val buttonHeight = (54f + (fontScale - 1f) * 18f).dp
-    val actions = listOf(
-        ActionSpec(
+
+    Row(
+        modifier = Modifier
+            .widthIn(max = 520.dp)
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        ActionButton(
             icon = UNDO,
             label = stringResource(R.string.action_undo),
             enabled = !locked && state.canUndo,
-            seed = 500,
             onClick = onUndo,
-        ),
-        ActionSpec(
+            modifier = Modifier.weight(1f),
+        )
+        ActionButton(
             icon = ERASE,
             label = stringResource(R.string.action_erase),
             enabled = !locked && state.canErase,
-            seed = 501,
             onClick = onErase,
-        ),
-        ActionSpec(
+            modifier = Modifier.weight(1f),
+        )
+        ActionButton(
             icon = NOTES,
             label = stringResource(R.string.action_notes),
             enabled = !locked,
             active = state.notesMode,
-            seed = 502,
             onClick = onNotes,
-        ),
-        ActionSpec(
-            icon = FAST_INPUT,
-            label = stringResource(R.string.action_fast_input),
-            enabled = !locked,
-            active = state.fastInput,
-            seed = 504,
-            onClick = onFastInput,
-        ),
-        ActionSpec(
+            modifier = Modifier.weight(1f),
+        )
+        ActionButton(
             icon = HINT,
             label = stringResource(R.string.action_hint),
             enabled = !locked && state.hintsRemaining > 0,
             badge = state.hintsRemaining.toString(),
-            seed = 503,
             onClick = onHint,
-        ),
-    )
-
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = if (maxWidth >= 600.dp) 5 else 3
-        val actionWidth = (maxWidth - gap * (columns - 1)) / columns
-
-        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-            actions.chunked(columns).forEach { rowActions ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(
-                        gap,
-                        Alignment.CenterHorizontally,
-                    ),
-                ) {
-                    rowActions.forEach { action ->
-                        ActionButton(
-                            icon = action.icon,
-                            label = action.label,
-                            enabled = action.enabled,
-                            height = buttonHeight,
-                            modifier = Modifier.width(actionWidth),
-                            active = action.active,
-                            badge = action.badge,
-                            seed = action.seed,
-                            onClick = action.onClick,
-                        )
-                    }
-                }
-            }
-        }
+            modifier = Modifier.weight(1f),
+        )
     }
 }
-
-private data class ActionSpec(
-    val icon: SketchIcon,
-    val label: String,
-    val enabled: Boolean,
-    val active: Boolean = false,
-    val badge: String? = null,
-    val seed: Int,
-    val onClick: () -> Unit,
-)
 
 @Composable
 private fun ActionButton(
     icon: SketchIcon,
     label: String,
     enabled: Boolean,
-    height: Dp,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
     active: Boolean = false,
     badge: String? = null,
-    seed: Int,
-    onClick: () -> Unit,
 ) {
     val colors = SudokuTheme.colors
     val contentColor = if (active) colors.accent else colors.inkSoft
-    val badgeFontSize = with(LocalDensity.current) { 14.dp.toSp() }
+    val labelSize = with(LocalDensity.current) { 12.dp.toSp() }
+    val description = if (badge == null) label else "$label $badge"
 
-    SketchButton(
-        onClick = onClick,
-        modifier = modifier.height(height),
-        enabled = enabled,
-        fill = colors.paperSunken,
-        border = colors.gridLine,
-        active = active,
-        seed = seed,
-        contentPadding = PaddingValues(2.dp),
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.fillMaxSize()) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier.align(Alignment.Center),
+        Box {
+            SketchButton(
+                onClick = onClick,
+                modifier = Modifier
+                    .size(56.dp)
+                    .semantics { selected = active },
+                enabled = enabled,
+                fill = colors.paperSunken,
+                border = colors.gridLine,
+                active = active,
+                contentPadding = PaddingValues(0.dp),
+                description = description,
             ) {
-                SketchIcon(
-                    icon = icon,
-                    tint = contentColor,
-                    modifier = Modifier.size(28.dp),
-                )
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    text = label,
-                    color = contentColor,
-                    style = TextStyle(
-                        fontFamily = HandFont,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                    maxLines = 1,
-                    textAlign = TextAlign.Center,
-                    autoSize = TextAutoSize.StepBased(
-                        minFontSize = 8.sp,
-                        maxFontSize = 14.sp,
-                        stepSize = 0.5.sp,
-                    ),
-                )
+                SketchIcon(icon = icon, tint = contentColor, modifier = Modifier.size(28.dp))
             }
             if (badge != null) {
-                Text(
-                    text = badge,
-                    color = colors.ink,
-                    fontSize = badgeFontSize,
-                    fontFamily = HandFont,
-                    fontWeight = FontWeight.Bold,
+                Box(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(top = 1.dp, end = 3.dp),
-                )
+                        .size(20.dp)
+                        .background(colors.accent, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = badge,
+                        color = colors.paper,
+                        fontSize = labelSize,
+                        fontFamily = AppFont,
+                        fontWeight = FontWeight.Bold,
+                        style = ToolbarTextStyle,
+                    )
+                }
             }
         }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = label,
+            color = contentColor,
+            fontSize = labelSize,
+            fontFamily = AppFont,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+        )
     }
 }
 
@@ -524,7 +402,7 @@ fun LoadingOverlay() {
             text = stringResource(R.string.loading_generating),
             color = colors.inkSoft,
             fontSize = 19.sp,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
         )
     }
 }
@@ -538,7 +416,7 @@ fun PauseOverlay(onResume: () -> Unit) {
             text = stringResource(R.string.pause_title),
             style = TextStyle(
                 color = colors.ink,
-                fontFamily = HandFont,
+                fontFamily = AppFont,
                 fontWeight = FontWeight.Bold,
             ),
             maxLines = 1,
@@ -553,7 +431,7 @@ fun PauseOverlay(onResume: () -> Unit) {
             text = stringResource(R.string.pause_subtitle),
             color = colors.inkSoft,
             fontSize = 16.sp,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
         )
         Spacer(Modifier.height(18.dp))
         OverlayButton(
@@ -565,77 +443,101 @@ fun PauseOverlay(onResume: () -> Unit) {
     }
 }
 
+/** Centered victory panel: success mark, title, solving time and two buttons. */
 @Composable
-fun WinOverlay(
+fun WinPanel(
     elapsedSeconds: Long,
-    isNewRecord: Boolean,
     onNewGame: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val colors = SudokuTheme.colors
 
-    BoardOverlay {
-        SketchIcon(
-            icon = TROPHY,
-            tint = colors.accent,
-            modifier = Modifier.size(50.dp),
-        )
-        Spacer(Modifier.height(6.dp))
-        BasicText(
-            text = stringResource(R.string.win_title),
-            style = TextStyle(
-                color = colors.success,
-                fontFamily = HandFont,
-                fontWeight = FontWeight.Bold,
-            ),
-            maxLines = 1,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = 24.sp,
-                maxFontSize = 38.sp,
-                stepSize = 1.sp,
-            ),
-        )
-        Spacer(Modifier.height(2.dp))
-        BasicText(
-            text = formatTime(elapsedSeconds),
-            style = TextStyle(
-                color = colors.ink,
-                fontFamily = HandFont,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.5.sp,
-            ),
-            maxLines = 1,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = 20.sp,
-                maxFontSize = 28.sp,
-                stepSize = 1.sp,
-            ),
-        )
-        if (isNewRecord) {
-            Spacer(Modifier.height(4.dp))
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 360.dp)
+                .fillMaxWidth()
+                .background(colors.paperAlt, RoundedCornerShape(16.dp))
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .background(colors.success.copy(alpha = 0.14f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                SketchIcon(
+                    icon = CHECK,
+                    tint = colors.success,
+                    modifier = Modifier.size(32.dp),
+                    strokeWidth = 3.dp,
+                )
+            }
+            Spacer(Modifier.height(16.dp))
             Text(
-                text = stringResource(R.string.win_new_record),
-                color = colors.accent,
-                fontSize = 17.sp,
-                fontFamily = HandFont,
-                fontWeight = FontWeight.Bold,
+                text = stringResource(R.string.win_title),
+                color = colors.ink,
+                fontSize = 28.sp,
+                fontFamily = AppFont,
+                fontWeight = FontWeight.SemiBold,
             )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = formatTime(elapsedSeconds),
+                color = colors.inkSoft,
+                fontSize = 22.sp,
+                fontFamily = AppFont,
+            )
+            Spacer(Modifier.height(24.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                WinButton(
+                    text = stringResource(R.string.new_game),
+                    primary = true,
+                    onClick = onNewGame,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+                WinButton(
+                    text = stringResource(R.string.win_close),
+                    primary = false,
+                    onClick = onDismiss,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+            }
         }
-        Spacer(Modifier.height(18.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OverlayButton(
-                text = stringResource(R.string.new_game),
-                primary = true,
-                seed = 601,
-                onClick = onNewGame,
-            )
-            OverlayButton(
-                text = stringResource(R.string.win_close),
-                primary = false,
-                seed = 602,
-                onClick = onDismiss,
-            )
-        }
+    }
+}
+
+@Composable
+private fun WinButton(
+    text: String,
+    primary: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = SudokuTheme.colors
+
+    SketchButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 52.dp),
+        fill = if (primary) colors.accent else colors.paperSunken,
+        border = if (primary) colors.accent else colors.gridLine,
+        shape = RoundedCornerShape(10.dp),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+    ) {
+        Text(
+            text = text,
+            color = if (primary) colors.paper else colors.ink,
+            fontSize = 15.sp,
+            fontFamily = AppFont,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -681,7 +583,7 @@ fun OverlayButton(
             text = text,
             color = if (primary) colors.accent else colors.inkSoft,
             fontSize = 18.sp,
-            fontFamily = HandFont,
+            fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
         )
     }

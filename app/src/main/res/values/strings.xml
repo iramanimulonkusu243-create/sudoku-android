@@ -17,7 +17,6 @@
     <string name="action_undo">Undo</string>
     <string name="action_erase">Erase</string>
     <string name="action_notes">Notes</string>
-    <string name="action_fast_input">Fast mode</string>
     <string name="action_hint">Hint</string>
     <string name="action_pause">Pause</string>
     <string name="action_resume">Resume</string>
@@ -27,7 +26,6 @@
 
     <string name="timer_content_description">Time: %1$s</string>
     <string name="number_remaining" tools:ignore="PluralsCandidate">Digit %1$d, %2$d left</string>
-    <string name="number_armed">Digit %1$d selected</string>
     <string name="number_complete">Digit %1$d, all placed</string>
 
     <string name="cell_empty">Row %1$d, column %2$d, empty</string>
@@ -39,7 +37,7 @@
     <string name="pause_title">Paused</string>
     <string name="pause_subtitle">Timer stopped</string>
     <string name="loading_generating">Generating a puzzle…</string>
-    <string name="win_title">Solved!</string>
+    <string name="win_title">Solved</string>
     <string name="win_new_record">New record!</string>
     <string name="win_close">Close</string>
 
@@ -60,7 +58,6 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="settings_board">Board</string>
-    <string name="settings_straight_grid">Straight grid lines</string>
     <string name="settings_same_digits">Highlight same digits</string>
     <string name="settings_language_current">Language: %1$s</string>
     <string name="settings_language_open">Change language</string>

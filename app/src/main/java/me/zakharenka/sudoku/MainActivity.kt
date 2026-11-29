@@ -1,5 +1,8 @@
 package me.zakharenka.sudoku
 
+import android.view.ViewTreeObserver
+import android.view.View
+import android.os.SystemClock
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -24,11 +27,37 @@ class MainActivity : ComponentActivity() {
                 android.graphics.Color.TRANSPARENT,
             ),
         )
+        holdSplash(coldStart = savedInstanceState == null)
         setContent {
             SudokuTheme(themeMode = viewModel.themeMode) {
                 SudokuScreen(viewModel = viewModel)
             }
         }
+    }
+
+    /** Keeps the native splash screen on screen for about one second on a cold start. */
+    private fun holdSplash(coldStart: Boolean) {
+        if (!coldStart) {
+            viewModel.onUiVisible()
+            return
+        }
+
+        val content = findViewById<View>(android.R.id.content)
+        val releaseAt = SystemClock.uptimeMillis() + SPLASH_MILLIS
+        content.viewTreeObserver.addOnPreDrawListener(
+            object : ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    if (SystemClock.uptimeMillis() < releaseAt) {
+                        return false
+                    }
+
+                    content.viewTreeObserver.removeOnPreDrawListener(this)
+                    viewModel.onUiVisible()
+                    return true
+                }
+            },
+        )
+        content.postDelayed({ content.invalidate() }, SPLASH_MILLIS)
     }
 
     override fun onStop() {
@@ -37,5 +66,9 @@ class MainActivity : ComponentActivity() {
         if (!isChangingConfigurations) {
             viewModel.onAppBackgrounded()
         }
+    }
+
+    private companion object {
+        const val SPLASH_MILLIS = 1_000L
     }
 }

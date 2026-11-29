@@ -17,7 +17,6 @@
     <string name="action_undo">Desfazer</string>
     <string name="action_erase">Apagar</string>
     <string name="action_notes">Notas</string>
-    <string name="action_fast_input">Modo rápido</string>
     <string name="action_hint">Dica</string>
     <string name="action_pause">Pausa</string>
     <string name="action_resume">Continuar</string>
@@ -27,7 +26,6 @@
 
     <string name="timer_content_description">Tempo: %1$s</string>
     <string name="number_remaining" tools:ignore="PluralsCandidate">Dígito %1$d, faltam %2$d</string>
-    <string name="number_armed">Dígito %1$d selecionado</string>
     <string name="number_complete">Dígito %1$d, todos colocados</string>
 
     <string name="cell_empty">Linha %1$d, coluna %2$d, vazia</string>
@@ -39,7 +37,7 @@
     <string name="pause_title">Em pausa</string>
     <string name="pause_subtitle">Tempo parado</string>
     <string name="loading_generating">Gerando um sudoku…</string>
-    <string name="win_title">Resolvido!</string>
+    <string name="win_title">Resolvido</string>
     <string name="win_new_record">Novo recorde!</string>
     <string name="win_close">Fechar</string>
 
@@ -60,7 +58,6 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
     <string name="settings_board">Tabuleiro</string>
-    <string name="settings_straight_grid">Linhas retas da grade</string>
     <string name="settings_same_digits">Destacar os mesmos dígitos</string>
     <string name="settings_language_current">Idioma: %1$s</string>
     <string name="settings_language_open">Alterar idioma</string>

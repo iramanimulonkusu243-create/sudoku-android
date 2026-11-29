@@ -17,7 +17,6 @@
     <string name="action_undo">Annulla</string>
     <string name="action_erase">Cancella</string>
     <string name="action_notes">Note</string>
-    <string name="action_fast_input">Modalità rapida</string>
     <string name="action_hint">Indizio</string>
     <string name="action_pause">Pausa</string>
     <string name="action_resume">Riprendi</string>
@@ -27,7 +26,6 @@
 
     <string name="timer_content_description">Tempo: %1$s</string>
     <string name="number_remaining" tools:ignore="PluralsCandidate">Cifra %1$d, ne restano %2$d</string>
-    <string name="number_armed">Cifra %1$d selezionata</string>
     <string name="number_complete">Cifra %1$d, tutte inserite</string>
 
     <string name="cell_empty">Riga %1$d, colonna %2$d, vuota</string>
@@ -39,7 +37,7 @@
     <string name="pause_title">In pausa</string>
     <string name="pause_subtitle">Tempo fermato</string>
     <string name="loading_generating">Generazione della griglia…</string>
-    <string name="win_title">Risolto!</string>
+    <string name="win_title">Risolto</string>
     <string name="win_new_record">Nuovo record!</string>
     <string name="win_close">Chiudi</string>
 
@@ -60,7 +58,6 @@
     <string name="theme_light">Chiaro</string>
     <string name="theme_dark">Scuro</string>
     <string name="settings_board">Tabellone</string>
-    <string name="settings_straight_grid">Linee dritte della griglia</string>
     <string name="settings_same_digits">Evidenzia le stesse cifre</string>
     <string name="settings_language_current">Lingua: %1$s</string>
     <string name="settings_language_open">Cambia lingua</string>

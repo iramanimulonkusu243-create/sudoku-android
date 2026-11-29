@@ -17,7 +17,6 @@
     <string name="action_undo">Défaire</string>
     <string name="action_erase">Effacer</string>
     <string name="action_notes">Notes</string>
-    <string name="action_fast_input">Mode rapide</string>
     <string name="action_hint">Indice</string>
     <string name="action_pause">Pause</string>
     <string name="action_resume">Reprendre</string>
@@ -27,7 +26,6 @@
 
     <string name="timer_content_description">Temps : %1$s</string>
     <string name="number_remaining" tools:ignore="PluralsCandidate">Chiffre %1$d, %2$d restants</string>
-    <string name="number_armed">Chiffre %1$d sélectionné</string>
     <string name="number_complete">Chiffre %1$d, tous placés</string>
 
     <string name="cell_empty">Ligne %1$d, colonne %2$d, vide</string>
@@ -39,7 +37,7 @@
     <string name="pause_title">En pause</string>
     <string name="pause_subtitle">Chronomètre arrêté</string>
     <string name="loading_generating">Génération d\'une grille…</string>
-    <string name="win_title">Résolu !</string>
+    <string name="win_title">Résolu</string>
     <string name="win_new_record">Nouveau record !</string>
     <string name="win_close">Fermer</string>
 
@@ -60,7 +58,6 @@
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
     <string name="settings_board">Grille</string>
-    <string name="settings_straight_grid">Lignes droites de la grille</string>
     <string name="settings_same_digits">Surligner les mêmes chiffres</string>
     <string name="settings_language_current">Langue : %1$s</string>
     <string name="settings_language_open">Changer de langue</string>
