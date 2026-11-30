@@ -39,7 +39,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -51,7 +50,6 @@ import me.zakharenka.sudoku.game.Difficulty
 import me.zakharenka.sudoku.game.formatTime
 import me.zakharenka.sudoku.ui.sketch.SketchButton
 import me.zakharenka.sudoku.ui.sketch.SketchIcon
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.CLOCK
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.ERASE
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.HINT
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.NOTES
@@ -69,45 +67,46 @@ fun TopToolbar(
     elapsedSeconds: Long,
     onNewGame: () -> Unit,
 ) {
+    val colors = SudokuTheme.colors
     val time = formatTime(elapsedSeconds)
-    val density = LocalDensity.current
-    val textMeasurer = rememberTextMeasurer()
-    val timerMinWidth = remember(density, textMeasurer) {
-        with(density) {
-            textMeasurer.measure(
-                text = "00:00",
-                style = TextStyle(fontFamily = AppFont, fontSize = 18.sp),
-            ).size.width.toDp() + 4.dp
-        }
-    }
+    val level = stringResource(difficulty.labelRes())
+    val timeDescription = stringResource(R.string.timer_content_description, time)
     val statsDescription = if (showErrors) {
-        stringResource(difficulty.labelRes()) + ", " +
-            pluralStringResource(R.plurals.mistakes, mistakes, mistakes) +
-            ", " + stringResource(R.string.timer_content_description, time)
+        level + ", " + pluralStringResource(R.plurals.mistakes, mistakes, mistakes) +
+            ", " + timeDescription
     } else {
-        stringResource(difficulty.labelRes()) + ", " +
-            stringResource(R.string.timer_content_description, time)
+        "$level, $timeDescription"
     }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 32.dp)
+            .heightIn(min = 44.dp)
             .semantics { contentDescription = statsDescription },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DifficultyTitle(
-            difficulty = difficulty,
-            onNewGame = onNewGame,
-            modifier = Modifier.weight(1f),
-        )
-
-        if (showErrors) {
-            MistakesCounter(mistakes = mistakes)
-            Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            DifficultyTitle(difficulty = difficulty, onNewGame = onNewGame)
+            if (showErrors) {
+                Text(
+                    text = stringResource(R.string.mistakes_label, mistakes),
+                    color = colors.accent,
+                    fontSize = 13.sp,
+                    fontFamily = AppFont,
+                    style = ToolbarTextStyle,
+                    maxLines = 1,
+                )
+            }
         }
-
-        TimerValue(time = time, minWidth = timerMinWidth)
+        Text(
+            text = time,
+            color = colors.ink,
+            fontSize = 24.sp,
+            fontFamily = AppFont,
+            fontWeight = FontWeight.Light,
+            style = ToolbarTextStyle,
+            maxLines = 1,
+        )
     }
 }
 
@@ -142,60 +141,10 @@ private fun DifficultyTitle(
 }
 
 @Composable
-private fun MistakesCounter(mistakes: Int) {
-    val colors = SudokuTheme.colors
-
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = "×",
-            color = colors.danger,
-            fontSize = 20.sp,
-            fontFamily = AppFont,
-            fontWeight = FontWeight.Bold,
-            style = ToolbarTextStyle,
-        )
-        Spacer(Modifier.width(4.dp))
-        Text(
-            text = mistakes.toString(),
-            color = colors.accent,
-            fontSize = 18.sp,
-            fontFamily = AppFont,
-            fontWeight = FontWeight.Bold,
-            style = ToolbarTextStyle,
-        )
-    }
-}
-
-@Composable
-private fun TimerValue(time: String, minWidth: Dp) {
-    val colors = SudokuTheme.colors
-
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        SketchIcon(
-            icon = CLOCK,
-            tint = colors.inkSoft,
-            modifier = Modifier.size(18.dp),
-        )
-        Spacer(Modifier.width(4.dp))
-        Text(
-            text = time,
-            color = colors.accent,
-            fontSize = 18.sp,
-            fontFamily = AppFont,
-            fontWeight = FontWeight.Bold,
-            style = ToolbarTextStyle,
-            maxLines = 1,
-            modifier = Modifier.widthIn(min = minWidth),
-        )
-    }
-}
-
-@Composable
 fun NumberPad(
     cells: List<Cell>,
     enabled: Boolean,
     onNumber: (Int) -> Unit,
-    columns: Int,
     keyHeight: Dp,
 ) {
     val colors = SudokuTheme.colors
@@ -208,65 +157,48 @@ fun NumberPad(
         }
         result
     }
-    val spacing = if (columns == 3) 8.dp else 4.dp
     val countSize = with(LocalDensity.current) { 12.dp.toSp() }
 
-    Column(
+    Row(
         modifier = Modifier
             .widthIn(max = 520.dp)
             .fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(spacing),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        (1..9).chunked(columns).forEach { numbers ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(spacing),
-            ) {
-                numbers.forEach { number ->
-                    val remaining = (9 - counts[number]).coerceAtLeast(0)
-                    val complete = remaining == 0
-                    val description = if (complete) {
-                        stringResource(R.string.number_complete, number)
-                    } else {
-                        stringResource(R.string.number_remaining, number, remaining)
-                    }
+        for (number in 1..9) {
+            val remaining = (9 - counts[number]).coerceAtLeast(0)
+            val complete = remaining == 0
+            val description = if (complete) {
+                stringResource(R.string.number_complete, number)
+            } else {
+                stringResource(R.string.number_remaining, number, remaining)
+            }
 
-                    SketchButton(
-                        onClick = { onNumber(number) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(keyHeight),
-                        enabled = enabled && !complete,
-                        fill = colors.paperSunken,
-                        border = colors.gridLine,
-                        shape = RoundedCornerShape(14.dp),
-                        contentPadding = PaddingValues(0.dp),
-                        description = description,
-                    ) {
-                        if (columns == 3) {
-                            DigitText(value = number, color = colors.accent, size = 30.dp)
-                            Text(
-                                text = remaining.toString(),
-                                color = colors.inkSoft,
-                                fontSize = countSize,
-                                fontFamily = AppFont,
-                                modifier = Modifier
-                                    .align(Alignment.CenterEnd)
-                                    .padding(end = 12.dp),
-                            )
-                        } else {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                DigitText(value = number, color = colors.accent, size = 30.dp)
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    text = remaining.toString(),
-                                    color = colors.inkSoft,
-                                    fontSize = countSize,
-                                    fontFamily = AppFont,
-                                )
-                            }
-                        }
-                    }
+            SketchButton(
+                onClick = { onNumber(number) },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(keyHeight),
+                enabled = enabled && !complete,
+                fill = colors.paperSunken,
+                border = colors.gridLine,
+                shape = RoundedCornerShape(18.dp),
+                contentPadding = PaddingValues(0.dp),
+                description = description,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    DigitText(
+                        value = number,
+                        color = if (colors.scenic) colors.ink else colors.accent,
+                        size = 32.dp,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = remaining.toString(),
+                        color = colors.inkSoft,
+                        fontSize = countSize,
+                        fontFamily = AppFont,
+                    )
                 }
             }
         }
@@ -362,12 +294,12 @@ private fun ActionButton(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .size(20.dp)
-                        .background(colors.accent, CircleShape),
+                        .background(colors.badge, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = badge,
-                        color = colors.paper,
+                        color = colors.onBadge,
                         fontSize = labelSize,
                         fontFamily = AppFont,
                         fontWeight = FontWeight.Bold,

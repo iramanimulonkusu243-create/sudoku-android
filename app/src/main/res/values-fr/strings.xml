@@ -95,4 +95,6 @@
 
     <string name="records_hint_without_mistakes">Meilleur temps et parties résolues sans erreurs.</string>
     <string name="records_hint_with_mistakes">Meilleur temps et parties résolues avec erreurs.</string>
+    <string name="theme_lake">Lac Tanganyika</string>
+    <string name="mistakes_label">Erreurs : %1$d</string>
 </resources>

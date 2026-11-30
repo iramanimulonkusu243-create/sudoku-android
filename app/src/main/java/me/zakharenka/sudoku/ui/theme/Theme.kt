@@ -36,6 +36,11 @@ data class SketchColors(
     val gridLine: Color,
     val gridLineStrong: Color,
     val paperSpeckle: Color,
+    /** True for the lake theme: scenic background behind translucent glass surfaces. */
+    val scenic: Boolean = false,
+    val boardFill: Color = Color.Transparent,
+    val badge: Color = accent,
+    val onBadge: Color = paper,
 )
 
 val LightSketchColors = SketchColors(
@@ -78,6 +83,30 @@ val DarkSketchColors = SketchColors(
     paperSpeckle = Color(0x0DE9E4D8),
 )
 
+val LakeSketchColors = SketchColors(
+    isDark = true,
+    paper = Color(0xFF0F3A46),
+    paperAlt = Color(0xFF164955),
+    paperSunken = Color(0x7A123F4C),
+    ink = Color(0xFFFFFFFF),
+    inkSoft = Color(0xFFE3F3F4),
+    accent = Color(0xFF8EEBE6),
+    accentSoft = Color(0xFFFF8A84),
+    accentWash = Color(0xFF2F7481),
+    highlight = Color(0x995AAFB8),
+    danger = Color(0xFFFFB4A9),
+    dangerWash = Color(0xCC9B1C1C),
+    success = Color(0xFF8FF0C0),
+    shadow = Color(0x73000000),
+    gridLine = Color(0x80BFE9EC),
+    gridLineStrong = Color(0xF2A5DEE2),
+    paperSpeckle = Color.Transparent,
+    scenic = true,
+    boardFill = Color(0xC2123F4C),
+    badge = Color(0xFFC0392B),
+    onBadge = Color.White,
+)
+
 private val LocalSketchColors = staticCompositionLocalOf { LightSketchColors }
 
 object SudokuTheme {
@@ -89,15 +118,19 @@ object SudokuTheme {
 
 @Composable
 fun SudokuTheme(
-    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    themeMode: ThemeMode = ThemeMode.LAKE,
     content: @Composable () -> Unit,
 ) {
     val dark = when (themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
+        ThemeMode.LAKE, ThemeMode.DARK -> true
     }
-    val colors = if (dark) DarkSketchColors else LightSketchColors
+    val colors = when {
+        themeMode == ThemeMode.LAKE -> LakeSketchColors
+        dark -> DarkSketchColors
+        else -> LightSketchColors
+    }
 
     CompositionLocalProvider(LocalSketchColors provides colors) {
         ApplySystemBars()

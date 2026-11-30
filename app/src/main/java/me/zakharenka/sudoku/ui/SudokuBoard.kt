@@ -1,5 +1,6 @@
 package me.zakharenka.sudoku.ui
 
+import androidx.compose.ui.geometry.CornerRadius
 import me.zakharenka.sudoku.ui.theme.AppFont
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
@@ -138,8 +139,10 @@ internal fun SudokuBoardFrame(modifier: Modifier = Modifier) {
 
     Canvas(modifier.fillMaxSize()) {
         val stroke = BoardFrameStroke.toPx()
-        drawRect(
+        val corner = if (colors.scenic) 12.dp.toPx() - stroke / 2f else 0f
+        drawRoundRect(
             color = colors.gridLineStrong,
+            cornerRadius = CornerRadius(corner),
             topLeft = Offset(stroke / 2f, stroke / 2f),
             size = Size(size.width - stroke, size.height - stroke),
             style = Stroke(width = stroke),

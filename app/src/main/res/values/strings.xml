@@ -95,4 +95,6 @@
 
     <string name="records_hint_without_mistakes">Best time and solved count for games without mistakes.</string>
     <string name="records_hint_with_mistakes">Best time and solved count for games with mistakes.</string>
+    <string name="theme_lake">Lake Tanganyika</string>
+    <string name="mistakes_label">Mistakes: %1$d</string>
 </resources>

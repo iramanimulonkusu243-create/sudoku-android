@@ -95,4 +95,6 @@
 
     <string name="records_hint_without_mistakes">Mejor tiempo y partidas resueltas sin errores.</string>
     <string name="records_hint_with_mistakes">Mejor tiempo y partidas resueltas con errores.</string>
+    <string name="theme_lake">Lago Tanganica</string>
+    <string name="mistakes_label">Errores: %1$d</string>
 </resources>

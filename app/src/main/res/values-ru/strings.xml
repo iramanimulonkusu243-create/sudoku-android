@@ -95,4 +95,6 @@
 
     <string name="records_hint_without_mistakes">Лучшее время и число побед в играх без ошибок.</string>
     <string name="records_hint_with_mistakes">Лучшее время и число побед в играх с ошибками.</string>
+    <string name="theme_lake">Озеро Танганьика</string>
+    <string name="mistakes_label">Ошибки: %1$d</string>
 </resources>

@@ -1,6 +1,9 @@
 package me.zakharenka.sudoku.ui
 
-import me.zakharenka.sudoku.ui.sketch.SketchIcon.REFRESH
+import me.zakharenka.sudoku.ui.sketch.SketchIcon.PLUS
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.PLAY
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.PAUSE
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -180,11 +183,15 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
             .focusable(),
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            paperTexture(
-                base = colors.paper,
-                speckle = colors.paperSpeckle,
-                seed = 7,
-            )
+            if (colors.scenic) {
+                lakeBackground()
+            } else {
+                paperTexture(
+                    base = colors.paper,
+                    speckle = colors.paperSpeckle,
+                    seed = 7,
+                )
+            }
         }
 
         BoxWithConstraints(
@@ -194,15 +201,17 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
         ) {
             val isWide = maxWidth > maxHeight && maxWidth >= 600.dp
             val contentMax = if (isWide) 1120.dp else 600.dp
-            // Portrait: the grid has priority. The 3×3 keypad is used when it
-            // costs the grid at most 20 dp; otherwise the keys form one tall row.
+            // Portrait: the grid has priority; the keys take the height left over.
             val widthBoard = minOf(maxWidth - 12.dp, contentMax)
-            val boardWithKeypad = maxHeight - KeypadLayoutReserved
-            val useKeypad = isWide || boardWithKeypad >= widthBoard - 20.dp
-            val boardSize = when {
-                isWide -> maxOf(240.dp, minOf(maxHeight - 112.dp, maxWidth * 0.55f))
-                useKeypad -> minOf(widthBoard, boardWithKeypad)
-                else -> maxOf(240.dp, minOf(widthBoard, maxHeight - RowLayoutReserved))
+            val boardSize = if (isWide) {
+                maxOf(240.dp, minOf(maxHeight - 160.dp, maxWidth * 0.55f))
+            } else {
+                maxOf(240.dp, minOf(widthBoard, maxHeight - ReservedHeight - MinKeyHeight))
+            }
+            val keyHeight = if (isWide) {
+                MinKeyHeight
+            } else {
+                (maxHeight - ReservedHeight - boardSize).coerceIn(MinKeyHeight, MaxKeyHeight)
             }
 
             Column(
@@ -232,12 +241,7 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
                     isWide = isWide,
                     contentMax = contentMax,
                     boardSize = boardSize,
-                    keypadColumns = if (useKeypad) 3 else 9,
-                    keyHeight = if (useKeypad) {
-                        if (isWide) 52.dp else 48.dp
-                    } else {
-                        72.dp
-                    },
+                    keyHeight = keyHeight,
                     sameHighlight = viewModel.sameHighlight,
                     onNewGameClick = { showNewGameDialog = true },
                     viewModel = viewModel,
@@ -381,7 +385,6 @@ private fun GamePanel(
     isWide: Boolean,
     contentMax: Dp,
     boardSize: Dp,
-    keypadColumns: Int,
     keyHeight: Dp,
     sameHighlight: Boolean,
     onNewGameClick: () -> Unit,
@@ -408,7 +411,6 @@ private fun GamePanel(
             board()
             GameControls(
                 state = state,
-                keypadColumns = keypadColumns,
                 keyHeight = keyHeight,
                 viewModel = viewModel,
                 modifier = Modifier.weight(1f),
@@ -419,7 +421,6 @@ private fun GamePanel(
         Spacer(Modifier.height(12.dp))
         GameControls(
             state = state,
-            keypadColumns = keypadColumns,
             keyHeight = keyHeight,
             viewModel = viewModel,
             modifier = Modifier.fillMaxWidth(),
@@ -430,7 +431,6 @@ private fun GamePanel(
 @Composable
 private fun GameControls(
     state: GameUiState,
-    keypadColumns: Int,
     keyHeight: Dp,
     viewModel: SudokuViewModel,
     modifier: Modifier = Modifier,
@@ -453,7 +453,6 @@ private fun GameControls(
             cells = state.cells,
             enabled = !state.loading && !state.paused && !state.won,
             onNumber = viewModel::pressPadNumber,
-            columns = keypadColumns,
             keyHeight = keyHeight,
         )
     }
@@ -467,7 +466,15 @@ private fun BoardBox(
     onResume: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.aspectRatio(1f)) {
+    val colors = SudokuTheme.colors
+    val shape = RoundedCornerShape(if (colors.scenic) 12.dp else 0.dp)
+
+    Box(
+        modifier = modifier
+            .aspectRatio(1f)
+            .clip(shape)
+            .background(colors.boardFill),
+    ) {
         SudokuBoard(
             cells = state.cells,
             selectedIndex = state.selectedIndex,
@@ -497,11 +504,23 @@ private fun Header(
     onTogglePause: () -> Unit,
     onNewGame: () -> Unit,
 ) {
+    val colors = SudokuTheme.colors
+    val panel = RoundedCornerShape(24.dp)
+
     Column(
         modifier = Modifier
             .widthIn(max = contentMax)
             .fillMaxWidth()
-            .padding(horizontal = 6.dp),
+            .then(
+                if (colors.scenic) {
+                    Modifier
+                        .background(colors.paperSunken, panel)
+                        .border(1.dp, colors.gridLine, panel)
+                } else {
+                    Modifier
+                },
+            )
+            .padding(horizontal = 10.dp, vertical = 8.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -512,6 +531,22 @@ private fun Header(
             HeaderIconButton(HISTORY, stringResource(R.string.header_history), onHistory)
             HeaderIconButton(SETTINGS, stringResource(R.string.header_settings), onSettings)
             Spacer(Modifier.weight(1f))
+            HeaderIconButton(PLUS, stringResource(R.string.new_game), onNewGame)
+        }
+
+        Spacer(Modifier.height(4.dp))
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                TopToolbar(
+                    difficulty = state.difficulty,
+                    mistakes = state.mistakes,
+                    showErrors = state.showErrors,
+                    elapsedSeconds = state.elapsedSeconds,
+                    onNewGame = onNewGame,
+                )
+            }
+            Spacer(Modifier.width(10.dp))
             HeaderIconButton(
                 icon = if (state.paused) PLAY else PAUSE,
                 description = stringResource(
@@ -520,18 +555,7 @@ private fun Header(
                 onClick = onTogglePause,
                 enabled = !state.loading && !state.won,
             )
-            HeaderIconButton(REFRESH, stringResource(R.string.new_game), onNewGame)
         }
-
-        Spacer(Modifier.height(4.dp))
-
-        TopToolbar(
-            difficulty = state.difficulty,
-            mistakes = state.mistakes,
-            showErrors = state.showErrors,
-            elapsedSeconds = state.elapsedSeconds,
-            onNewGame = onNewGame,
-        )
     }
 }
 
@@ -548,7 +572,7 @@ private fun HeaderIconButton(
         onClick = onClick,
         modifier = Modifier.size(44.dp),
         enabled = enabled,
-        fill = colors.paper,
+        fill = if (colors.scenic) colors.paperSunken else colors.paper,
         border = colors.gridLine,
         contentPadding = PaddingValues(0.dp),
         description = description,
@@ -1749,6 +1773,7 @@ private fun SettingsActionButton(
 }
 
 private fun ThemeMode.labelRes(): Int = when (this) {
+    ThemeMode.LAKE -> R.string.theme_lake
     ThemeMode.SYSTEM -> R.string.theme_system
     ThemeMode.LIGHT -> R.string.theme_light
     ThemeMode.DARK -> R.string.theme_dark
@@ -1768,9 +1793,10 @@ private fun Difficulty.noteRes(): Int = when (this) {
     Difficulty.EXPERT -> R.string.difficulty_expert_note
 }
 
-/** Height taken by everything except the grid, for each portrait keypad layout. */
-private val KeypadLayoutReserved = 360.dp
-private val RowLayoutReserved = 272.dp
+/** Portrait height taken by everything except the grid and the number keys. */
+private val ReservedHeight = 236.dp
+private val MinKeyHeight = 68.dp
+private val MaxKeyHeight = 96.dp
 
 private const val APP_LOCALE_SETTINGS_ACTION = "android.settings.APP_LOCALE_SETTINGS"
 private const val DEVELOPER_WEBSITE = "https://zakharenka.me"

@@ -95,4 +95,6 @@
 
     <string name="records_hint_without_mistakes">Bestzeit und gelöste Spiele ohne Fehler.</string>
     <string name="records_hint_with_mistakes">Bestzeit und gelöste Spiele mit Fehlern.</string>
+    <string name="theme_lake">Tanganjikasee</string>
+    <string name="mistakes_label">Fehler: %1$d</string>
 </resources>

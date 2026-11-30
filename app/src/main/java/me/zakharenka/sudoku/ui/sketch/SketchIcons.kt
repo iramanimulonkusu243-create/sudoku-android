@@ -23,6 +23,7 @@ enum class SketchIcon {
     HINT,
     PAUSE,
     PLAY,
+    PLUS,
     REFRESH,
     TROPHY,
     INFO,
@@ -141,6 +142,11 @@ fun SketchIcon(
                 line(-0.14f, -0.24f, -0.14f, 0.24f, 22, stroke * 1.15f)
                 line(-0.14f, 0.24f, 0.24f, 0f, 23, stroke * 1.15f)
                 line(0.24f, 0f, -0.14f, -0.24f, 24, stroke * 1.15f)
+            }
+
+            SketchIcon.PLUS -> {
+                line(-0.24f, 0f, 0.24f, 0f, 40)
+                line(0f, -0.24f, 0f, 0.24f, 41)
             }
 
             SketchIcon.REFRESH -> {
