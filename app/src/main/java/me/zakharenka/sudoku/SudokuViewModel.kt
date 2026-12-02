@@ -1,7 +1,12 @@
 package me.zakharenka.sudoku
 
 import android.app.Application
+import android.content.Context
 import android.net.Uri
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -561,6 +566,11 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun handleOutcome(session: SudokuSession, outcome: MoveOutcome) {
+        // Only counted mistakes vibrate, so hidden-mistake games never reveal an error.
+        if (session.mistakes > uiState.mistakes) {
+            vibrateForMistake()
+        }
+
         if (outcome.won) {
             finishWin(session)
             return
@@ -570,6 +580,20 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             refresh()
             persistCurrentGame()
             saveData()
+        }
+    }
+
+    private fun vibrateForMistake() {
+        val app = getApplication<Application>()
+        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            app.getSystemService(VibratorManager::class.java)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            app.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        }
+
+        if (vibrator != null && vibrator.hasVibrator()) {
+            vibrator.vibrate(VibrationEffect.createOneShot(80, VibrationEffect.DEFAULT_AMPLITUDE))
         }
     }
 
