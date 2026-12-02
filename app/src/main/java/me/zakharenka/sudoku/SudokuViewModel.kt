@@ -92,6 +92,9 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
     var romanNumerals by mutableStateOf(settings.romanNumerals)
         private set
 
+    var keypadSoundEnabled by mutableStateOf(settings.keypadSoundEnabled)
+        private set
+
     var sameHighlight by mutableStateOf(settings.sameHighlight)
         private set
 
@@ -213,6 +216,11 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
     fun updateRomanNumerals(enabled: Boolean) {
         romanNumerals = enabled
         settings.romanNumerals = enabled
+    }
+
+    fun updateKeypadSound(enabled: Boolean) {
+        keypadSoundEnabled = enabled
+        settings.keypadSoundEnabled = enabled
     }
 
     fun updateSameHighlight(enabled: Boolean) {
