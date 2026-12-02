@@ -1,7 +1,8 @@
 package me.zakharenka.sudoku.ui
 
-import android.view.SoundEffectConstants
-import androidx.compose.ui.platform.LocalView
+import android.media.AudioManager
+import android.media.ToneGenerator
+import androidx.compose.runtime.DisposableEffect
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.CHECK
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.semantics.selected
@@ -148,9 +149,13 @@ fun NumberPad(
     enabled: Boolean,
     onNumber: (Int) -> Unit,
     keyHeight: Dp,
+    soundEnabled: Boolean,
 ) {
     val colors = SudokuTheme.colors
-    val view = LocalView.current
+    val toneGenerator = remember { runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 45) }.getOrNull() }
+    DisposableEffect(toneGenerator) {
+        onDispose { toneGenerator?.release() }
+    }
     val counts = remember(cells) {
         val result = IntArray(10)
         cells.forEach { cell ->
@@ -179,7 +184,9 @@ fun NumberPad(
 
             SketchButton(
                 onClick = {
-                    view.playSoundEffect(SoundEffectConstants.CLICK)
+                    if (soundEnabled) {
+                        toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 55)
+                    }
                     onNumber(number)
                 },
                 modifier = Modifier
