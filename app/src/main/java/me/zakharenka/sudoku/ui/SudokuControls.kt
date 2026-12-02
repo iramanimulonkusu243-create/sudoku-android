@@ -145,7 +145,7 @@ private fun DifficultyTitle(
 fun NumberPad(
     cells: List<Cell>,
     enabled: Boolean,
-    onNumber: (Int) -> Unit,
+    onNumber: (Int, () -> Unit) -> Unit,
     keyHeight: Dp,
     soundEnabled: Boolean,
 ) {
@@ -182,10 +182,13 @@ fun NumberPad(
 
             SketchButton(
                 onClick = {
-                    if (soundEnabled) {
-                        keyClickPlayer.play()
+                    // The ViewModel invokes this immediately before mistake vibration,
+                    // keeping the audio and haptic start commands in the same click path.
+                    onNumber(number) {
+                        if (soundEnabled) {
+                            keyClickPlayer.play()
+                        }
                     }
-                    onNumber(number)
                 },
                 modifier = Modifier
                     .weight(1f)
