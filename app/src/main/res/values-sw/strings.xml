@@ -52,6 +52,9 @@
     <string name="theme_light">Angavu</string>
     <string name="theme_dark">Giza</string>
     <string name="settings_board">Ubao</string>
+    <string name="settings_numerals">Mfumo wa tarakimu</string>
+    <string name="settings_numerals_arabic">Kiarabu · 1–9</string>
+    <string name="settings_numerals_roman">Kirumi · I–IX</string>
     <string name="settings_same_digits">Angazia tarakimu zinazofanana</string>
     <string name="settings_language_current">Lugha: %1$s</string>
     <string name="settings_language_open">Badili lugha</string>
