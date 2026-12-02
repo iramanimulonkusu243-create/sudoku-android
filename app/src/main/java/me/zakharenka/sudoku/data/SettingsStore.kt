@@ -28,6 +28,12 @@ class SettingsStore(context: Context) {
             preferences.edit { putBoolean(ROMAN_NUMERALS_KEY, value) }
         }
 
+    var keypadSoundEnabled: Boolean
+        get() = preferences.getBoolean(KEYPAD_SOUND_KEY, true)
+        set(value) {
+            preferences.edit { putBoolean(KEYPAD_SOUND_KEY, value) }
+        }
+
     var sameHighlight: Boolean
         get() = preferences.getBoolean(SAME_HIGHLIGHT_KEY, true)
         set(value) {
@@ -45,6 +51,7 @@ class SettingsStore(context: Context) {
         const val NOTES_MODE_KEY = "notes_mode"
         const val THEME_MODE_KEY = "theme_mode"
         const val SAME_HIGHLIGHT_KEY = "same_highlight"
+        const val KEYPAD_SOUND_KEY = "keypad_sound_enabled"
         const val ROMAN_NUMERALS_KEY = "roman_numerals"
         const val SHOW_ERRORS_KEY = "show_errors"
     }
