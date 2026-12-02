@@ -385,11 +385,12 @@ private fun arePeers(first: Int, second: Int): Boolean {
 /** A digit sized in dp, so the system font scale cannot make it overflow its cell. */
 @Composable
 internal fun DigitText(value: Int, color: Color, size: Dp, bold: Boolean = false) {
-    val fontSize = with(LocalDensity.current) { size.toSp() }
+    val romanNumerals = LocalRomanNumerals.current
+    val fontSize = with(LocalDensity.current) { size.toSp() } * if (romanNumerals) 0.62f else 1f
     val boardRotation = LocalBoardRotation.current
 
     Text(
-        text = value.toString(),
+        text = sudokuDigit(value, romanNumerals),
         color = color,
         maxLines = 1,
         modifier = if (boardRotation == 0f) {
