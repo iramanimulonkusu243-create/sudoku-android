@@ -15,6 +15,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -142,6 +143,7 @@ fun SketchButton(
 ) {
     val colors = SudokuTheme.colors
     val interaction = remember { MutableInteractionSource() }
+    val indication = LocalIndication.current
     val pressed by interaction.collectIsPressedAsState()
     val background = when {
         pressed -> colors.accentWash
@@ -151,7 +153,7 @@ fun SketchButton(
 
     Box(
         modifier = modifier
-            .alpha(if (enabled) 1f else 0.38f)
+            .alpha(if (enabled) 1f else 0.48f)
             .then(
                 if (description == null) {
                     Modifier
@@ -168,13 +170,13 @@ fun SketchButton(
             .background(background)
             .border(
                 width = if (active) 2.dp else 1.dp,
-                color = if (active) colors.accent else border.copy(alpha = border.alpha * 0.6f),
+                color = if (active) colors.accent else border.copy(alpha = border.alpha * 0.82f),
                 shape = shape,
             )
             .clickable(
                 enabled = enabled,
                 interactionSource = interaction,
-                indication = null,
+                indication = indication,
                 role = Role.Button,
                 onClick = onClick,
             )
