@@ -52,6 +52,8 @@
     <string name="theme_light">Angavu</string>
     <string name="theme_dark">Giza</string>
     <string name="settings_board">Ubao</string>
+    <string name="settings_sound">Sauti</string>
+    <string name="settings_keypad_sound">Sauti ya kibodi</string>
     <string name="settings_numerals">Mfumo wa tarakimu</string>
     <string name="settings_numerals_arabic">Kiarabu · 1–9</string>
     <string name="settings_numerals_roman">Kirumi · I–IX</string>
