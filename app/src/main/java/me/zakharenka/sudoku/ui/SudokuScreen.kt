@@ -72,6 +72,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -184,17 +187,12 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
             }
             .focusable(),
     ) {
-        Canvas(Modifier.fillMaxSize()) {
-            if (colors.scenic) {
-                lakeBackground()
-            } else {
-                paperTexture(
-                    base = colors.paper,
-                    speckle = colors.paperSpeckle,
-                    seed = 7,
-                )
-            }
-        }
+        Image(
+    painter = painterResource(id = R.drawable.default_landscape),
+    contentDescription = null,
+    modifier = Modifier.fillMaxSize(),
+    contentScale = ContentScale.Crop,
+)
 
         BoxWithConstraints(
             modifier = Modifier
