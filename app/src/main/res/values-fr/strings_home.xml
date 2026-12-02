@@ -63,4 +63,6 @@
     <string name="level_tab_expert">Expert</string>
     <string name="level_tab_nightmare">Cauchemar</string>
     <string name="action_back_home">Retour à l\'accueil</string>
+    <string name="action_rotate">Tourner la grille</string>
+    <string name="action_reset_zoom">Réinitialiser le zoom</string>
 </resources>

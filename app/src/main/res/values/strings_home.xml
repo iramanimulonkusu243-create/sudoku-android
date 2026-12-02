@@ -63,4 +63,6 @@
     <string name="level_tab_expert">Expert</string>
     <string name="level_tab_nightmare">Nightmare</string>
     <string name="action_back_home">Back to home</string>
+    <string name="action_rotate">Rotate board</string>
+    <string name="action_reset_zoom">Reset zoom</string>
 </resources>

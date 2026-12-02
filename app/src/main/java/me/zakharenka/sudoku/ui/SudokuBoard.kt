@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -56,6 +57,9 @@ import me.zakharenka.sudoku.ui.theme.SudokuTheme
 private val BoardFrameStroke = 2.5.dp
 
 private val EmptyCells = List(81) { Cell() }
+
+/** Current board rotation in degrees; digits turn the opposite way to stay upright. */
+internal val LocalBoardRotation = androidx.compose.runtime.compositionLocalOf { 0f }
 
 @Composable
 fun SudokuBoard(
@@ -347,11 +351,17 @@ private fun arePeers(first: Int, second: Int): Boolean {
 @Composable
 internal fun DigitText(value: Int, color: Color, size: Dp, bold: Boolean = false) {
     val fontSize = with(LocalDensity.current) { size.toSp() }
+    val boardRotation = LocalBoardRotation.current
 
     Text(
         text = value.toString(),
         color = color,
         maxLines = 1,
+        modifier = if (boardRotation == 0f) {
+            Modifier
+        } else {
+            Modifier.graphicsLayer { rotationZ = -boardRotation }
+        },
         style = TextStyle(
             fontFamily = AppFont,
             fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,

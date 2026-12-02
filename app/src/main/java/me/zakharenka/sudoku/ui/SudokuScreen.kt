@@ -17,6 +17,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.net.toUri
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -53,6 +60,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -144,6 +153,7 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
     var showRules by rememberSaveable { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showNewGameDialog by rememberSaveable { mutableStateOf(false) }
+    var rotationQuarters by rememberSaveable { mutableIntStateOf(0) }
     var dismissedGameId by rememberSaveable { mutableStateOf<Long?>(null) }
     var pausedByDialog by rememberSaveable { mutableStateOf(false) }
     val dialogOpen = showRecords || showHistory || showRules || showSettings || showNewGameDialog
@@ -231,6 +241,7 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
                         showHistory = true
                     },
                     onSettings = { showSettings = true },
+                    onRotate = { rotationQuarters += 1 },
                     onTogglePause = viewModel::togglePause,
                     onNewGame = { showNewGameDialog = true },
                 )
@@ -244,6 +255,7 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
                     boardSize = boardSize,
                     keyHeight = keyHeight,
                     sameHighlight = viewModel.sameHighlight,
+                    rotationQuarters = rotationQuarters,
                     onNewGameClick = { showNewGameDialog = true },
                     viewModel = viewModel,
                 )
@@ -388,6 +400,7 @@ private fun GamePanel(
     boardSize: Dp,
     keyHeight: Dp,
     sameHighlight: Boolean,
+    rotationQuarters: Int,
     onNewGameClick: () -> Unit,
     viewModel: SudokuViewModel,
 ) {
@@ -397,6 +410,7 @@ private fun GamePanel(
             sameHighlight = sameHighlight,
             onSelect = viewModel::select,
             onResume = viewModel::resume,
+            rotationQuarters = rotationQuarters,
             modifier = Modifier.size(boardSize),
         )
     }
@@ -465,34 +479,97 @@ private fun BoardBox(
     sameHighlight: Boolean,
     onSelect: (Int) -> Unit,
     onResume: () -> Unit,
+    rotationQuarters: Int,
     modifier: Modifier = Modifier,
 ) {
     val colors = SudokuTheme.colors
     val shape = RoundedCornerShape(if (colors.scenic) 12.dp else 0.dp)
+    val rotation by animateFloatAsState(
+        targetValue = rotationQuarters * 90f,
+        animationSpec = tween(280),
+        label = "board-rotation",
+    )
+    var zoom by rememberSaveable { mutableFloatStateOf(1f) }
+    var panX by remember { mutableFloatStateOf(0f) }
+    var panY by remember { mutableFloatStateOf(0f) }
 
     Box(
         modifier = modifier
             .aspectRatio(1f)
             .clip(shape)
-            .background(colors.boardFill),
+            .background(colors.boardFill)
+            .pointerInput(Unit) {
+                // Pinch to zoom, drag to move the zoomed grid; a plain tap still selects a cell.
+                detectTransformGestures { _, pan, gestureZoom, _ ->
+                    val newZoom = (zoom * gestureZoom).coerceIn(1f, MaxBoardZoom)
+                    val limit = size.width * (newZoom - 1f) / 2f
+                    zoom = newZoom
+                    panX = (panX + pan.x).coerceIn(-limit, limit)
+                    panY = (panY + pan.y).coerceIn(-limit, limit)
+                }
+            },
     ) {
-        SudokuBoard(
-            cells = state.cells,
-            selectedIndex = state.selectedIndex,
-            highlightSameDigits = sameHighlight,
-            gameId = state.gameId,
-            enabled = !state.loading && !state.paused && !state.won,
-            onSelect = onSelect,
-        )
+        Box(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = zoom
+                    scaleY = zoom
+                    translationX = panX
+                    translationY = panY
+                },
+        ) {
+            CompositionLocalProvider(LocalBoardRotation provides rotation) {
+                Box(Modifier.fillMaxSize().graphicsLayer { rotationZ = rotation }) {
+                    SudokuBoard(
+                        cells = state.cells,
+                        selectedIndex = state.selectedIndex,
+                        highlightSameDigits = sameHighlight,
+                        gameId = state.gameId,
+                        enabled = !state.loading && !state.paused && !state.won,
+                        onSelect = onSelect,
+                    )
+
+                    SudokuBoardFrame()
+                }
+            }
+        }
 
         when {
             state.loading -> LoadingOverlay()
             state.paused -> PauseOverlay(onResume = onResume)
         }
 
-        SudokuBoardFrame()
+        if (zoom > 1.02f) {
+            val resetLabel = stringResource(R.string.action_reset_zoom)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(8.dp)
+                    .clip(CircleShape)
+                    .background(colors.paperSunken)
+                    .border(1.dp, colors.gridLine, CircleShape)
+                    .semantics { contentDescription = resetLabel }
+                    .clickable(role = Role.Button) {
+                        zoom = 1f
+                        panX = 0f
+                        panY = 0f
+                    }
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                Text(
+                    text = "1×",
+                    color = colors.ink,
+                    fontSize = 14.sp,
+                    fontFamily = AppFont,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
     }
 }
+
+private const val MaxBoardZoom = 2.5f
 
 /** Discreet header: a row of round tool buttons, then the level and the time. */
 @Composable
@@ -503,6 +580,7 @@ private fun Header(
     onRules: () -> Unit,
     onHistory: () -> Unit,
     onSettings: () -> Unit,
+    onRotate: () -> Unit,
     onTogglePause: () -> Unit,
     onNewGame: () -> Unit,
 ) {
@@ -549,7 +627,14 @@ private fun Header(
                     onNewGame = onNewGame,
                 )
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(8.dp))
+            HeaderIconButton(
+                icon = SketchIcon.ROTATE,
+                description = stringResource(R.string.action_rotate),
+                onClick = onRotate,
+                enabled = !state.loading,
+            )
+            Spacer(Modifier.width(8.dp))
             HeaderIconButton(
                 icon = if (state.paused) PLAY else PAUSE,
                 description = stringResource(

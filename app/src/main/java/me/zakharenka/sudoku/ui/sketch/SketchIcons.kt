@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -40,6 +41,7 @@ enum class SketchIcon {
     STATS,
     BACK,
     USER,
+    ROTATE,
 }
 
 @Composable
@@ -306,6 +308,20 @@ fun SketchIcon(
                 line(0f, -0.28f, 0f, 0.14f, 66, stroke * 1.2f)
                 line(0f, 0.14f, -0.14f, -0.02f, 67)
                 line(0f, 0.14f, 0.14f, -0.02f, 68)
+            }
+
+            SketchIcon.ROTATE -> {
+                drawArc(
+                    color = tint,
+                    startAngle = -60f,
+                    sweepAngle = 280f,
+                    useCenter = false,
+                    topLeft = point(-0.24f, -0.24f),
+                    size = Size(0.48f * side, 0.48f * side),
+                    style = Stroke(stroke, cap = StrokeCap.Round),
+                )
+                line(0.12f, -0.21f, 0.28f, -0.2f, 82)
+                line(0.12f, -0.21f, 0.15f, -0.37f, 83)
             }
 
             SketchIcon.HOME -> {
