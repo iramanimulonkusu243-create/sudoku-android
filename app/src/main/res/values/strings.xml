@@ -58,6 +58,9 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="settings_board">Board</string>
+    <string name="settings_numerals">Numeral system</string>
+    <string name="settings_numerals_arabic">Arabic · 1–9</string>
+    <string name="settings_numerals_roman">Roman · I–IX</string>
     <string name="settings_same_digits">Highlight same digits</string>
     <string name="settings_language_current">Language: %1$s</string>
     <string name="settings_language_open">Change language</string>
