@@ -22,6 +22,12 @@ class SettingsStore(context: Context) {
             preferences.edit { putString(THEME_MODE_KEY, value.key) }
         }
 
+    var romanNumerals: Boolean
+        get() = preferences.getBoolean(ROMAN_NUMERALS_KEY, false)
+        set(value) {
+            preferences.edit { putBoolean(ROMAN_NUMERALS_KEY, value) }
+        }
+
     var sameHighlight: Boolean
         get() = preferences.getBoolean(SAME_HIGHLIGHT_KEY, true)
         set(value) {
@@ -39,6 +45,7 @@ class SettingsStore(context: Context) {
         const val NOTES_MODE_KEY = "notes_mode"
         const val THEME_MODE_KEY = "theme_mode"
         const val SAME_HIGHLIGHT_KEY = "same_highlight"
+        const val ROMAN_NUMERALS_KEY = "roman_numerals"
         const val SHOW_ERRORS_KEY = "show_errors"
     }
 }
