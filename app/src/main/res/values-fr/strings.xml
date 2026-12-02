@@ -58,6 +58,9 @@
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
     <string name="settings_board">Grille</string>
+    <string name="settings_numerals">Système de chiffres</string>
+    <string name="settings_numerals_arabic">Arabes · 1–9</string>
+    <string name="settings_numerals_roman">Romains · I–IX</string>
     <string name="settings_same_digits">Surligner les mêmes chiffres</string>
     <string name="settings_language_current">Langue : %1$s</string>
     <string name="settings_language_open">Changer de langue</string>
