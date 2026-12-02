@@ -45,9 +45,9 @@ data class SketchColors(
 
 val LightSketchColors = SketchColors(
     isDark = false,
-    paper = Color(0xFFF4EFE4),
-    paperAlt = Color(0xFFFBF7EE),
-    paperSunken = Color(0xFFEDE5D5),
+    paper = Color(0xFFFFFFFF),
+    paperAlt = Color(0xFFFFFFFF),
+    paperSunken = Color(0xFFFFFFFF),
     ink = Color(0xFF243447),
     inkSoft = Color(0xFF5E6B7A),
     accent = Color(0xFF1F6F9C),
@@ -61,13 +61,14 @@ val LightSketchColors = SketchColors(
     gridLine = Color(0x59243447),
     gridLineStrong = Color(0xBF243447),
     paperSpeckle = Color(0x0D243447),
+    boardFill = Color(0xFFFFFFFF),
 )
 
 val DarkSketchColors = SketchColors(
     isDark = true,
-    paper = Color(0xFF14161A),
-    paperAlt = Color(0xFF1B1E23),
-    paperSunken = Color(0xFF0F1115),
+    paper = Color(0xFF000000),
+    paperAlt = Color(0xFF000000),
+    paperSunken = Color(0xFF000000),
     ink = Color(0xFFE9E4D8),
     inkSoft = Color(0xFFB0AA9E),
     accent = Color(0xFF7DD3FC),
@@ -81,6 +82,7 @@ val DarkSketchColors = SketchColors(
     gridLine = Color(0x4DE9E4D8),
     gridLineStrong = Color(0xCCE9E4D8),
     paperSpeckle = Color(0x0DE9E4D8),
+    boardFill = Color(0xFF000000),
 )
 
 val LakeSketchColors = SketchColors(
