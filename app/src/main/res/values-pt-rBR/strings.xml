@@ -58,6 +58,9 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
     <string name="settings_board">Tabuleiro</string>
+    <string name="settings_numerals">Sistema numérico</string>
+    <string name="settings_numerals_arabic">Arábicos · 1–9</string>
+    <string name="settings_numerals_roman">Romanos · I–IX</string>
     <string name="settings_same_digits">Destacar os mesmos dígitos</string>
     <string name="settings_language_current">Idioma: %1$s</string>
     <string name="settings_language_open">Alterar idioma</string>
