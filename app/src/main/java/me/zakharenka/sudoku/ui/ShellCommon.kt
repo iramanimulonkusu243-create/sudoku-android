@@ -32,8 +32,28 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.zakharenka.sudoku.ui.sketch.SketchButton
 import me.zakharenka.sudoku.ui.sketch.SketchIcon
+import me.zakharenka.sudoku.ui.sketch.paperTexture
 import me.zakharenka.sudoku.ui.theme.AppFont
 import me.zakharenka.sudoku.ui.theme.SudokuTheme
+
+/** The player's own landscape photo for the lake theme; plain paper for the other themes. */
+@Composable
+internal fun AppBackground() {
+    val colors = SudokuTheme.colors
+
+    if (colors.scenic) {
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(me.zakharenka.sudoku.R.drawable.default_landscape),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+        )
+    } else {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            paperTexture(base = colors.paper, speckle = colors.paperSpeckle, seed = 7)
+        }
+    }
+}
 
 private val ContentMaxWidth = 560.dp
 

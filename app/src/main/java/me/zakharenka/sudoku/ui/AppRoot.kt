@@ -66,12 +66,7 @@ private fun MainShell(viewModel: SudokuViewModel) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        Canvas(Modifier.fillMaxSize()) {
-            if (colors.scenic) {
-                lakeBackground()
-            } else {
-                paperTexture(base = colors.paper, speckle = colors.paperSpeckle, seed = 7)
-            }
+        AppBackground()
         }
 
         Column(

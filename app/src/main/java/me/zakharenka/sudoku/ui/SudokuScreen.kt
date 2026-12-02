@@ -197,12 +197,7 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
             }
             .focusable(),
     ) {
-        Image(
-    painter = painterResource(id = R.drawable.default_landscape),
-    contentDescription = null,
-    modifier = Modifier.fillMaxSize(),
-    contentScale = ContentScale.Crop,
-)
+        AppBackground()
 
         BoxWithConstraints(
             modifier = Modifier
