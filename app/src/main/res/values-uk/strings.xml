@@ -58,6 +58,9 @@
     <string name="theme_light">Світла</string>
     <string name="theme_dark">Темна</string>
     <string name="settings_board">Поле</string>
+    <string name="settings_numerals">Система числення</string>
+    <string name="settings_numerals_arabic">Арабські · 1–9</string>
+    <string name="settings_numerals_roman">Римські · I–IX</string>
     <string name="settings_same_digits">Підсвічувати однакові цифри</string>
     <string name="settings_language_current">Мова: %1$s</string>
     <string name="settings_language_open">Змінити мову</string>
