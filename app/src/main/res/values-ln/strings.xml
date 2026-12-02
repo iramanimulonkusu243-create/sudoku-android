@@ -52,6 +52,9 @@
     <string name="theme_light">Pole</string>
     <string name="theme_dark">Molili</string>
     <string name="settings_board">Tableau</string>
+    <string name="settings_numerals">Lolenge ya banimero</string>
+    <string name="settings_numerals_arabic">Banimero ya Arabe · 1–9</string>
+    <string name="settings_numerals_roman">Banimero ya Roma · I–IX</string>
     <string name="settings_same_digits">Kolakisa ba motángo ya ndenge moko</string>
     <string name="settings_language_current">Lokota: %1$s</string>
     <string name="settings_language_open">Kobongola lokota</string>
