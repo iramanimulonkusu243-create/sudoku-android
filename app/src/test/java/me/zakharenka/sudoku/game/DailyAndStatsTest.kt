@@ -93,7 +93,7 @@ class DailyAndStatsTest {
         val today = LocalDate.of(2026, 12, 10)
         val month = YearMonth.of(2026, 12)
         assertEquals(10, DailyChallenge.monthPlayable(month, today))
-        assertEquals(31, DailyChallenge.monthPlayable(YearMonth.of(2026, 11), today))
+        assertEquals(30, DailyChallenge.monthPlayable(YearMonth.of(2026, 11), today))
         assertEquals(0, DailyChallenge.monthPlayable(YearMonth.of(2027, 1), today))
 
         val days = (1..7).map { LocalDate.of(2026, 12, it).toEpochDay() }.toSet()
