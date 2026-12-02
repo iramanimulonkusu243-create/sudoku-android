@@ -47,7 +47,6 @@ internal class KeyClickPlayer {
         nextTrack = (nextTrack + 1) % tracks.size
         runCatching {
             if (track.playState == AudioTrack.PLAYSTATE_PLAYING) track.pause()
-            track.flush()
             track.setPlaybackHeadPosition(0)
             track.play()
         }
