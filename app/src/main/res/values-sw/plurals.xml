@@ -1,0 +1,10 @@
+<resources>
+    <plurals name="mistakes">
+        <item quantity="one">kosa %d</item>
+        <item quantity="other">makosa %d</item>
+    </plurals>
+    <plurals name="hints">
+        <item quantity="one">kidokezo %d</item>
+        <item quantity="other">vidokezo %d</item>
+    </plurals>
+</resources>

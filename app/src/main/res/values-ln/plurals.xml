@@ -1,0 +1,10 @@
+<resources>
+    <plurals name="mistakes">
+        <item quantity="one">libunga %d</item>
+        <item quantity="other">mabunga %d</item>
+    </plurals>
+    <plurals name="hints">
+        <item quantity="one">lisalisi %d</item>
+        <item quantity="other">bisalisi %d</item>
+    </plurals>
+</resources>
