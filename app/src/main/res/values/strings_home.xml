@@ -6,6 +6,7 @@
     <string name="nav_daily">Daily</string>
     <string name="nav_stats">Statistics</string>
     <string name="home_daily_title">Daily challenge</string>
+    <string name="home_daily_card_description">Daily challenge for %1$s</string>
     <string name="home_daily_level">Today: %1$s</string>
     <string name="home_daily_play">Play</string>
     <string name="home_daily_done">Completed today</string>
