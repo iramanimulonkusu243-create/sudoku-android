@@ -49,7 +49,7 @@ fun SketchIcon(
     icon: SketchIcon,
     tint: Color,
     modifier: Modifier = Modifier,
-    strokeWidth: Dp = 1.8.dp,
+    strokeWidth: Dp = 2.0.dp,
 ) {
     Canvas(modifier) {
         val side = min(size.width, size.height)

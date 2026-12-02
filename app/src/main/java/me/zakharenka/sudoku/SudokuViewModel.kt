@@ -89,6 +89,9 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
     var themeMode by mutableStateOf(settings.themeMode)
         private set
 
+    var romanNumerals by mutableStateOf(settings.romanNumerals)
+        private set
+
     var sameHighlight by mutableStateOf(settings.sameHighlight)
         private set
 
@@ -205,6 +208,11 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
     fun updateThemeMode(mode: ThemeMode) {
         themeMode = mode
         settings.themeMode = mode
+    }
+
+    fun updateRomanNumerals(enabled: Boolean) {
+        romanNumerals = enabled
+        settings.romanNumerals = enabled
     }
 
     fun updateSameHighlight(enabled: Boolean) {
@@ -593,7 +601,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         if (vibrator != null && vibrator.hasVibrator()) {
-            vibrator.vibrate(VibrationEffect.createOneShot(80, VibrationEffect.DEFAULT_AMPLITUDE))
+            vibrator.vibrate(VibrationEffect.createOneShot(160, VibrationEffect.DEFAULT_AMPLITUDE))
         }
     }
 

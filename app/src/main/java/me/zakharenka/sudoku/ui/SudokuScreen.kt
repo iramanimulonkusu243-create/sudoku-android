@@ -317,6 +317,8 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
             onThemeModeChange = viewModel::updateThemeMode,
             sameHighlight = viewModel.sameHighlight,
             onSameHighlightChange = viewModel::updateSameHighlight,
+            romanNumerals = viewModel.romanNumerals,
+            onRomanNumeralsChange = viewModel::updateRomanNumerals,
             onExport = viewModel::exportData,
             onImport = viewModel::importData,
             onDismiss = { showSettings = false },
@@ -1319,6 +1321,8 @@ internal fun SettingsDialog(
     onThemeModeChange: (ThemeMode) -> Unit,
     sameHighlight: Boolean,
     onSameHighlightChange: (Boolean) -> Unit,
+    romanNumerals: Boolean,
+    onRomanNumeralsChange: (Boolean) -> Unit,
     onExport: (Uri, (DataTransferResult) -> Unit) -> Unit,
     onImport: (Uri, (DataTransferResult) -> Unit) -> Unit,
     onDismiss: () -> Unit,
@@ -1400,6 +1404,52 @@ internal fun SettingsDialog(
             seed = 836,
             onToggle = { onSameHighlightChange(!sameHighlight) },
         )
+
+        Spacer(Modifier.height(6.dp))
+
+        SectionLabel(stringResource(R.string.settings_numerals))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SketchButton(
+                onClick = { onRomanNumeralsChange(false) },
+                modifier = Modifier.weight(1f).heightIn(min = 54.dp),
+                fill = colors.paperSunken,
+                border = colors.gridLine,
+                active = !romanNumerals,
+                shape = RoundedCornerShape(14.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_numerals_arabic),
+                    color = if (!romanNumerals) colors.accent else colors.ink,
+                    fontSize = 15.sp,
+                    fontFamily = AppFont,
+                    fontWeight = if (!romanNumerals) FontWeight.Bold else FontWeight.Medium,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            SketchButton(
+                onClick = { onRomanNumeralsChange(true) },
+                modifier = Modifier.weight(1f).heightIn(min = 54.dp),
+                fill = colors.paperSunken,
+                border = colors.gridLine,
+                active = romanNumerals,
+                shape = RoundedCornerShape(14.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_numerals_roman),
+                    color = if (romanNumerals) colors.accent else colors.ink,
+                    fontSize = 15.sp,
+                    fontFamily = AppFont,
+                    fontWeight = if (romanNumerals) FontWeight.Bold else FontWeight.Medium,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
 
         Spacer(Modifier.height(6.dp))
 

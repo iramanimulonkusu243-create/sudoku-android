@@ -1,5 +1,7 @@
 package me.zakharenka.sudoku.ui
 
+import android.view.SoundEffectConstants
+import androidx.compose.ui.platform.LocalView
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.CHECK
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.semantics.selected
@@ -148,6 +150,7 @@ fun NumberPad(
     keyHeight: Dp,
 ) {
     val colors = SudokuTheme.colors
+    val view = LocalView.current
     val counts = remember(cells) {
         val result = IntArray(10)
         cells.forEach { cell ->
@@ -175,7 +178,10 @@ fun NumberPad(
             }
 
             SketchButton(
-                onClick = { onNumber(number) },
+                onClick = {
+                    view.playSoundEffect(SoundEffectConstants.CLICK)
+                    onNumber(number)
+                },
                 modifier = Modifier
                     .weight(1f)
                     .height(keyHeight),
