@@ -58,6 +58,8 @@
     <string name="theme_light">Chiaro</string>
     <string name="theme_dark">Scuro</string>
     <string name="settings_board">Tabellone</string>
+    <string name="settings_sound">Suono</string>
+    <string name="settings_keypad_sound">Suono della tastiera</string>
     <string name="settings_numerals">Sistema numerico</string>
     <string name="settings_numerals_arabic">Arabi · 1–9</string>
     <string name="settings_numerals_roman">Romani · I–IX</string>
