@@ -208,11 +208,12 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
             val contentMax = if (isWide) 1120.dp else 600.dp
             // Portrait: the grid has priority; the keys take the height left over.
             val widthBoard = minOf(maxWidth - 12.dp, contentMax)
-            val boardSize = if (isWide) {
+            val fullBoardSize = if (isWide) {
                 maxOf(240.dp, minOf(maxHeight - 160.dp, maxWidth * 0.55f))
             } else {
                 maxOf(240.dp, minOf(widthBoard, maxHeight - ReservedHeight - MinKeyHeight))
             }
+            val boardSize = fullBoardSize * BoardScale
             val keyHeight = if (isWide) {
                 MinKeyHeight
             } else {
@@ -1863,6 +1864,8 @@ private fun ThemeMode.labelRes(): Int = when (this) {
 }
 
 /** Portrait height taken by everything except the grid and the number keys. */
+/** The grid is deliberately drawn smaller than the space available. */
+private const val BoardScale = 0.88f
 private val ReservedHeight = 236.dp
 private val MinKeyHeight = 68.dp
 private val MaxKeyHeight = 96.dp
