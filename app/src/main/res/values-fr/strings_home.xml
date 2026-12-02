@@ -5,7 +5,8 @@
     <string name="nav_main">Principal</string>
     <string name="nav_daily">Quotidien</string>
     <string name="nav_stats">Statistiques</string>
-    <string name="home_daily_title">Défi du jour</string>
+    <string name="home_daily_title">Défi quotidien</string>
+    <string name="home_daily_card_description">Défi quotidien du %1$s</string>
     <string name="home_daily_level">Aujourd\'hui : %1$s</string>
     <string name="home_daily_play">Jouer</string>
     <string name="home_daily_done">Terminé aujourd\'hui</string>
