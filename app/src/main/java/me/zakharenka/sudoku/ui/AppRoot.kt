@@ -106,6 +106,8 @@ private fun MainShell(viewModel: SudokuViewModel) {
             onThemeModeChange = viewModel::updateThemeMode,
             sameHighlight = viewModel.sameHighlight,
             onSameHighlightChange = viewModel::updateSameHighlight,
+            romanNumerals = viewModel.romanNumerals,
+            onRomanNumeralsChange = viewModel::updateRomanNumerals,
             onExport = viewModel::exportData,
             onImport = viewModel::importData,
             onDismiss = { showSettings = false },
