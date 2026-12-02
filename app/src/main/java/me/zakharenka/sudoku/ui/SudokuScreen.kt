@@ -319,6 +319,8 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
             onSameHighlightChange = viewModel::updateSameHighlight,
             romanNumerals = viewModel.romanNumerals,
             onRomanNumeralsChange = viewModel::updateRomanNumerals,
+            keypadSoundEnabled = viewModel.keypadSoundEnabled,
+            onKeypadSoundChange = viewModel::updateKeypadSound,
             onExport = viewModel::exportData,
             onImport = viewModel::importData,
             onDismiss = { showSettings = false },
@@ -483,6 +485,7 @@ private fun GameControls(
             enabled = !state.loading && !state.paused && !state.won,
             onNumber = viewModel::pressPadNumber,
             keyHeight = keyHeight,
+            soundEnabled = viewModel.keypadSoundEnabled,
         )
     }
 }
@@ -1323,6 +1326,8 @@ internal fun SettingsDialog(
     onSameHighlightChange: (Boolean) -> Unit,
     romanNumerals: Boolean,
     onRomanNumeralsChange: (Boolean) -> Unit,
+    keypadSoundEnabled: Boolean,
+    onKeypadSoundChange: (Boolean) -> Unit,
     onExport: (Uri, (DataTransferResult) -> Unit) -> Unit,
     onImport: (Uri, (DataTransferResult) -> Unit) -> Unit,
     onDismiss: () -> Unit,
@@ -1403,6 +1408,17 @@ internal fun SettingsDialog(
             checked = sameHighlight,
             seed = 836,
             onToggle = { onSameHighlightChange(!sameHighlight) },
+        )
+
+        Spacer(Modifier.height(6.dp))
+
+        SectionLabel(stringResource(R.string.settings_sound))
+
+        SettingsCheckRow(
+            label = stringResource(R.string.settings_keypad_sound),
+            checked = keypadSoundEnabled,
+            seed = 837,
+            onToggle = { onKeypadSoundChange(!keypadSoundEnabled) },
         )
 
         Spacer(Modifier.height(6.dp))
