@@ -58,6 +58,9 @@
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
     <string name="settings_board">Spielfeld</string>
+    <string name="settings_numerals">Zahlensystem</string>
+    <string name="settings_numerals_arabic">Arabisch · 1–9</string>
+    <string name="settings_numerals_roman">Römisch · I–IX</string>
     <string name="settings_same_digits">Gleiche Ziffern hervorheben</string>
     <string name="settings_language_current">Sprache: %1$s</string>
     <string name="settings_language_open">Sprache ändern</string>
