@@ -67,7 +67,6 @@ private fun MainShell(viewModel: SudokuViewModel) {
 
     Box(Modifier.fillMaxSize()) {
         AppBackground()
-        }
 
         Column(
             Modifier
