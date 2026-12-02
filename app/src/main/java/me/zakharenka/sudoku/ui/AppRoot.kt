@@ -2,6 +2,7 @@ package me.zakharenka.sudoku.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -66,7 +67,13 @@ private fun MainShell(viewModel: SudokuViewModel) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        AppBackground()
+        // Fixed wallpaper for the three menu tabs. Gameplay keeps its selected background.
+        Image(
+            painter = androidx.compose.ui.res.painterResource(R.drawable.sudoku_key_background),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+        )
 
         Column(
             Modifier
