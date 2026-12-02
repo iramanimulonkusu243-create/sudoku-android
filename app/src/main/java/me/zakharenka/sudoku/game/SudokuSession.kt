@@ -35,6 +35,7 @@ class SudokuSession(
     val showErrors: Boolean = true,
     val id: String = UUID.randomUUID().toString(),
     val createdAt: Long = System.currentTimeMillis(),
+    val dailyEpochDay: Long? = null,
 ) {
     val puzzleCells: IntArray = puzzle.copyOf()
 
@@ -260,6 +261,7 @@ class SudokuSession(
         createdAt = createdAt,
         updatedAt = updatedAt,
         solvedAt = solvedAt,
+        dailyEpochDay = dailyEpochDay,
     )
 
     private fun checkWin(): Boolean {
@@ -303,6 +305,7 @@ class SudokuSession(
                 showErrors = game.showErrors,
                 id = game.id,
                 createdAt = game.createdAt,
+                dailyEpochDay = game.dailyEpochDay,
             )
 
             for (index in 0 until CELLS) {

@@ -35,6 +35,11 @@ enum class SketchIcon {
     EXPORT,
     IMPORT,
     CHECK,
+    HOME,
+    CALENDAR,
+    STATS,
+    BACK,
+    USER,
 }
 
 @Composable
@@ -301,6 +306,49 @@ fun SketchIcon(
                 line(0f, -0.28f, 0f, 0.14f, 66, stroke * 1.2f)
                 line(0f, 0.14f, -0.14f, -0.02f, 67)
                 line(0f, 0.14f, 0.14f, -0.02f, 68)
+            }
+
+            SketchIcon.HOME -> {
+                line(-0.3f, -0.02f, 0f, -0.28f, 60)
+                line(0f, -0.28f, 0.3f, -0.02f, 61)
+                line(-0.2f, -0.02f, -0.2f, 0.28f, 62)
+                line(0.2f, -0.02f, 0.2f, 0.28f, 63)
+                line(-0.2f, 0.28f, 0.2f, 0.28f, 64)
+            }
+
+            SketchIcon.CALENDAR -> {
+                line(-0.28f, -0.2f, 0.28f, -0.2f, 65)
+                line(-0.28f, 0.28f, 0.28f, 0.28f, 66)
+                line(-0.28f, -0.2f, -0.28f, 0.28f, 67)
+                line(0.28f, -0.2f, 0.28f, 0.28f, 68)
+                line(-0.28f, -0.06f, 0.28f, -0.06f, 69)
+                line(-0.14f, -0.3f, -0.14f, -0.14f, 70)
+                line(0.14f, -0.3f, 0.14f, -0.14f, 71)
+            }
+
+            SketchIcon.STATS -> {
+                line(-0.2f, 0.28f, -0.2f, 0.06f, 72, stroke * 2f)
+                line(0f, 0.28f, 0f, -0.1f, 73, stroke * 2f)
+                line(0.2f, 0.28f, 0.2f, -0.24f, 74, stroke * 2f)
+                line(-0.3f, 0.32f, 0.3f, 0.32f, 75)
+            }
+
+            SketchIcon.BACK -> {
+                line(0.22f, 0f, -0.22f, 0f, 76)
+                line(-0.22f, 0f, -0.04f, -0.18f, 77)
+                line(-0.22f, 0f, -0.04f, 0.18f, 78)
+            }
+
+            SketchIcon.USER -> {
+                drawCircle(
+                    color = tint,
+                    radius = 0.13f * side,
+                    center = point(0f, -0.14f),
+                    style = Stroke(stroke),
+                )
+                line(-0.26f, 0.3f, -0.2f, 0.14f, 79)
+                line(-0.2f, 0.14f, 0.2f, 0.14f, 80)
+                line(0.2f, 0.14f, 0.26f, 0.3f, 81)
             }
 
             SketchIcon.CHECK -> {

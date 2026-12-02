@@ -1,0 +1,207 @@
+package me.zakharenka.sudoku.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import me.zakharenka.sudoku.AppTab
+import me.zakharenka.sudoku.R
+import me.zakharenka.sudoku.SudokuViewModel
+import me.zakharenka.sudoku.ui.sketch.SketchIcon
+import me.zakharenka.sudoku.ui.sketch.paperTexture
+import me.zakharenka.sudoku.ui.theme.AppFont
+import me.zakharenka.sudoku.ui.theme.SudokuTheme
+
+/** The play screen when a game is open, otherwise the three-tab shell. */
+@Composable
+fun AppRoot(viewModel: SudokuViewModel) {
+    if (viewModel.uiState.inGame) {
+        SudokuScreen(viewModel)
+    } else {
+        MainShell(viewModel)
+    }
+}
+
+@Composable
+private fun MainShell(viewModel: SudokuViewModel) {
+    val colors = SudokuTheme.colors
+    val state = viewModel.uiState
+    var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showNewGame by rememberSaveable { mutableStateOf(false) }
+
+    BackHandler(enabled = state.tab != AppTab.MAIN && !showSettings && !showNewGame) {
+        viewModel.selectTab(AppTab.MAIN)
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()) {
+            if (colors.scenic) {
+                lakeBackground()
+            } else {
+                paperTexture(base = colors.paper, speckle = colors.paperSpeckle, seed = 7)
+            }
+        }
+
+        Column(
+            Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing),
+        ) {
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+            ) {
+                when (state.tab) {
+                    AppTab.MAIN -> HomeScreen(
+                        state = state,
+                        onSettings = { showSettings = true },
+                        onContinue = viewModel::continueGame,
+                        onNewGame = { showNewGame = true },
+                        onPlayDaily = viewModel::startDaily,
+                    )
+
+                    AppTab.DAILY -> DailyScreen(
+                        state = state,
+                        onPlay = viewModel::startDaily,
+                    )
+
+                    AppTab.STATS -> StatsScreen(state = state)
+                }
+            }
+
+            BottomNav(selected = state.tab, onSelect = viewModel::selectTab)
+        }
+    }
+
+    if (showSettings) {
+        SettingsDialog(
+            themeMode = viewModel.themeMode,
+            onThemeModeChange = viewModel::updateThemeMode,
+            sameHighlight = viewModel.sameHighlight,
+            onSameHighlightChange = viewModel::updateSameHighlight,
+            onExport = viewModel::exportData,
+            onImport = viewModel::importData,
+            onDismiss = { showSettings = false },
+        )
+    }
+
+    if (showNewGame) {
+        NewGameDialog(
+            initialDifficulty = state.difficulty,
+            initialShowErrors = viewModel.showErrorsDefault,
+            onStart = { difficulty, showErrors ->
+                showNewGame = false
+                viewModel.newGame(difficulty, showErrors)
+            },
+            onDismiss = { showNewGame = false },
+        )
+    }
+}
+
+@Composable
+private fun BottomNav(selected: AppTab, onSelect: (AppTab) -> Unit) {
+    val colors = SudokuTheme.colors
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.paperSunken)
+            .padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        NavItem(
+            icon = SketchIcon.HOME,
+            label = stringResource(R.string.nav_main),
+            active = selected == AppTab.MAIN,
+            modifier = Modifier.weight(1f),
+            onClick = { onSelect(AppTab.MAIN) },
+        )
+        NavItem(
+            icon = SketchIcon.CALENDAR,
+            label = stringResource(R.string.nav_daily),
+            active = selected == AppTab.DAILY,
+            modifier = Modifier.weight(1f),
+            onClick = { onSelect(AppTab.DAILY) },
+        )
+        NavItem(
+            icon = SketchIcon.STATS,
+            label = stringResource(R.string.nav_stats),
+            active = selected == AppTab.STATS,
+            modifier = Modifier.weight(1f),
+            onClick = { onSelect(AppTab.STATS) },
+        )
+    }
+}
+
+@Composable
+private fun NavItem(
+    icon: SketchIcon,
+    label: String,
+    active: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val colors = SudokuTheme.colors
+    val tint = if (active) colors.accent else colors.inkSoft
+
+    Column(
+        modifier = modifier
+            .heightIn(min = 64.dp)
+            .semantics { this.selected = active }
+            .clickable(role = Role.Tab, onClick = onClick)
+            .padding(top = 8.dp, bottom = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        SketchIcon(icon = icon, tint = tint, modifier = Modifier.size(26.dp))
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = label,
+            color = tint,
+            fontSize = 13.sp,
+            fontFamily = AppFont,
+            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+            maxLines = 1,
+        )
+        Spacer(Modifier.height(4.dp))
+        Box(
+            Modifier
+                .width(28.dp)
+                .height(3.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(if (active) colors.accent else androidx.compose.ui.graphics.Color.Transparent),
+        )
+    }
+}

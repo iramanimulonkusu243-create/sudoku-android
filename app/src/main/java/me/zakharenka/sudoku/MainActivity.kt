@@ -9,7 +9,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import me.zakharenka.sudoku.ui.SudokuScreen
+import me.zakharenka.sudoku.ui.AppRoot
 import me.zakharenka.sudoku.ui.theme.SudokuTheme
 
 class MainActivity : ComponentActivity() {
@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
         holdSplash(coldStart = savedInstanceState == null)
         setContent {
             SudokuTheme(themeMode = viewModel.themeMode) {
-                SudokuScreen(viewModel = viewModel)
+                AppRoot(viewModel = viewModel)
             }
         }
     }
@@ -58,6 +58,11 @@ class MainActivity : ComponentActivity() {
             },
         )
         content.postDelayed({ content.invalidate() }, SPLASH_MILLIS)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        viewModel.onAppForeground()
     }
 
     override fun onStop() {

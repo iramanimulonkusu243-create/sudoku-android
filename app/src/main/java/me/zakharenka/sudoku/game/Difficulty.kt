@@ -8,4 +8,5 @@ enum class Difficulty(
     MEDIUM("medium", 38),
     HARD("hard", 32),
     EXPERT("expert", 27),
+    NIGHTMARE("nightmare", 24),
 }

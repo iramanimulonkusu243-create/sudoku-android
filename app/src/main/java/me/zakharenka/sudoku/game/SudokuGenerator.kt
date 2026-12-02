@@ -12,7 +12,11 @@ class SudokuGenerator(private val random: Random = Random.Default) {
 
     fun generate(difficulty: Difficulty): GeneratedPuzzle {
         var best: GeneratedPuzzle? = null
-        val attempts = if (difficulty == Difficulty.EXPERT) 4 else 2
+        val attempts = when (difficulty) {
+            Difficulty.NIGHTMARE -> 6
+            Difficulty.EXPERT -> 4
+            else -> 2
+        }
 
         repeat(attempts) {
             val candidate = generatePuzzle(difficulty.clues)

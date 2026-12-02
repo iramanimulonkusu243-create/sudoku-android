@@ -19,6 +19,8 @@ data class GameRecord(
     val createdAt: Long,
     val updatedAt: Long,
     val solvedAt: Long?,
+    /** Epoch day of the daily challenge this game belongs to, or null for a free game. */
+    val dailyEpochDay: Long? = null,
 ) {
     val solved: Boolean
         get() = solvedAt != null
@@ -76,6 +78,10 @@ data class GameRecord(
         }
 
         if (solvedAt != null && !values.contentEquals(solution)) {
+            return false
+        }
+
+        if (dailyEpochDay != null && dailyEpochDay < 0) {
             return false
         }
 

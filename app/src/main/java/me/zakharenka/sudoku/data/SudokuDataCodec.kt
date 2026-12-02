@@ -56,6 +56,7 @@ object SudokuDataCodec {
                     put("createdAt", game.createdAt)
                     put("updatedAt", game.updatedAt)
                     put("solvedAt", game.solvedAt ?: JSONObject.NULL)
+                    game.dailyEpochDay?.let { put("dailyEpochDay", it) }
                 },
             )
         }
@@ -135,6 +136,11 @@ object SudokuDataCodec {
                     null
                 } else {
                     item.getLong("solvedAt")
+                },
+                dailyEpochDay = if (!item.has("dailyEpochDay") || item.isNull("dailyEpochDay")) {
+                    null
+                } else {
+                    item.getLong("dailyEpochDay")
                 },
             )
 

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Судоку</string>
+    <string name="app_name">Sodoku Clé</string>
 
     <string name="difficulty_easy">Легко</string>
     <string name="difficulty_easy_note">разминка</string>

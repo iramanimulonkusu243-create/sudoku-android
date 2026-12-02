@@ -521,9 +521,3 @@ fun OverlayButton(
     }
 }
 
-private fun Difficulty.labelRes(): Int = when (this) {
-    Difficulty.EASY -> R.string.difficulty_easy
-    Difficulty.MEDIUM -> R.string.difficulty_medium
-    Difficulty.HARD -> R.string.difficulty_hard
-    Difficulty.EXPERT -> R.string.difficulty_expert
-}

@@ -111,6 +111,7 @@ import me.zakharenka.sudoku.game.formatDateTime
 import me.zakharenka.sudoku.game.formatTime
 import me.zakharenka.sudoku.ui.sketch.SketchButton
 import me.zakharenka.sudoku.ui.sketch.SketchIcon
+import me.zakharenka.sudoku.ui.sketch.SketchIcon.BACK
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.CHECK
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.CLOCK
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.CLOSE
@@ -164,8 +165,9 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
         }
     }
 
-    BackHandler(enabled = state.paused && !dialogOpen) {
-        viewModel.resume()
+    // Back leaves the game for the home screen; the game is paused and saved.
+    BackHandler(enabled = !dialogOpen) {
+        viewModel.goHome()
     }
 
     Box(
@@ -224,6 +226,7 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
                 Header(
                     contentMax = contentMax,
                     state = state,
+                    onHome = viewModel::goHome,
                     onRules = { showRules = true },
                     onHistory = {
                         viewModel.openHistory()
@@ -498,6 +501,7 @@ private fun BoardBox(
 private fun Header(
     contentMax: Dp,
     state: GameUiState,
+    onHome: () -> Unit,
     onRules: () -> Unit,
     onHistory: () -> Unit,
     onSettings: () -> Unit,
@@ -527,6 +531,7 @@ private fun Header(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            HeaderIconButton(BACK, stringResource(R.string.action_back_home), onHome)
             HeaderIconButton(INFO, stringResource(R.string.header_rules), onRules)
             HeaderIconButton(HISTORY, stringResource(R.string.header_history), onHistory)
             HeaderIconButton(SETTINGS, stringResource(R.string.header_settings), onSettings)
@@ -1214,7 +1219,7 @@ private fun RuleLine(text: String) {
 }
 
 @Composable
-private fun SettingsDialog(
+internal fun SettingsDialog(
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
     sameHighlight: Boolean,
@@ -1480,7 +1485,7 @@ private fun backupFileName(): String {
 }
 
 @Composable
-private fun NewGameDialog(
+internal fun NewGameDialog(
     initialDifficulty: Difficulty,
     initialShowErrors: Boolean,
     onStart: (Difficulty, Boolean) -> Unit,
@@ -1777,20 +1782,6 @@ private fun ThemeMode.labelRes(): Int = when (this) {
     ThemeMode.SYSTEM -> R.string.theme_system
     ThemeMode.LIGHT -> R.string.theme_light
     ThemeMode.DARK -> R.string.theme_dark
-}
-
-private fun Difficulty.labelRes(): Int = when (this) {
-    Difficulty.EASY -> R.string.difficulty_easy
-    Difficulty.MEDIUM -> R.string.difficulty_medium
-    Difficulty.HARD -> R.string.difficulty_hard
-    Difficulty.EXPERT -> R.string.difficulty_expert
-}
-
-private fun Difficulty.noteRes(): Int = when (this) {
-    Difficulty.EASY -> R.string.difficulty_easy_note
-    Difficulty.MEDIUM -> R.string.difficulty_medium_note
-    Difficulty.HARD -> R.string.difficulty_hard_note
-    Difficulty.EXPERT -> R.string.difficulty_expert_note
 }
 
 /** Portrait height taken by everything except the grid and the number keys. */
