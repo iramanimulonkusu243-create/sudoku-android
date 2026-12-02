@@ -52,6 +52,8 @@
     <string name="theme_light">Pole</string>
     <string name="theme_dark">Molili</string>
     <string name="settings_board">Tableau</string>
+    <string name="settings_sound">Mongongo</string>
+    <string name="settings_keypad_sound">Mongongo ya clavier</string>
     <string name="settings_numerals">Lolenge ya banimero</string>
     <string name="settings_numerals_arabic">Banimero ya Arabe · 1–9</string>
     <string name="settings_numerals_roman">Banimero ya Roma · I–IX</string>
