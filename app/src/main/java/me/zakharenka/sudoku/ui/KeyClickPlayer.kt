@@ -6,8 +6,6 @@ import android.media.AudioTrack
 import android.media.AudioTrack.MODE_STATIC
 import android.media.AudioTrack.WRITE_BLOCKING
 import android.media.AudioTrack.Builder
-import android.media.AudioManager
-import android.content.Context
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
@@ -16,7 +14,7 @@ import kotlin.math.sin
  * Produces a short, dry mechanical key clack (transient noise + damped body),
  * not a tonal beep. Track gain is set to full; device media volume still applies.
  */
-internal class KeyClickPlayer(context: Context) {
+internal class KeyClickPlayer {
     private val sample = createClickSample()
     private val tracks = Array(3) { createTrack() }
     private var nextTrack = 0
