@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -30,11 +33,14 @@ import androidx.compose.ui.unit.sp
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.time.format.TextStyle as DateTextStyle
 import me.zakharenka.sudoku.GameUiState
 import me.zakharenka.sudoku.R
 import me.zakharenka.sudoku.game.DailyChallenge
 import me.zakharenka.sudoku.ui.sketch.SketchIcon
+import me.zakharenka.sudoku.ui.sketch.SketchButton
 import me.zakharenka.sudoku.ui.theme.AppFont
 import me.zakharenka.sudoku.ui.theme.SudokuTheme
 
@@ -52,9 +58,9 @@ internal fun HomeScreen(
     val today = LocalDate.ofEpochDay(state.today)
     val completed = remember(state.savedGames) { DailyChallenge.completedDays(state.savedGames, zone) }
     val doneToday = state.today in completed
-    val weekStart = today.minusDays((today.dayOfWeek.value - 1).toLong())
-    val weekDays = (0L until 7L).map { weekStart.plusDays(it) }
-    val doneThisWeek = weekDays.count { it.toEpochDay() in completed }
+    val dailyDate = remember(today, locale) {
+        today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
+    }
 
     ScreenColumn {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -77,8 +83,29 @@ internal fun HomeScreen(
         )
         Spacer(Modifier.height(22.dp))
 
-        GlassCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        SketchButton(
+            onClick = { if (!doneToday) onPlayDaily(state.today) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 96.dp),
+            enabled = !doneToday,
+            fill = colors.paperSunken,
+            border = colors.gridLine,
+            shape = RoundedCornerShape(24.dp),
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
+            description = stringResource(R.string.home_daily_card_description, dailyDate),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SketchIcon(
+                    icon = SketchIcon.TROPHY,
+                    tint = Color(0xFFFFC44D),
+                    modifier = Modifier.size(50.dp),
+                    strokeWidth = 2.2.dp,
+                )
+                Spacer(Modifier.size(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.home_daily_title),
@@ -87,51 +114,21 @@ internal fun HomeScreen(
                         fontFamily = AppFont,
                         fontWeight = FontWeight.Bold,
                     )
+                    Spacer(Modifier.height(4.dp))
                     Text(
-                        text = stringResource(
-                            R.string.home_daily_level,
-                            stringResource(DailyChallenge.difficultyFor(state.today).labelRes()),
-                        ),
+                        text = dailyDate,
                         color = colors.inkSoft,
                         fontSize = 15.sp,
                         fontFamily = AppFont,
                     )
                 }
                 SketchIcon(
-                    icon = SketchIcon.TROPHY,
-                    tint = if (doneToday) colors.accent else colors.inkSoft,
-                    modifier = Modifier.size(34.dp),
+                    icon = SketchIcon.BACK,
+                    tint = colors.inkSoft,
+                    modifier = Modifier.size(24.dp).rotate(180f),
+                    strokeWidth = 2.2.dp,
                 )
             }
-
-            Spacer(Modifier.height(14.dp))
-
-            val weekDescription = stringResource(R.string.home_week, doneThisWeek)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics { contentDescription = weekDescription },
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                weekDays.forEach { date ->
-                    WeekDot(
-                        label = date.dayOfWeek.getDisplayName(DateTextStyle.NARROW, locale),
-                        done = date.toEpochDay() in completed,
-                        isToday = date == today,
-                        future = date.isAfter(today),
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            PrimaryButton(
-                text = stringResource(
-                    if (doneToday) R.string.home_daily_done else R.string.home_daily_play,
-                ),
-                enabled = !doneToday,
-                onClick = { onPlayDaily(state.today) },
-            )
         }
 
         Spacer(Modifier.height(18.dp))
@@ -146,48 +143,6 @@ internal fun HomeScreen(
             SecondaryButton(text = stringResource(R.string.home_new_game), onClick = onNewGame)
         } else {
             PrimaryButton(text = stringResource(R.string.home_new_game), onClick = onNewGame)
-        }
-    }
-}
-
-@Composable
-private fun WeekDot(label: String, done: Boolean, isToday: Boolean, future: Boolean) {
-    val colors = SudokuTheme.colors
-
-    Column(
-        modifier = Modifier.clearAndSetSemantics { },
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = label,
-            color = colors.inkSoft,
-            fontSize = 12.sp,
-            fontFamily = AppFont,
-        )
-        Spacer(Modifier.height(4.dp))
-        Box(
-            modifier = Modifier
-                .size(30.dp)
-                .clip(CircleShape)
-                .background(if (done) colors.accent else colors.paperSunken)
-                .border(
-                    width = if (isToday) 2.dp else 1.dp,
-                    color = when {
-                        isToday -> colors.accent
-                        future -> colors.gridLine.copy(alpha = 0.4f)
-                        else -> colors.gridLine
-                    },
-                    shape = CircleShape,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (done) {
-                SketchIcon(
-                    icon = SketchIcon.CHECK,
-                    tint = colors.paper,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
         }
     }
 }
