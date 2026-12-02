@@ -312,7 +312,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         handleOutcome(session, session.enter(number))
     }
 
-    fun pressPadNumber(number: Int) {
+    fun pressPadNumber(number: Int, playClick: () -> Unit) {
         if (uiState.loading || uiState.paused) {
             return
         }
@@ -322,7 +322,12 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
 
-        handleOutcome(session, session.enter(number))
+        val outcome = session.enter(number)
+        // Start the keypad sound immediately before handleOutcome can start
+        // the mistake vibration. Both feedback requests run synchronously
+        // in this same click event, rather than waiting for a UI state effect.
+        playClick()
+        handleOutcome(session, outcome)
     }
 
     fun erase() {
