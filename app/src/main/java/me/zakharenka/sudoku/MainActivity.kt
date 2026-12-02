@@ -9,7 +9,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.CompositionLocalProvider
 import me.zakharenka.sudoku.ui.AppRoot
+import me.zakharenka.sudoku.ui.LocalRomanNumerals
 import me.zakharenka.sudoku.ui.theme.SudokuTheme
 
 class MainActivity : ComponentActivity() {
@@ -30,7 +32,9 @@ class MainActivity : ComponentActivity() {
         holdSplash(coldStart = savedInstanceState == null)
         setContent {
             SudokuTheme(themeMode = viewModel.themeMode) {
-                AppRoot(viewModel = viewModel)
+                CompositionLocalProvider(LocalRomanNumerals provides viewModel.romanNumerals) {
+                    AppRoot(viewModel = viewModel)
+                }
             }
         }
     }
