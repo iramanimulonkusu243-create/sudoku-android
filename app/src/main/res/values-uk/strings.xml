@@ -58,6 +58,8 @@
     <string name="theme_light">Світла</string>
     <string name="theme_dark">Темна</string>
     <string name="settings_board">Поле</string>
+    <string name="settings_sound">Звук</string>
+    <string name="settings_keypad_sound">Звук клавіатури</string>
     <string name="settings_numerals">Система числення</string>
     <string name="settings_numerals_arabic">Арабські · 1–9</string>
     <string name="settings_numerals_roman">Римські · I–IX</string>
