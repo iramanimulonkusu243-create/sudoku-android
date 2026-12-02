@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -55,6 +56,12 @@ import me.zakharenka.sudoku.ui.theme.SudokuTheme
 
 /** Stroke width of the outer board frame. */
 private val BoardFrameStroke = 2.5.dp
+
+private val SelectedBlue = Color(0xFF5AB8FF)
+private val SelectedGlow = Color(0xFFBFE6FF)
+private val PeerBlue = Color(0xFF6CB9F5)
+private val SameYellow = Color(0xFFFFD84D)
+private val ErrorRedOnDark = Color(0xFFFF4D4D)
 
 private val EmptyCells = List(81) { Cell() }
 
@@ -169,17 +176,18 @@ private fun SudokuCell(
     modifier: Modifier = Modifier,
 ) {
     val colors = SudokuTheme.colors
+    // Selected cell: bright light blue with a luminous border. Row, column and 3x3 box share
+    // one discreet light blue. Identical digits get a soft yellow glow. Errors are only a red
+    // digit (no red fill), so ordinary cells stay transparent.
     val wash = when {
-        selected && cell.error -> colors.dangerWash
-        selected -> colors.accentSoft.copy(alpha = 0.45f)
-        cell.error -> colors.dangerWash
-        same -> colors.highlight
-        peer -> colors.accentWash.copy(alpha = 0.45f)
-        else -> androidx.compose.ui.graphics.Color.Transparent
+        selected -> SelectedBlue.copy(alpha = 0.55f)
+        same -> SameYellow.copy(alpha = 0.28f)
+        peer -> PeerBlue.copy(alpha = 0.18f)
+        else -> Color.Transparent
     }
 
     val textColor = when {
-        cell.error -> colors.danger
+        cell.error -> if (colors.isDark) ErrorRedOnDark else colors.danger
         selected -> colors.ink
         same -> colors.ink
         cell.given -> colors.ink
@@ -217,7 +225,34 @@ private fun SudokuCell(
 
     Box(
         modifier = modifier
-            .drawBehind { drawRect(wash) }
+            .then(if (selected) Modifier.zIndex(1f) else Modifier)
+            .drawBehind {
+                drawRect(wash)
+                if (selected) {
+                    val outer = 3.dp.toPx()
+                    drawRect(
+                        color = SelectedGlow.copy(alpha = 0.35f),
+                        topLeft = Offset(outer / 2f, outer / 2f),
+                        size = Size(size.width - outer, size.height - outer),
+                        style = Stroke(outer),
+                    )
+                    val inner = 1.5.dp.toPx()
+                    drawRect(
+                        color = SelectedGlow,
+                        topLeft = Offset(inner / 2f, inner / 2f),
+                        size = Size(size.width - inner, size.height - inner),
+                        style = Stroke(inner),
+                    )
+                } else if (same) {
+                    val width = 1.5.dp.toPx()
+                    drawRect(
+                        color = SameYellow.copy(alpha = 0.45f),
+                        topLeft = Offset(width / 2f, width / 2f),
+                        size = Size(size.width - width, size.height - width),
+                        style = Stroke(width),
+                    )
+                }
+            }
             .clickable(
                 enabled = enabled,
                 interactionSource = interactionSource,
@@ -255,7 +290,7 @@ private fun SudokuCell(
                         value = value,
                         color = textColor,
                         size = cellSize * 0.66f,
-                        bold = cell.given,
+                        bold = cell.given || cell.error,
                     )
                 }
             }

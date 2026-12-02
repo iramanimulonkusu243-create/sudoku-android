@@ -166,6 +166,22 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
         }
     }
 
+    // Short vibration each time a new mistake appears (never when a saved game is loaded).
+    val view = androidx.compose.ui.platform.LocalView.current
+    var lastMistakes by remember(state.gameId) { mutableIntStateOf(state.mistakes) }
+    LaunchedEffect(state.mistakes, state.gameId) {
+        if (state.mistakes > lastMistakes) {
+            view.performHapticFeedback(
+                if (android.os.Build.VERSION.SDK_INT >= 30) {
+                    android.view.HapticFeedbackConstants.REJECT
+                } else {
+                    android.view.HapticFeedbackConstants.LONG_PRESS
+                },
+            )
+        }
+        lastMistakes = state.mistakes
+    }
+
     LaunchedEffect(dialogOpen, state.loading, state.won) {
         if (dialogOpen) {
             if (!state.paused && !state.loading && !state.won) {

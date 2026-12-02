@@ -102,7 +102,7 @@ val LakeSketchColors = SketchColors(
     gridLineStrong = Color(0xF2A5DEE2),
     paperSpeckle = Color.Transparent,
     scenic = true,
-    boardFill = Color(0xC2123F4C),
+    boardFill = Color(0xDB0E3440),
     badge = Color(0xFFC0392B),
     onBadge = Color.White,
 )
