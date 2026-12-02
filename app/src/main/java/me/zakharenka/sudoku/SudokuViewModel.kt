@@ -601,7 +601,13 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         if (vibrator != null && vibrator.hasVibrator()) {
-            vibrator.vibrate(VibrationEffect.createOneShot(160, VibrationEffect.DEFAULT_AMPLITUDE))
+            // A moderate, clearly perceptible pulse for an incorrect entry.
+            val effect = if (vibrator.hasAmplitudeControl()) {
+                VibrationEffect.createOneShot(280L, 128)
+            } else {
+                VibrationEffect.createOneShot(280L, VibrationEffect.DEFAULT_AMPLITUDE)
+            }
+            vibrator.vibrate(effect)
         }
     }
 
