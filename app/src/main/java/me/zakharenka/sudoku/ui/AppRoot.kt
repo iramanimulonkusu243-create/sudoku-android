@@ -108,6 +108,8 @@ private fun MainShell(viewModel: SudokuViewModel) {
             onSameHighlightChange = viewModel::updateSameHighlight,
             romanNumerals = viewModel.romanNumerals,
             onRomanNumeralsChange = viewModel::updateRomanNumerals,
+            keypadSoundEnabled = viewModel.keypadSoundEnabled,
+            onKeypadSoundChange = viewModel::updateKeypadSound,
             onExport = viewModel::exportData,
             onImport = viewModel::importData,
             onDismiss = { showSettings = false },
