@@ -66,4 +66,8 @@
     <string name="action_back_home">Back to home</string>
     <string name="action_rotate">Rotate board</string>
     <string name="action_reset_zoom">Reset zoom</string>
+    <string name="win_back_menu">Main menu</string>
+    <string name="home_daily_done_message">Congratulations! Today\'s challenge %1$s is solved</string>
+    <string name="home_daily_points">+ 3 points</string>
+    <string name="win_stars">%1$d of 3 stars</string>
 </resources>

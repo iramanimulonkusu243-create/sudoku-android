@@ -37,7 +37,7 @@
     <string name="pause_title">En pause</string>
     <string name="pause_subtitle">Chronomètre arrêté</string>
     <string name="loading_generating">Génération d\'une grille…</string>
-    <string name="win_title">Résolu</string>
+    <string name="win_title">Félicitations</string>
     <string name="win_new_record">Nouveau record !</string>
     <string name="win_close">Fermer</string>
 

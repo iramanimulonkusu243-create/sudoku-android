@@ -65,4 +65,8 @@
     <string name="action_back_home">Zonga na libandela</string>
     <string name="action_rotate">Zingisa tableau</string>
     <string name="action_reset_zoom">Zongisa monene</string>
+    <string name="win_back_menu">Menu ya libandela</string>
+    <string name="home_daily_done_message">Bopesi kumu! Mokakatano ya lelo %1$s esilisami</string>
+    <string name="home_daily_points">+ ba point 3</string>
+    <string name="win_stars">Minzoto %1$d na 3</string>
 </resources>

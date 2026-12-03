@@ -22,6 +22,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import me.zakharenka.sudoku.game.formatTime
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -161,18 +164,16 @@ private val RoyalBlue = Color(0xFF3867E8)
 private fun DailyCard(date: String, done: Boolean, description: String, onClick: () -> Unit) {
     val colors = SudokuTheme.colors
     val shape = ButtonMetrics.homeDailyCardShape
-    val brush = if (done) {
-        Brush.linearGradient(listOf(colors.paperSunken, colors.paperSunken))
-    } else {
-        Brush.linearGradient(listOf(Color(0xFFFF9A80), Color(0xFFFF7B68)))
-    }
-    val textColor = if (done) colors.ink else Color(0xFF3B1710)
+    // The card keeps its colour once done; only the date line changes into the congratulation.
+    val brush = Brush.linearGradient(listOf(Color(0xFFFF9A80), Color(0xFFFF7B68)))
+    val textColor = Color(0xFF3B1710)
+    val pointsColor = Color(0xFF005A22)
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = ButtonMetrics.homeDailyCardMinHeight)
-            .shadow(if (done) 0.dp else 6.dp, shape, ambientColor = Color(0xFFFF826B), spotColor = Color(0xFFFF826B))
+            .shadow(6.dp, shape, ambientColor = Color(0xFFFF826B), spotColor = Color(0xFFFF826B))
             .clip(shape)
             .background(brush)
             .semantics { contentDescription = description }
@@ -204,18 +205,35 @@ private fun DailyCard(date: String, done: Boolean, description: String, onClick:
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(Modifier.height(4.dp))
-                Text(
-                    text = date,
-                    color = textColor.copy(alpha = 0.8f),
-                    fontSize = 15.sp,
-                    fontFamily = AppFont,
+                if (done) {
+                    Text(
+                        text = buildAnnotatedString {
+                            append(stringResource(R.string.home_daily_done_message, date))
+                            append(" ")
+                            withStyle(SpanStyle(color = pointsColor, fontWeight = FontWeight.Bold)) {
+                                append(stringResource(R.string.home_daily_points))
+                            }
+                        },
+                        color = textColor.copy(alpha = 0.85f),
+                        fontSize = 14.sp,
+                        fontFamily = AppFont,
+                    )
+                } else {
+                    Text(
+                        text = date,
+                        color = textColor.copy(alpha = 0.8f),
+                        fontSize = 15.sp,
+                        fontFamily = AppFont,
+                    )
+                }
+            }
+            if (!done) {
+                SketchIcon(
+                    icon = SketchIcon.BACK,
+                    tint = textColor,
+                    modifier = Modifier.size(ButtonMetrics.homeDailyArrowGlyphSize).rotate(180f),
                 )
             }
-            SketchIcon(
-                icon = SketchIcon.BACK,
-                tint = textColor,
-                modifier = Modifier.size(ButtonMetrics.homeDailyArrowGlyphSize).rotate(180f),
-            )
         }
     }
 }

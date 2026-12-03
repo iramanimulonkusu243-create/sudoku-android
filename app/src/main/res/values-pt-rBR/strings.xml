@@ -37,7 +37,7 @@
     <string name="pause_title">Em pausa</string>
     <string name="pause_subtitle">Tempo parado</string>
     <string name="loading_generating">Gerando um sudoku…</string>
-    <string name="win_title">Resolvido</string>
+    <string name="win_title">Parabéns</string>
     <string name="win_new_record">Novo recorde!</string>
     <string name="win_close">Fechar</string>
 

@@ -279,6 +279,7 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
         WinPanel(
             elapsedSeconds = state.elapsedSeconds,
             onNewGame = { viewModel.newGame() },
+            onHome = viewModel::goHome,
             onDismiss = { dismissedGameId = state.gameId },
         )
     }

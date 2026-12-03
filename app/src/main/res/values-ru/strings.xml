@@ -37,7 +37,7 @@
     <string name="pause_title">Пауза</string>
     <string name="pause_subtitle">Таймер остановлен</string>
     <string name="loading_generating">Генерация поля…</string>
-    <string name="win_title">Решено</string>
+    <string name="win_title">Поздравляем</string>
     <string name="win_new_record">Новый рекорд!</string>
     <string name="win_close">Закрыть</string>
 

@@ -37,7 +37,7 @@
     <string name="pause_title">Paused</string>
     <string name="pause_subtitle">Timer stopped</string>
     <string name="loading_generating">Generating a puzzle…</string>
-    <string name="win_title">Solved</string>
+    <string name="win_title">Congratulations</string>
     <string name="win_new_record">New record!</string>
     <string name="win_close">Close</string>
 

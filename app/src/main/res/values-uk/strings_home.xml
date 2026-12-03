@@ -65,4 +65,8 @@
     <string name="action_back_home">Назад на головну</string>
     <string name="action_rotate">Повернути поле</string>
     <string name="action_reset_zoom">Скинути масштаб</string>
+    <string name="win_back_menu">Головне меню</string>
+    <string name="home_daily_done_message">Вітаємо! Завдання на сьогодні %1$s розв\'язано</string>
+    <string name="home_daily_points">+ 3 бали</string>
+    <string name="win_stars">Зірок: %1$d з 3</string>
 </resources>

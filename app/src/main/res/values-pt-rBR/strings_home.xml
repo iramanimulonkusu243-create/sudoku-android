@@ -65,4 +65,8 @@
     <string name="action_back_home">Voltar ao início</string>
     <string name="action_rotate">Girar o tabuleiro</string>
     <string name="action_reset_zoom">Redefinir zoom</string>
+    <string name="win_back_menu">Menu principal</string>
+    <string name="home_daily_done_message">Parabéns! O desafio de hoje %1$s foi resolvido</string>
+    <string name="home_daily_points">+ 3 pontos</string>
+    <string name="win_stars">%1$d de 3 estrelas</string>
 </resources>

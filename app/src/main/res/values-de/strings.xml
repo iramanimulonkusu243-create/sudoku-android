@@ -37,7 +37,7 @@
     <string name="pause_title">Pausiert</string>
     <string name="pause_subtitle">Zeit angehalten</string>
     <string name="loading_generating">Rätsel wird erstellt…</string>
-    <string name="win_title">Gelöst</string>
+    <string name="win_title">Glückwunsch</string>
     <string name="win_new_record">Neuer Rekord!</string>
     <string name="win_close">Schließen</string>
 

@@ -1,5 +1,18 @@
 package me.zakharenka.sudoku.ui
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import me.zakharenka.sudoku.game.StarRating
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.runtime.DisposableEffect
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.CHECK
 import androidx.compose.ui.window.Dialog
@@ -389,14 +402,16 @@ fun PauseOverlay(onResume: () -> Unit) {
     }
 }
 
-/** Centered victory panel: success mark, title, solving time and two buttons. */
+/** Centered victory panel: success mark, congratulations, stars, solving time and two buttons. */
 @Composable
 fun WinPanel(
     elapsedSeconds: Long,
     onNewGame: () -> Unit,
+    onHome: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val colors = SudokuTheme.colors
+    val stars = StarRating.starsFor(elapsedSeconds)
 
     Dialog(onDismissRequest = onDismiss) {
         Column(
@@ -424,10 +439,21 @@ fun WinPanel(
             Text(
                 text = stringResource(R.string.win_title),
                 color = colors.ink,
-                fontSize = 28.sp,
+                fontSize = 26.sp,
                 fontFamily = AppFont,
                 fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
             )
+            Spacer(Modifier.height(12.dp))
+            val starsDescription = stringResource(R.string.win_stars, stars)
+            Row(
+                modifier = Modifier.semantics { contentDescription = starsDescription },
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                repeat(StarRating.MAX_STARS) { index ->
+                    StarMark(filled = index < stars, modifier = Modifier.size(36.dp))
+                }
+            }
             Spacer(Modifier.height(8.dp))
             Text(
                 text = formatTime(elapsedSeconds),
@@ -443,19 +469,50 @@ fun WinPanel(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 WinButton(
+                    text = stringResource(R.string.win_back_menu),
+                    primary = false,
+                    onClick = onHome,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+                WinButton(
                     text = stringResource(R.string.new_game),
                     primary = true,
                     onClick = onNewGame,
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
-                WinButton(
-                    text = stringResource(R.string.win_close),
-                    primary = false,
-                    onClick = onDismiss,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
             }
         }
+    }
+}
+
+private val StarGold = Color(0xFFFFB800)
+
+/** A five-point star: filled gold when earned, an empty outline otherwise. */
+@Composable
+private fun StarMark(filled: Boolean, modifier: Modifier = Modifier) {
+    val colors = SudokuTheme.colors
+    val outline = colors.inkSoft.copy(alpha = 0.55f)
+
+    Canvas(modifier) {
+        val outer = size.minDimension / 2f
+        val inner = outer * 0.45f
+        val path = Path()
+        for (i in 0 until 10) {
+            val radius = if (i % 2 == 0) outer else inner
+            val angle = -PI / 2 + i * PI / 5
+            val x = center.x + (radius * cos(angle)).toFloat()
+            val y = center.y + (radius * sin(angle)).toFloat() + outer * 0.05f
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        path.close()
+        if (filled) {
+            drawPath(path, StarGold)
+        }
+        drawPath(
+            path,
+            if (filled) StarGold else outline,
+            style = Stroke(width = 2.dp.toPx(), join = StrokeJoin.Round),
+        )
     }
 }
 
@@ -467,21 +524,29 @@ private fun WinButton(
     modifier: Modifier = Modifier,
 ) {
     val colors = SudokuTheme.colors
+    val shape = ButtonMetrics.dialogShape
+    val background = if (primary) {
+        Modifier.background(Brush.verticalGradient(listOf(Color(0xFF3FCB74), Color(0xFF1FA657))), shape)
+    } else {
+        Modifier
+    }
 
-    SketchButton(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = ButtonMetrics.dialogButtonMinHeight),
-        fill = if (primary) colors.buttonPrimary else colors.buttonSecondary,
-        border = if (primary) colors.buttonPrimary else colors.buttonOutline,
-        shape = ButtonMetrics.dialogShape,
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+    Box(
+        modifier = modifier
+            .heightIn(min = ButtonMetrics.dialogButtonMinHeight)
+            .clip(shape)
+            .then(background)
+            .then(if (primary) Modifier else Modifier.border(1.5.dp, colors.brand, shape))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            color = if (primary) colors.buttonOnPrimary else colors.buttonOnSecondary,
+            color = if (primary) Color.White else colors.brand,
             fontSize = 15.sp,
             fontFamily = AppFont,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
     }
