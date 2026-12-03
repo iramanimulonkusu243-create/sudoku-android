@@ -130,7 +130,7 @@ internal fun PrimaryButton(
             .heightIn(min = 56.dp)
             .alpha(if (enabled) 1f else 0.45f)
             .clip(CircleShape)
-            .background(colors.accent)
+            .background(colors.buttonPrimary)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
@@ -138,7 +138,7 @@ internal fun PrimaryButton(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = text,
-                color = colors.paper,
+                color = colors.buttonOnPrimary,
                 fontSize = 19.sp,
                 fontFamily = AppFont,
                 fontWeight = FontWeight.Bold,
@@ -147,7 +147,7 @@ internal fun PrimaryButton(
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    color = colors.paper.copy(alpha = 0.85f),
+                    color = colors.buttonOnPrimary.copy(alpha = 0.86f),
                     fontSize = 13.sp,
                     fontFamily = AppFont,
                     textAlign = TextAlign.Center,
@@ -172,15 +172,15 @@ internal fun SecondaryButton(
             .heightIn(min = 56.dp)
             .alpha(if (enabled) 1f else 0.45f)
             .clip(CircleShape)
-            .background(colors.paperSunken)
-            .border(1.5.dp, colors.accent, CircleShape)
+            .background(colors.buttonSecondary)
+            .border(1.5.dp, colors.buttonOutline, CircleShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            color = colors.accent,
+            color = colors.buttonOnSecondary,
             fontSize = 19.sp,
             fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
