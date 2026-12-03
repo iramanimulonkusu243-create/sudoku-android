@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -142,6 +143,7 @@ internal fun PrimaryButton(
             .fillMaxWidth()
             .heightIn(min = ButtonMetrics.homePrimaryHeight)
             .alpha(1f)
+            .shadow(elevation = if (pressed) 0.dp else 3.dp, shape = CircleShape)
             .clip(CircleShape)
             .background(background)
             .then(
@@ -207,6 +209,7 @@ internal fun SecondaryButton(
             .fillMaxWidth()
             .heightIn(min = ButtonMetrics.homeSecondaryHeight)
             .alpha(1f)
+            .shadow(elevation = if (pressed) 0.dp else 1.5.dp, shape = CircleShape)
             .clip(CircleShape)
             .background(background)
             .border(
