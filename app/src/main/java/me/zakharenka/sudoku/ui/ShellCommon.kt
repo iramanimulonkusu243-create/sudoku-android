@@ -4,6 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +25,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -123,6 +128,14 @@ internal fun PrimaryButton(
     subtitle: String? = null,
 ) {
     val colors = SudokuTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val background = when {
+        !enabled -> colors.buttonDisabled
+        pressed -> colors.buttonPressed
+        else -> colors.buttonPrimary
+    }
 
     Box(
         modifier = modifier
@@ -130,8 +143,15 @@ internal fun PrimaryButton(
             .heightIn(min = ButtonMetrics.homePrimaryHeight)
             .alpha(1f)
             .clip(CircleShape)
-            .background(if (enabled) colors.buttonPrimary else colors.buttonDisabled)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .background(background)
+            .then(
+                when {
+                    focused -> Modifier.border(2.5.dp, colors.buttonFocused, CircleShape)
+                    pressed -> Modifier.border(1.dp, colors.buttonPrimary, CircleShape)
+                    else -> Modifier
+                },
+            )
+            .clickable(enabled = enabled, interactionSource = interaction, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -165,6 +185,14 @@ internal fun SecondaryButton(
     enabled: Boolean = true,
 ) {
     val colors = SudokuTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val background = when {
+        !enabled -> colors.buttonDisabled
+        pressed -> colors.buttonPressed
+        else -> colors.buttonSecondary
+    }
 
     Box(
         modifier = modifier
@@ -172,9 +200,13 @@ internal fun SecondaryButton(
             .heightIn(min = ButtonMetrics.homeSecondaryHeight)
             .alpha(1f)
             .clip(CircleShape)
-            .background(if (enabled) colors.buttonSecondary else colors.buttonDisabled)
-            .border(1.5.dp, colors.buttonOutline, CircleShape)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .background(background)
+            .border(
+                width = if (focused) 2.5.dp else 1.5.dp,
+                color = if (focused) colors.buttonFocused else colors.buttonOutline,
+                shape = CircleShape,
+            )
+            .clickable(enabled = enabled, interactionSource = interaction, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
