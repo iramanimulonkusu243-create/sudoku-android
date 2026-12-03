@@ -146,6 +146,7 @@ fun SketchButton(
     val indication = LocalIndication.current
     val pressed by interaction.collectIsPressedAsState()
     val background = when {
+        !enabled -> colors.buttonDisabled
         pressed -> colors.buttonPressed
         active -> colors.buttonSelected
         else -> fill
@@ -153,7 +154,7 @@ fun SketchButton(
 
     Box(
         modifier = modifier
-            .alpha(if (enabled) 1f else 0.48f)
+            .alpha(if (enabled) 1f else 0.82f)
             .then(
                 if (description == null) {
                     Modifier
