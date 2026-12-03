@@ -280,7 +280,7 @@ private fun ActionButton(
     badge: String? = null,
 ) {
     val colors = SudokuTheme.colors
-    val contentColor = if (active) colors.accent else colors.inkSoft
+    val contentColor = if (active) colors.buttonOnSecondary else colors.inkSoft
     val labelSize = with(LocalDensity.current) { 12.dp.toSp() }
     val description = if (badge == null) label else "$label $badge"
 
@@ -471,14 +471,14 @@ private fun WinButton(
     SketchButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 52.dp),
-        fill = if (primary) colors.accent else colors.paperSunken,
-        border = if (primary) colors.accent else colors.gridLine,
+        fill = if (primary) colors.buttonPrimary else colors.buttonSecondary,
+        border = if (primary) colors.buttonPrimary else colors.buttonOutline,
         shape = RoundedCornerShape(10.dp),
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
     ) {
         Text(
             text = text,
-            color = if (primary) colors.paper else colors.ink,
+            color = if (primary) colors.buttonOnPrimary else colors.buttonOnSecondary,
             fontSize = 15.sp,
             fontFamily = AppFont,
             fontWeight = FontWeight.SemiBold,
@@ -519,15 +519,15 @@ fun OverlayButton(
         modifier = Modifier
             .heightIn(min = 48.dp)
             .widthIn(min = 120.dp),
-        fill = if (primary) colors.accentWash else colors.paperSunken,
-        border = if (primary) colors.accent else colors.gridLine,
+        fill = if (primary) colors.buttonPrimary else colors.buttonSecondary,
+        border = if (primary) colors.buttonPrimary else colors.buttonOutline,
         active = primary,
         seed = seed,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Text(
             text = text,
-            color = if (primary) colors.accent else colors.inkSoft,
+            color = if (primary) colors.buttonOnPrimary else colors.buttonOnSecondary,
             fontSize = 18.sp,
             fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
