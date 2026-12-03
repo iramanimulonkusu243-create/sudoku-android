@@ -1,13 +1,13 @@
 package me.zakharenka.sudoku.game
 
-/** Stars earned for a solved game: 3 within 5 minutes, 2 within 7.5 minutes, 1 within 10 minutes. */
+/** Star and point rewards are based only on counted mistakes, never on elapsed time. */
 object StarRating {
     const val MAX_STARS = 3
 
-    fun starsFor(elapsedSeconds: Long): Int = when {
-        elapsedSeconds <= 300 -> 3
-        elapsedSeconds <= 450 -> 2
-        elapsedSeconds <= 600 -> 1
+    fun starsForErrors(errors: Int): Int = when {
+        errors <= 0 -> 3
+        errors == 1 -> 2
+        errors == 2 -> 1
         else -> 0
     }
 }
