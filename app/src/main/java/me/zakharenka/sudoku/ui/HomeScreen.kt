@@ -126,7 +126,7 @@ internal fun HomeScreen(
                 SketchIcon(
                     icon = SketchIcon.BACK,
                     tint = colors.inkSoft,
-                    modifier = Modifier.size(22.dp).rotate(180f),
+                    modifier = Modifier.size(ButtonMetrics.homeDailyArrowGlyphSize).rotate(180f),
                     strokeWidth = 2.2.dp,
                 )
             }
