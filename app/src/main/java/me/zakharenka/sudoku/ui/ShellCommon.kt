@@ -128,9 +128,9 @@ internal fun PrimaryButton(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .alpha(if (enabled) 1f else 0.45f)
+            .alpha(1f)
             .clip(CircleShape)
-            .background(colors.buttonPrimary)
+            .background(if (enabled) colors.buttonPrimary else colors.buttonDisabled)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
@@ -138,7 +138,7 @@ internal fun PrimaryButton(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = text,
-                color = colors.buttonOnPrimary,
+                color = if (enabled) colors.buttonOnPrimary else colors.inkSoft,
                 fontSize = 19.sp,
                 fontFamily = AppFont,
                 fontWeight = FontWeight.Bold,
@@ -147,7 +147,7 @@ internal fun PrimaryButton(
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    color = colors.buttonOnPrimary.copy(alpha = 0.86f),
+                    color = if (enabled) colors.buttonOnPrimary.copy(alpha = 0.86f) else colors.inkSoft,
                     fontSize = 13.sp,
                     fontFamily = AppFont,
                     textAlign = TextAlign.Center,
@@ -170,9 +170,9 @@ internal fun SecondaryButton(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .alpha(if (enabled) 1f else 0.45f)
+            .alpha(1f)
             .clip(CircleShape)
-            .background(colors.buttonSecondary)
+            .background(if (enabled) colors.buttonSecondary else colors.buttonDisabled)
             .border(1.5.dp, colors.buttonOutline, CircleShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 10.dp),
@@ -180,7 +180,7 @@ internal fun SecondaryButton(
     ) {
         Text(
             text = text,
-            color = colors.buttonOnSecondary,
+            color = if (enabled) colors.buttonOnSecondary else colors.inkSoft,
             fontSize = 19.sp,
             fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
