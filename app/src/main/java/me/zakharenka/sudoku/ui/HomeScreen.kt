@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -76,7 +77,7 @@ internal fun HomeScreen(
     val nameWords = stringResource(R.string.app_name).trim().split(" ", limit = 2)
     val titleMain = nameWords.first().uppercase(locale)
     val titleSub = nameWords.getOrNull(1)
-    val bottomReserve = 2 * ButtonMetrics.homeActionHeight + 12.dp + 28.dp
+    val bottomReserve = ButtonMetrics.homeActionHeight * 2 + 12.dp + 28.dp
 
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
