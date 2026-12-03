@@ -263,7 +263,7 @@ private fun MonthArrow(label: String, forward: Boolean, enabled: Boolean, onClic
 
     Box(
         modifier = Modifier
-            .size(44.dp)
+            .size(ButtonMetrics.calendarArrowSize)
             .alpha(if (enabled) 1f else 0.3f)
             .clip(CircleShape)
             .semantics { contentDescription = label }
@@ -274,7 +274,7 @@ private fun MonthArrow(label: String, forward: Boolean, enabled: Boolean, onClic
             icon = SketchIcon.BACK,
             tint = colors.ink,
             modifier = Modifier
-                .size(26.dp)
+                .size(ButtonMetrics.calendarArrowGlyphSize)
                 .then(if (forward) Modifier.rotate(180f) else Modifier),
         )
     }
