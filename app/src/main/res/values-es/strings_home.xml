@@ -69,4 +69,5 @@
     <string name="home_daily_done_message">¡Felicidades! El desafío de hoy %1$s está resuelto</string>
     <string name="home_daily_points">+ 3 puntos</string>
     <string name="win_stars">%1$d de 3 estrellas</string>
+    <string name="level_tab_daily">Diario</string>
 </resources>
