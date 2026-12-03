@@ -27,6 +27,7 @@ class SudokuDataTest {
         elapsedSeconds: Long = 100,
         solvedAt: Long? = 100,
         values: IntArray = solution.copyOf(),
+        pointsAwarded: Int? = null,
     ): GameRecord = GameRecord(
         id = id,
         difficulty = Difficulty.MEDIUM,
@@ -41,6 +42,7 @@ class SudokuDataTest {
         createdAt = 1,
         updatedAt = 100,
         solvedAt = solvedAt,
+        pointsAwarded = pointsAwarded,
     )
 
     private fun stats(data: SudokuData): RecordStats =
@@ -122,7 +124,7 @@ class SudokuDataTest {
     @Test
     fun hiddenErrorsStillDetermineStarsAndPoints() {
         val result = SudokuData().withWin(
-            game(showErrors = false, errors = 2, elapsedSeconds = 80),
+            game(showErrors = false, errors = 2, elapsedSeconds = 80, pointsAwarded = 1),
         )
         val records = stats(result.data)
 
