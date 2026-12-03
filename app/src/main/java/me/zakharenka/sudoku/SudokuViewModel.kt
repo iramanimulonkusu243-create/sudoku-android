@@ -37,6 +37,7 @@ import me.zakharenka.sudoku.game.GameRecord
 import me.zakharenka.sudoku.game.MoveOutcome
 import me.zakharenka.sudoku.game.RecordStats
 import me.zakharenka.sudoku.game.SudokuData
+import me.zakharenka.sudoku.game.StarRating
 import me.zakharenka.sudoku.game.SudokuGenerator
 import me.zakharenka.sudoku.game.SudokuSession
 
@@ -650,7 +651,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             elapsedSeconds = elapsedMillis / 1000,
             updatedAt = now,
             solvedAt = now,
-        )
+        ).copy(pointsAwarded = StarRating.starsForErrors(session.mistakes))
         val win = data.withWin(record)
         data = win.data
         saveData()
