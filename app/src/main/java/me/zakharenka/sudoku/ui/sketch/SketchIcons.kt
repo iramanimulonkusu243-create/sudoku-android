@@ -44,6 +44,11 @@ enum class SketchIcon {
     ROTATE,
 }
 
+/**
+ * The app's unified clean vector icon family. Icons share rounded caps/joins
+ * and a consistent 2 dp default stroke; callers may use the same family at
+ * larger sizes for emphasis without changing its visual style.
+ */
 @Composable
 fun SketchIcon(
     icon: SketchIcon,
@@ -119,7 +124,7 @@ fun SketchIcon(
             }
 
             SketchIcon.NOTES -> {
-                line(-0.22f, 0.24f, 0.22f, -0.22f, 14, stroke * 1.5f)
+                line(-0.22f, 0.24f, 0.22f, -0.22f, 14, stroke)
                 line(-0.3f, 0.3f, -0.22f, 0.24f, 15)
                 line(-0.3f, 0.3f, -0.14f, 0.3f, 16)
                 line(-0.14f, 0.3f, -0.22f, 0.24f, 17)
@@ -141,14 +146,14 @@ fun SketchIcon(
             }
 
             SketchIcon.PAUSE -> {
-                line(-0.12f, -0.24f, -0.12f, 0.24f, 22, stroke * 1.8f)
-                line(0.12f, -0.24f, 0.12f, 0.24f, 23, stroke * 1.8f)
+                line(-0.12f, -0.24f, -0.12f, 0.24f, 22, stroke)
+                line(0.12f, -0.24f, 0.12f, 0.24f, 23, stroke)
             }
 
             SketchIcon.PLAY -> {
-                line(-0.14f, -0.24f, -0.14f, 0.24f, 22, stroke * 1.15f)
-                line(-0.14f, 0.24f, 0.24f, 0f, 23, stroke * 1.15f)
-                line(0.24f, 0f, -0.14f, -0.24f, 24, stroke * 1.15f)
+                line(-0.14f, -0.24f, -0.14f, 0.24f, 22, stroke)
+                line(-0.14f, 0.24f, 0.24f, 0f, 23, stroke)
+                line(0.24f, 0f, -0.14f, -0.24f, 24, stroke)
             }
 
             SketchIcon.PLUS -> {
@@ -197,7 +202,7 @@ fun SketchIcon(
                     tip,
                     base + normal,
                     tint,
-                    stroke * 1.15f,
+                    stroke,
                     45,
                     0.25f,
                     passes = 1,
@@ -206,7 +211,7 @@ fun SketchIcon(
                     tip,
                     base - normal,
                     tint,
-                    stroke * 1.15f,
+                    stroke,
                     46,
                     0.25f,
                     passes = 1,
@@ -240,7 +245,7 @@ fun SketchIcon(
             SketchIcon.INFO -> {
                 circle(0.28f, 32)
                 drawCircle(tint, radius = 0.03f * side, center = point(0f, -0.12f))
-                line(0f, -0.02f, 0f, 0.16f, 33, stroke * 1.2f)
+                line(0f, -0.02f, 0f, 0.16f, 33, stroke)
             }
 
             SketchIcon.SETTINGS -> {
@@ -252,14 +257,14 @@ fun SketchIcon(
                     val innerY = sin(angle).toFloat() * 0.22f
                     val outerX = cos(angle).toFloat() * 0.32f
                     val outerY = sin(angle).toFloat() * 0.32f
-                    line(innerX, innerY, outerX, outerY, 36 + index, stroke * 1.3f)
+                    line(innerX, innerY, outerX, outerY, 36 + index, stroke)
                 }
             }
 
             SketchIcon.CLOCK -> {
                 circle(0.28f, 44)
-                line(0f, 0f, 0f, -0.16f, 45, stroke * 1.2f)
-                line(0f, 0f, 0.12f, 0.06f, 46, stroke * 1.2f)
+                line(0f, 0f, 0f, -0.16f, 45, stroke)
+                line(0f, 0f, 0.12f, 0.06f, 46, stroke)
             }
 
             SketchIcon.CLOSE -> {
@@ -279,14 +284,14 @@ fun SketchIcon(
                     wobble = 0.5f,
                 )
                 line(-0.27f, 0f, 0.27f, 0f, 51)
-                line(-0.24f, -0.13f, 0.24f, -0.13f, 52, stroke * 0.8f)
-                line(-0.24f, 0.13f, 0.24f, 0.13f, 53, stroke * 0.8f)
+                line(-0.24f, -0.13f, 0.24f, -0.13f, 52, stroke)
+                line(-0.24f, 0.13f, 0.24f, 0.13f, 53, stroke)
             }
 
             SketchIcon.HISTORY -> {
-                ofsLine(-0.18f, 54, stroke * 1.2f)
-                ofsLine(0.02f, 55, stroke * 1.2f)
-                ofsLine(0.22f, 56, stroke * 1.2f)
+                ofsLine(-0.18f, 54, stroke)
+                ofsLine(0.02f, 55, stroke)
+                ofsLine(0.22f, 56, stroke)
                 drawCircle(tint, radius = 0.028f * side, center = point(-0.29f, -0.18f))
                 drawCircle(tint, radius = 0.028f * side, center = point(-0.29f, 0.02f))
                 drawCircle(tint, radius = 0.028f * side, center = point(-0.29f, 0.22f))
@@ -296,7 +301,7 @@ fun SketchIcon(
                 line(-0.3f, 0.2f, -0.3f, 0.32f, 57)
                 line(-0.3f, 0.32f, 0.3f, 0.32f, 58)
                 line(0.3f, 0.2f, 0.3f, 0.32f, 59)
-                line(0f, 0.14f, 0f, -0.28f, 60, stroke * 1.2f)
+                line(0f, 0.14f, 0f, -0.28f, 60, stroke)
                 line(0f, -0.28f, -0.14f, -0.12f, 61)
                 line(0f, -0.28f, 0.14f, -0.12f, 62)
             }
@@ -305,7 +310,7 @@ fun SketchIcon(
                 line(-0.3f, 0.2f, -0.3f, 0.32f, 63)
                 line(-0.3f, 0.32f, 0.3f, 0.32f, 64)
                 line(0.3f, 0.2f, 0.3f, 0.32f, 65)
-                line(0f, -0.28f, 0f, 0.14f, 66, stroke * 1.2f)
+                line(0f, -0.28f, 0f, 0.14f, 66, stroke)
                 line(0f, 0.14f, -0.14f, -0.02f, 67)
                 line(0f, 0.14f, 0.14f, -0.02f, 68)
             }
@@ -343,9 +348,9 @@ fun SketchIcon(
             }
 
             SketchIcon.STATS -> {
-                line(-0.2f, 0.28f, -0.2f, 0.06f, 72, stroke * 2f)
-                line(0f, 0.28f, 0f, -0.1f, 73, stroke * 2f)
-                line(0.2f, 0.28f, 0.2f, -0.24f, 74, stroke * 2f)
+                line(-0.2f, 0.28f, -0.2f, 0.06f, 72, stroke)
+                line(0f, 0.28f, 0f, -0.1f, 73, stroke)
+                line(0.2f, 0.28f, 0.2f, -0.24f, 74, stroke)
                 line(-0.3f, 0.32f, 0.3f, 0.32f, 75)
             }
 
@@ -368,8 +373,8 @@ fun SketchIcon(
             }
 
             SketchIcon.CHECK -> {
-                line(-0.28f, 0f, -0.06f, 0.2f, 70, stroke * 1.5f)
-                line(-0.06f, 0.2f, 0.28f, -0.22f, 71, stroke * 1.5f)
+                line(-0.28f, 0f, -0.06f, 0.2f, 70, stroke)
+                line(-0.06f, 0.2f, 0.28f, -0.22f, 71, stroke)
             }
         }
     }
