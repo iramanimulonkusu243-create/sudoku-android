@@ -41,6 +41,15 @@ data class SketchColors(
     val boardFill: Color = Color.Transparent,
     val badge: Color = accent,
     val onBadge: Color = paper,
+    // Semantic button palette: consistent button roles across themes.
+    val buttonPrimary: Color = accent,
+    val buttonOnPrimary: Color = paper,
+    val buttonSecondary: Color = paperAlt,
+    val buttonOnSecondary: Color = accent,
+    val buttonOutline: Color = gridLine,
+    val buttonSelected: Color = accentWash,
+    val buttonPressed: Color = accentWash,
+    val buttonDisabled: Color = inkSoft.copy(alpha = 0.22f),
 )
 
 val LightSketchColors = SketchColors(
@@ -62,6 +71,14 @@ val LightSketchColors = SketchColors(
     gridLineStrong = Color(0xBF243447),
     paperSpeckle = Color(0x0D243447),
     boardFill = Color(0xFFFFFFFF),
+    buttonPrimary = Color(0xFF3867E8),
+    buttonOnPrimary = Color(0xFFFFFFFF),
+    buttonSecondary = Color(0xFFFFFFFF),
+    buttonOnSecondary = Color(0xFF315FD2),
+    buttonOutline = Color(0xFFD9DEE7),
+    buttonSelected = Color(0xFFEAF0FF),
+    buttonPressed = Color(0xFFDCE6FF),
+    buttonDisabled = Color(0xFFE6E9EF),
 )
 
 val DarkSketchColors = SketchColors(
@@ -83,6 +100,14 @@ val DarkSketchColors = SketchColors(
     gridLineStrong = Color(0xCCE9E4D8),
     paperSpeckle = Color(0x0DE9E4D8),
     boardFill = Color(0xFF000000),
+    buttonPrimary = Color(0xFF7C9BFF),
+    buttonOnPrimary = Color(0xFF101827),
+    buttonSecondary = Color(0xFF202329),
+    buttonOnSecondary = Color(0xFFC9D5FF),
+    buttonOutline = Color(0xFF414856),
+    buttonSelected = Color(0xFF29364F),
+    buttonPressed = Color(0xFF344766),
+    buttonDisabled = Color(0xFF30343D),
 )
 
 val LakeSketchColors = SketchColors(
@@ -107,6 +132,14 @@ val LakeSketchColors = SketchColors(
     boardFill = Color(0xDB0E3440),
     badge = Color(0xFFC0392B),
     onBadge = Color.White,
+    buttonPrimary = Color(0xFF75D7F2),
+    buttonOnPrimary = Color(0xFF08313B),
+    buttonSecondary = Color(0xFF164955),
+    buttonOnSecondary = Color(0xFFE5F7FA),
+    buttonOutline = Color(0xFF4A7982),
+    buttonSelected = Color(0xFF245C6B),
+    buttonPressed = Color(0xFF2E7180),
+    buttonDisabled = Color(0xFF30505A),
 )
 
 private val LocalSketchColors = staticCompositionLocalOf { LightSketchColors }
