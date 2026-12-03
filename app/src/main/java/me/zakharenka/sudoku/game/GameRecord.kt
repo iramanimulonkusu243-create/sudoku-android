@@ -21,6 +21,8 @@ data class GameRecord(
     val solvedAt: Long?,
     /** Epoch day of the daily challenge this game belongs to, or null for a free game. */
     val dailyEpochDay: Long? = null,
+    /** Points awarded when this game was won; null for games completed before point scoring. */
+    val pointsAwarded: Int? = null,
 ) {
     val solved: Boolean
         get() = solvedAt != null
@@ -30,7 +32,9 @@ data class GameRecord(
             return false
         }
 
-        if (errors < 0 || hintsUsed !in 0..SudokuSession.MAX_HINTS || elapsedSeconds < 0) {
+        if (errors < 0 || hintsUsed !in 0..SudokuSession.MAX_HINTS || elapsedSeconds < 0 ||
+            (pointsAwarded != null && (pointsAwarded !in 0..StarRating.MAX_STARS || !solved))
+        ) {
             return false
         }
 
