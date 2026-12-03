@@ -136,6 +136,24 @@ class DailyAndStatsTest {
     }
 
     @Test
+    fun dailyStats() {
+        val day = 20_000L
+        val games = listOf(
+            game("a", daily = day, solved = true, solvedAt = millisOf(day), seconds = 90),
+            game("b", daily = day + 1, solved = true, solvedAt = millisOf(day + 1), seconds = 150, errors = 1),
+            game("c", daily = day + 3),
+            game("free", solved = true, solvedAt = millisOf(day)),
+        )
+        val stats = Statistics.forDaily(games, day + 1, zone)
+        assertEquals(3, stats.started)
+        assertEquals(2, stats.won)
+        assertEquals(1, stats.wonWithoutErrors)
+        assertEquals(90L, stats.bestSeconds)
+        assertEquals(120L, stats.averageSeconds)
+        assertEquals(2, stats.currentStreak)
+    }
+
+    @Test
     fun dailyFieldSurvivesCodecRoundTrip() {
         val g = game("x", daily = 20_000L, solved = true, solvedAt = millisOf(20_000L))
         val raw = me.zakharenka.sudoku.data.SudokuDataCodec.encode(SudokuData(games = listOf(g)))
