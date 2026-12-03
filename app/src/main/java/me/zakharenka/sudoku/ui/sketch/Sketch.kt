@@ -146,8 +146,8 @@ fun SketchButton(
     val indication = LocalIndication.current
     val pressed by interaction.collectIsPressedAsState()
     val background = when {
-        pressed -> colors.accentWash
-        active -> colors.accentWash
+        pressed -> colors.buttonPressed
+        active -> colors.buttonSelected
         else -> fill
     }
 
@@ -170,7 +170,7 @@ fun SketchButton(
             .background(background)
             .border(
                 width = if (active) 2.dp else 1.dp,
-                color = if (active) colors.accent else border.copy(alpha = border.alpha * 0.82f),
+                color = if (active) colors.buttonPrimary else colors.buttonOutline,
                 shape = shape,
             )
             .clickable(
