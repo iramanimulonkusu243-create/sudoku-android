@@ -73,16 +73,25 @@ internal fun HomeScreen(
         }
 
         Spacer(Modifier.height(4.dp))
-        LogoGrid(cell = 38.dp)
-        Spacer(Modifier.height(14.dp))
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(24.dp))
+                .background(colors.paperSunken)
+                .border(1.dp, colors.gridLine, RoundedCornerShape(24.dp))
+                .padding(12.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            LogoGrid(cell = 34.dp)
+        }
+        Spacer(Modifier.height(12.dp))
         Text(
             text = stringResource(R.string.app_name),
             color = colors.ink,
-            fontSize = 36.sp,
+            fontSize = 34.sp,
             fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
         )
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(20.dp))
 
         SketchButton(
             onClick = { if (!doneToday) onPlayDaily(state.today) },
@@ -90,8 +99,8 @@ internal fun HomeScreen(
                 .fillMaxWidth()
                 .heightIn(min = ButtonMetrics.homeDailyCardMinHeight),
             enabled = !doneToday,
-            fill = colors.paperSunken,
-            border = colors.gridLine,
+            fill = if (doneToday) colors.paperSunken else colors.accentWash,
+            border = if (doneToday) colors.gridLine else colors.accent.copy(alpha = 0.55f),
             shape = ButtonMetrics.homeDailyCardShape,
             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
             description = stringResource(R.string.home_daily_card_description, dailyDate),
@@ -100,12 +109,20 @@ internal fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SketchIcon(
-                    icon = SketchIcon.TROPHY,
-                    tint = Color(0xFFFFC44D),
-                    modifier = Modifier.size(50.dp),
-                    strokeWidth = 2.2.dp,
-                )
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(CircleShape)
+                        .background(colors.accent.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    SketchIcon(
+                        icon = SketchIcon.TROPHY,
+                        tint = Color(0xFFFFC44D),
+                        modifier = Modifier.size(30.dp),
+                        strokeWidth = 2.2.dp,
+                    )
+                }
                 Spacer(Modifier.size(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -123,12 +140,20 @@ internal fun HomeScreen(
                         fontFamily = AppFont,
                     )
                 }
-                SketchIcon(
-                    icon = SketchIcon.BACK,
-                    tint = colors.inkSoft,
-                    modifier = Modifier.size(ButtonMetrics.homeDailyArrowGlyphSize).rotate(180f),
-                    strokeWidth = 2.2.dp,
-                )
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(colors.paperSunken),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    SketchIcon(
+                        icon = SketchIcon.BACK,
+                        tint = colors.inkSoft,
+                        modifier = Modifier.size(ButtonMetrics.homeDailyArrowGlyphSize).rotate(180f),
+                        strokeWidth = 2.2.dp,
+                    )
+                }
             }
         }
 
