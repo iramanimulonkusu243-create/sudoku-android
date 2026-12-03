@@ -17,6 +17,14 @@ internal object ButtonMetrics {
     val actionGlyphSize = 24.dp
     val dialogButtonMinHeight = 52.dp
     val overlayButtonMinHeight = 48.dp
+    val homeDailyCardMinHeight = 96.dp
+    val calendarArrowSize = 44.dp
+    val calendarArrowGlyphSize = 22.dp
+    val bottomNavItemMinHeight = 64.dp
+    val bottomNavGlyphSize = 24.dp
+    val statsDifficultyTabMinHeight = 48.dp
+
+    val homeDailyCardShape: Shape = RoundedCornerShape(20.dp)
 
     val pillShape: Shape = CircleShape
     val iconShape: Shape = CircleShape
