@@ -49,6 +49,7 @@ data class GameUiState(
     val canContinue: Boolean = false,
     val continueDifficulty: Difficulty? = null,
     val continueSeconds: Long = 0,
+    val continueProgressPercent: Int = 0,
     val today: Long = LocalDate.now().toEpochDay(),
     val savedGames: List<GameRecord> = emptyList(),
     val dataLoaded: Boolean = false,
@@ -200,6 +201,18 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         val stored = data.currentGame()?.takeIf { !it.solved }
         val dailyDay = if (live != null) live.dailyEpochDay else stored?.dailyEpochDay
         val playable = (live != null || stored != null) && (dailyDay == null || dailyDay == today)
+        val puzzle = live?.puzzleCells ?: stored?.puzzle
+        val filledValues = live?.cells?.count { !it.given && it.value != 0 }
+            ?: stored?.let { game ->
+                game.values.indices.count { index -> game.puzzle[index] == 0 && game.values[index] != 0 }
+            }
+            ?: 0
+        val emptyUserCells = puzzle?.count { it == 0 } ?: 0
+        val progressPercent = if (emptyUserCells == 0) {
+            0
+        } else {
+            (filledValues * 100 / emptyUserCells).coerceIn(0, 100)
+        }
 
         uiState = uiState.copy(
             today = today,
@@ -207,6 +220,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             canContinue = playable,
             continueDifficulty = if (playable) live?.difficulty ?: stored?.difficulty else null,
             continueSeconds = if (!playable) 0 else if (live != null) elapsedMillis / 1000 else stored?.elapsedSeconds ?: 0,
+            continueProgressPercent = if (playable) progressPercent else 0,
         )
     }
 
