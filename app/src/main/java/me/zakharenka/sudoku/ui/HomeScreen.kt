@@ -88,11 +88,11 @@ internal fun HomeScreen(
             onClick = { if (!doneToday) onPlayDaily(state.today) },
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 96.dp),
+                .heightIn(min = ButtonMetrics.homeDailyCardMinHeight),
             enabled = !doneToday,
             fill = colors.paperSunken,
             border = colors.gridLine,
-            shape = RoundedCornerShape(24.dp),
+            shape = ButtonMetrics.homeDailyCardShape,
             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
             description = stringResource(R.string.home_daily_card_description, dailyDate),
         ) {
@@ -126,7 +126,7 @@ internal fun HomeScreen(
                 SketchIcon(
                     icon = SketchIcon.BACK,
                     tint = colors.inkSoft,
-                    modifier = Modifier.size(24.dp).rotate(180f),
+                    modifier = Modifier.size(22.dp).rotate(180f),
                     strokeWidth = 2.2.dp,
                 )
             }
