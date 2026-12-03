@@ -48,6 +48,7 @@ data class GameUiState(
     val tab: AppTab = AppTab.MAIN,
     val canContinue: Boolean = false,
     val continueDifficulty: Difficulty? = null,
+    val continueSeconds: Long = 0,
     val today: Long = LocalDate.now().toEpochDay(),
     val savedGames: List<GameRecord> = emptyList(),
     val dataLoaded: Boolean = false,
@@ -205,6 +206,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             savedGames = data.games,
             canContinue = playable,
             continueDifficulty = if (playable) live?.difficulty ?: stored?.difficulty else null,
+            continueSeconds = if (!playable) 0 else if (live != null) elapsedMillis / 1000 else stored?.elapsedSeconds ?: 0,
         )
     }
 

@@ -13,6 +13,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import me.zakharenka.sudoku.game.formatTime
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -64,113 +73,219 @@ internal fun HomeScreen(
         today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
     }
 
-    ScreenColumn {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            ShellIconButton(
-                icon = SketchIcon.SETTINGS,
-                description = stringResource(R.string.home_settings),
-                onClick = onSettings,
+    val nameWords = stringResource(R.string.app_name).trim().split(" ", limit = 2)
+    val titleMain = nameWords.first().uppercase(locale)
+    val titleSub = nameWords.getOrNull(1)
+    val bottomReserve = 2 * ButtonMetrics.homeActionHeight + 12.dp + 28.dp
+
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 560.dp)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = bottomReserve),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+                ShellIconButton(
+                    icon = SketchIcon.SETTINGS,
+                    description = stringResource(R.string.home_settings),
+                    onClick = onSettings,
+                )
+            }
+
+            Text(
+                text = titleMain,
+                color = colors.ink,
+                fontSize = 40.sp,
+                letterSpacing = 4.sp,
+                fontFamily = AppFont,
+                fontWeight = FontWeight.ExtraBold,
+            )
+            if (titleSub != null) {
+                Text(
+                    text = titleSub,
+                    color = colors.inkSoft,
+                    fontSize = 24.sp,
+                    fontFamily = AppFont,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            Spacer(Modifier.height(18.dp))
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(colors.paperSunken)
+                    .border(1.dp, colors.gridLine, RoundedCornerShape(24.dp))
+                    .padding(12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                LogoGrid(cell = 34.dp)
+            }
+            Spacer(Modifier.height(20.dp))
+
+            DailyCard(
+                date = dailyDate,
+                done = doneToday,
+                description = stringResource(R.string.home_daily_card_description, dailyDate),
+                onClick = { onPlayDaily(state.today) },
             )
         }
 
-        Spacer(Modifier.height(4.dp))
-        Box(
+        Column(
             modifier = Modifier
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.paperSunken)
-                .border(1.dp, colors.gridLine, RoundedCornerShape(24.dp))
-                .padding(12.dp),
-            contentAlignment = Alignment.Center,
+                .align(Alignment.BottomCenter)
+                .widthIn(max = 560.dp)
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            LogoGrid(cell = 34.dp)
+            if (state.canContinue) {
+                ContinueButton(
+                    level = state.continueDifficulty?.let { stringResource(it.labelRes()) }.orEmpty(),
+                    time = formatTime(state.continueSeconds),
+                    onClick = onContinue,
+                )
+            }
+            NewGameButton(onClick = onNewGame)
         }
-        Spacer(Modifier.height(12.dp))
+    }
+}
+
+private val RoyalBlue = Color(0xFF3867E8)
+
+/** Coral card: a soft diagonal gradient with a gentle shadow for depth. */
+@Composable
+private fun DailyCard(date: String, done: Boolean, description: String, onClick: () -> Unit) {
+    val colors = SudokuTheme.colors
+    val shape = ButtonMetrics.homeDailyCardShape
+    val brush = if (done) {
+        Brush.linearGradient(listOf(colors.paperSunken, colors.paperSunken))
+    } else {
+        Brush.linearGradient(listOf(Color(0xFFFF9A80), Color(0xFFFF7B68)))
+    }
+    val textColor = if (done) colors.ink else Color(0xFF3B1710)
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = ButtonMetrics.homeDailyCardMinHeight)
+            .shadow(if (done) 0.dp else 6.dp, shape, ambientColor = Color(0xFFFF826B), spotColor = Color(0xFFFF826B))
+            .clip(shape)
+            .background(brush)
+            .semantics { contentDescription = description }
+            .clickable(enabled = !done, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 16.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.35f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                SketchIcon(
+                    icon = SketchIcon.TROPHY,
+                    tint = textColor,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+            Spacer(Modifier.size(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.home_daily_title),
+                    color = textColor,
+                    fontSize = 20.sp,
+                    fontFamily = AppFont,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = date,
+                    color = textColor.copy(alpha = 0.8f),
+                    fontSize = 15.sp,
+                    fontFamily = AppFont,
+                )
+            }
+            SketchIcon(
+                icon = SketchIcon.BACK,
+                tint = textColor,
+                modifier = Modifier.size(ButtonMetrics.homeDailyArrowGlyphSize).rotate(180f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ContinueButton(level: String, time: String, onClick: () -> Unit) {
+    val shape = ButtonMetrics.homeActionShape
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(ButtonMetrics.homeActionHeight)
+            .shadow(4.dp, shape, ambientColor = RoyalBlue, spotColor = RoyalBlue)
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(Color(0xFF5481F2), RoyalBlue)))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 28.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
         Text(
-            text = stringResource(R.string.app_name),
-            color = colors.ink,
-            fontSize = 34.sp,
+            text = stringResource(R.string.home_continue),
+            color = Color.White,
+            fontSize = 19.sp,
             fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(20.dp))
-
-        SketchButton(
-            onClick = { if (!doneToday) onPlayDaily(state.today) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = ButtonMetrics.homeDailyCardMinHeight),
-            enabled = !doneToday,
-            fill = if (doneToday) colors.paperSunken else colors.brandWash,
-            border = if (doneToday) colors.gridLine else colors.brand.copy(alpha = 0.55f),
-            shape = ButtonMetrics.homeDailyCardShape,
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
-            description = stringResource(R.string.home_daily_card_description, dailyDate),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(CircleShape)
-                        .background(colors.brand.copy(alpha = 0.12f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    SketchIcon(
-                        icon = SketchIcon.TROPHY,
-                        tint = Color(0xFFFFC44D),
-                        modifier = Modifier.size(24.dp),
-                        strokeWidth = 2.2.dp,
-                    )
-                }
-                Spacer(Modifier.size(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.home_daily_title),
-                        color = colors.ink,
-                        fontSize = 20.sp,
-                        fontFamily = AppFont,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = dailyDate,
-                        color = colors.inkSoft,
-                        fontSize = 15.sp,
-                        fontFamily = AppFont,
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(colors.paperSunken),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    SketchIcon(
-                        icon = SketchIcon.BACK,
-                        tint = colors.inkSoft,
-                        modifier = Modifier.size(ButtonMetrics.homeDailyArrowGlyphSize).rotate(180f),
-                        strokeWidth = 2.2.dp,
-                    )
-                }
-            }
-        }
-
-        Spacer(Modifier.height(18.dp))
-
-        if (state.canContinue) {
-            PrimaryButton(
-                text = stringResource(R.string.home_continue),
-                subtitle = state.continueDifficulty?.let { stringResource(it.labelRes()) },
-                onClick = onContinue,
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(
+                text = level,
+                color = Color.White.copy(alpha = 0.9f),
+                fontSize = 12.sp,
+                fontFamily = AppFont,
+                fontWeight = FontWeight.Light,
             )
-            Spacer(Modifier.height(12.dp))
-            SecondaryButton(text = stringResource(R.string.home_new_game), onClick = onNewGame)
-        } else {
-            PrimaryButton(text = stringResource(R.string.home_new_game), onClick = onNewGame)
+            Text(
+                text = time,
+                color = Color.White.copy(alpha = 0.9f),
+                fontSize = 12.sp,
+                fontFamily = AppFont,
+                fontWeight = FontWeight.Light,
+            )
         }
+    }
+}
+
+@Composable
+private fun NewGameButton(onClick: () -> Unit) {
+    val shape = ButtonMetrics.homeActionShape
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(ButtonMetrics.homeActionHeight)
+            .shadow(1.5.dp, shape)
+            .clip(shape)
+            .background(Color.White)
+            .border(2.dp, RoyalBlue, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 28.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.home_new_game),
+            color = RoyalBlue,
+            fontSize = 19.sp,
+            fontFamily = AppFont,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

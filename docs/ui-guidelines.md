@@ -205,3 +205,11 @@ This step defines protected invariants for future visual refinement. Unless a se
 ### Step 7 acceptance checklist
 
 Before accepting a visual change, verify that it changes presentation only; all controls still perform the same actions; a game can be started, paused, resumed, completed, saved and restored; history and settings remain intact; the board remains 9×9; and the app still builds successfully. If a requested design conflicts with one of these invariants, stop and ask before changing the protected behavior.
+
+## Home screen (latest)
+
+- Layout: gear at top-left; `SUDOKU` large and centred, the rest of the app name below it, smaller; logo cards; the daily-challenge card in the middle; Continue and New game pinned at the bottom centre.
+- Daily challenge card: coral gradient `#FF9A80` to `#FF7B68` (135 degrees), soft shadow, dark text.
+- Continue: royal-blue (`#3867E8`) capsule with a light vertical gradient, bold white text; below it a thin small line with the difficulty on the left and the elapsed game time on the right.
+- New game: white capsule with a royal-blue outline and blue text, same height (`64.dp`) and shape as Continue.
+- Icons can be replaced without code: see [`custom-icons.md`](custom-icons.md).

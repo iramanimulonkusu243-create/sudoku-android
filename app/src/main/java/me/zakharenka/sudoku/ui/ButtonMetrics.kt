@@ -26,6 +26,9 @@ internal object ButtonMetrics {
     val bottomNavGlyphSize = 24.dp
     val statsDifficultyTabMinHeight = 48.dp
 
+    val homeActionHeight = 64.dp
+    val homeActionShape: Shape = CircleShape
+
     val homeDailyCardShape: Shape = RoundedCornerShape(20.dp)
 
     val pillShape: Shape = RoundedCornerShape(14.dp)

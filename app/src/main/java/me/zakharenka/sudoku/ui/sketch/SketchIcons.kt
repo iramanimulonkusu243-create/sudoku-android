@@ -1,6 +1,12 @@
 package me.zakharenka.sudoku.ui.sketch
 
+import android.annotation.SuppressLint
+import android.content.Context
 import androidx.compose.foundation.Canvas
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -55,6 +61,35 @@ fun SketchIcon(
     tint: Color,
     modifier: Modifier = Modifier,
     strokeWidth: Dp = 2.0.dp,
+) {
+    // Alternative way to change an icon without touching the code: add a drawable
+    // named ic_custom_<icon>, e.g. res/drawable/ic_custom_settings.xml (vector) or .png.
+    // See docs/custom-icons.md.
+    val context = LocalContext.current
+    val overrideId = remember(icon) { customIconResource(context, icon) }
+
+    if (overrideId != 0) {
+        Icon(
+            painter = painterResource(overrideId),
+            contentDescription = null,
+            tint = tint,
+            modifier = modifier,
+        )
+    } else {
+        BuiltInSketchIcon(icon, tint, modifier, strokeWidth)
+    }
+}
+
+@SuppressLint("DiscouragedApi")
+private fun customIconResource(context: Context, icon: SketchIcon): Int =
+    context.resources.getIdentifier("ic_custom_" + icon.name.lowercase(), "drawable", context.packageName)
+
+@Composable
+private fun BuiltInSketchIcon(
+    icon: SketchIcon,
+    tint: Color,
+    modifier: Modifier,
+    strokeWidth: Dp,
 ) {
     Canvas(modifier) {
         val side = min(size.width, size.height)
