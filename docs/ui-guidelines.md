@@ -153,6 +153,18 @@
 - Keep button shapes and dimensions in `ButtonMetrics`; avoid introducing isolated corner radii or sizes in screen code.
 - Preserve adequate touch targets, text scaling and existing button behavior while applying geometry changes.
 
+## Button interaction states
+
+- **Default:** use the existing role colour and outline; do not add extra decoration.
+- **Pressed:** change the surface immediately to the semantic `buttonPressed` colour and show a restrained accent outline. Keep the control's dimensions fixed; no jump, scale or layout shift. Preserve the standard touch indication.
+- **Selected / active:** keep the `buttonSelected` wash and a clear primary outline for as long as the option is active. Expose selected state to accessibility services. Pressed feedback may temporarily replace the selected fill, but must not clear the selection.
+- **Disabled:** do not respond to taps or keyboard activation. Use the theme's disabled surface and readable muted content; never rely on transparency alone. Completed number keys remain disabled and visible.
+- **Keyboard focus:** show a distinct `buttonFocused` outline (about 2.5 dp) in light, dark and lake themes. Focus may coexist with selected state and must not change the button's size.
+- **Loading / processing:** prevent duplicate activation while an operation is in progress. If the operation takes noticeable time, show a small progress indicator and restore the normal state when it finishes; do not show loading for instantaneous actions.
+- **Error feedback:** do not turn ordinary buttons red for a Sudoku mistake. Keep error red reserved for the selected erroneous cell and relevant error feedback; button state and board error state remain separate.
+
+State priority for visual feedback: disabled > pressed > selected > default for the surface; focus is a separate outline and remains visible when applicable. Keep all state colours in `SketchColors`, never hard-code them inside screen composables.
+
 ## Screen-specific button treatment
 
 - **Home:** the daily-challenge feature card is a wide, quiet surface with a `20.dp` corner radius and a `96.dp` minimum height. The continue/new-game actions remain full-width capsules; continue is primary and new game is secondary when both are shown.
