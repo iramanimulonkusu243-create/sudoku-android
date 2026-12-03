@@ -187,3 +187,21 @@ State priority for visual feedback: disabled > pressed > selected > default for 
 All user-facing text must come from resource files. See
 [`languages.md`](languages.md) for the supported languages and the checklist for
 adding a new one.
+
+
+## Step 7 — What must not change
+
+This step defines protected invariants for future visual refinement. Unless a separate feature request explicitly authorizes a change, UI polish must not alter the following:
+
+- **Sudoku board and rules:** keep the 9×9 grid, its 3×3 regions, valid-solution logic, conflict rules, digit placement, note behavior, and win/lose conditions unchanged.
+- **Game state and saved data:** do not change the data model, SharedPreferences keys, persistence format, save/resume behavior, game history, records, daily-challenge progress, or import/export compatibility.
+- **Existing features and navigation:** every existing screen, dialog, menu, setting, and control keeps its purpose, destination, and action. Do not remove, rename, duplicate, or silently repurpose features.
+- **Control behavior:** preserve tap, long-press (where already supported), keyboard, enabled/disabled, selected, pause/resume, undo, erase, notes, fast mode, hint, and new-game behavior. A visual state change must not change the action or game state.
+- **Board semantics and colours:** preserve the established meanings of selected cell, matching digits, peers, and mistakes. Button-state colours must remain separate from Sudoku error/highlight colours.
+- **Visual identity:** retain the existing Sudoku Premium Minimal direction, HandFont/handwritten digits, unified custom vector icon family, and current theme palette. Do not introduce emoji, unrelated icon packs, 3D artwork, or a new visual theme without approval.
+- **Layout and accessibility:** do not distort the board or change its 9×9 proportions; preserve responsive phone/tablet layouts, touch targets, content descriptions, selected/disabled semantics, system font scaling, and readable text.
+- **Themes and localization:** preserve light, dark, and lake themes and all existing language resources. User-facing strings remain localized in resource files.
+
+### Step 7 acceptance checklist
+
+Before accepting a visual change, verify that it changes presentation only; all controls still perform the same actions; a game can be started, paused, resumed, completed, saved and restored; history and settings remain intact; the board remains 9×9; and the app still builds successfully. If a requested design conflicts with one of these invariants, stop and ask before changing the protected behavior.
