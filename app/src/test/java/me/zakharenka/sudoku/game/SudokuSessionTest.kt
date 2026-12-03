@@ -59,7 +59,7 @@ class SudokuSessionTest {
     }
 
     @Test
-    fun hiddenErrorsDoNotCountMistakesOrHighlightCells() {
+    fun hiddenErrorsStillCountMistakesWithoutHighlightingCells() {
         val session = SudokuSession(
             difficulty = Difficulty.EASY,
             solution = solution,
@@ -71,7 +71,7 @@ class SudokuSessionTest {
         val wrong = if (solution[0] == 1) 2 else 1
         session.enter(wrong)
 
-        assertEquals(0, session.mistakes)
+        assertEquals(1, session.mistakes)
         assertFalse(session.cells[0].error)
         assertEquals(wrong, session.cells[0].value)
     }
