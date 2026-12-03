@@ -49,6 +49,7 @@ data class SketchColors(
     val buttonOutline: Color = gridLine,
     val buttonSelected: Color = accentWash,
     val buttonPressed: Color = accentWash,
+    val buttonFocused: Color = accent,
     val buttonDisabled: Color = inkSoft.copy(alpha = 0.22f),
 )
 
@@ -78,6 +79,7 @@ val LightSketchColors = SketchColors(
     buttonOutline = Color(0xFFD9DEE7),
     buttonSelected = Color(0xFFEAF0FF),
     buttonPressed = Color(0xFFDCE6FF),
+    buttonFocused = Color(0xFF244FC4),
     buttonDisabled = Color(0xFFE6E9EF),
 )
 
@@ -107,6 +109,7 @@ val DarkSketchColors = SketchColors(
     buttonOutline = Color(0xFF414856),
     buttonSelected = Color(0xFF29364F),
     buttonPressed = Color(0xFF344766),
+    buttonFocused = Color(0xFFA5E3FF),
     buttonDisabled = Color(0xFF30343D),
 )
 
@@ -139,6 +142,7 @@ val LakeSketchColors = SketchColors(
     buttonOutline = Color(0xFF4A7982),
     buttonSelected = Color(0xFF245C6B),
     buttonPressed = Color(0xFF2E7180),
+    buttonFocused = Color(0xFFB9FFF6),
     buttonDisabled = Color(0xFF30505A),
 )
 
