@@ -30,6 +30,12 @@ data class SudokuData(
     val currentGameId: String? = null,
     val games: List<GameRecord> = emptyList(),
 ) {
+    /** Total stars earned across all solved games; each star is one point. */
+    val totalPoints: Int
+        get() = games.asSequence()
+            .filter { it.solvedAt != null }
+            .sumOf { StarRating.starsForErrors(it.errors) }
+
     fun currentGame(): GameRecord? {
         val id = currentGameId ?: return null
         return games.firstOrNull { it.id == id }
