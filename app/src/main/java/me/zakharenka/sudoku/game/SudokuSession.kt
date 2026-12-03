@@ -147,7 +147,8 @@ class SudokuSession(
         for (peer in affected) {
             cells[peer] = cells[peer].copy(notes = cells[peer].notes - number)
         }
-        if (!correct && showErrors) {
+        if (!correct) {
+            // Count actual wrong entries for scoring even when error highlighting is hidden.
             mistakes += 1
         }
 
@@ -320,7 +321,7 @@ class SudokuSession(
             }
 
             session.selected = session.cells.indexOfFirst { it.value == 0 }.takeIf { it >= 0 }
-            session.mistakes = if (game.showErrors) game.errors else 0
+            session.mistakes = game.errors
             session.hintsUsed = game.hintsUsed
             session.won = game.solved
 
