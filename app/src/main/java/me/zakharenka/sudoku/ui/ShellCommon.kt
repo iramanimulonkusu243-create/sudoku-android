@@ -127,7 +127,7 @@ internal fun PrimaryButton(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = ButtonMetrics.homePrimaryHeight)
             .alpha(1f)
             .clip(CircleShape)
             .background(if (enabled) colors.buttonPrimary else colors.buttonDisabled)
@@ -169,7 +169,7 @@ internal fun SecondaryButton(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = ButtonMetrics.homeSecondaryHeight)
             .alpha(1f)
             .clip(CircleShape)
             .background(if (enabled) colors.buttonSecondary else colors.buttonDisabled)
@@ -200,7 +200,7 @@ internal fun ShellIconButton(
 
     SketchButton(
         onClick = onClick,
-        modifier = Modifier.size(44.dp),
+        modifier = Modifier.size(ButtonMetrics.toolbarIconSize),
         enabled = enabled,
         fill = colors.paperSunken,
         border = colors.gridLine,
