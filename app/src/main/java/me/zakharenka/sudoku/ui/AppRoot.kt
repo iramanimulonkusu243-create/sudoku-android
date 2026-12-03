@@ -185,13 +185,13 @@ private fun NavItem(
 
     Column(
         modifier = modifier
-            .heightIn(min = 64.dp)
+            .heightIn(min = ButtonMetrics.bottomNavItemMinHeight)
             .semantics { this.selected = active }
             .clickable(role = Role.Tab, onClick = onClick)
             .padding(top = 8.dp, bottom = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        SketchIcon(icon = icon, tint = tint, modifier = Modifier.size(26.dp))
+        SketchIcon(icon = icon, tint = tint, modifier = Modifier.size(ButtonMetrics.bottomNavGlyphSize))
         Spacer(Modifier.height(2.dp))
         Text(
             text = label,
