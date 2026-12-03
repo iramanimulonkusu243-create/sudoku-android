@@ -17,6 +17,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import me.zakharenka.sudoku.ui.theme.SudokuTheme
@@ -145,6 +147,7 @@ fun SketchButton(
     val interaction = remember { MutableInteractionSource() }
     val indication = LocalIndication.current
     val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
     val background = when {
         !enabled -> colors.buttonDisabled
         pressed -> colors.buttonPressed
@@ -164,14 +167,25 @@ fun SketchButton(
                         if (!enabled) {
                             disabled()
                         }
+                        if (active) {
+                            selected()
+                        }
                     }
                 },
             )
             .clip(shape)
             .background(background)
             .border(
-                width = if (active) 2.dp else 1.dp,
-                color = if (active) colors.buttonPrimary else colors.buttonOutline,
+                width = when {
+                    focused -> 2.5.dp
+                    active -> 2.dp
+                    else -> 1.dp
+                },
+                color = when {
+                    focused -> colors.buttonFocused
+                    active -> colors.buttonPrimary
+                    else -> colors.buttonOutline
+                },
                 shape = shape,
             )
             .clickable(
