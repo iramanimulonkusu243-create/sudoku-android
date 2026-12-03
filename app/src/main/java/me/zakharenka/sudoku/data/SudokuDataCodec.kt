@@ -56,6 +56,7 @@ object SudokuDataCodec {
                     put("createdAt", game.createdAt)
                     put("updatedAt", game.updatedAt)
                     put("solvedAt", game.solvedAt ?: JSONObject.NULL)
+                    game.pointsAwarded?.let { put("pointsAwarded", it) }
                     game.dailyEpochDay?.let { put("dailyEpochDay", it) }
                 },
             )
@@ -141,6 +142,11 @@ object SudokuDataCodec {
                     null
                 } else {
                     item.getLong("dailyEpochDay")
+                },
+                pointsAwarded = if (!item.has("pointsAwarded") || item.isNull("pointsAwarded")) {
+                    null
+                } else {
+                    item.getInt("pointsAwarded")
                 },
             )
 
