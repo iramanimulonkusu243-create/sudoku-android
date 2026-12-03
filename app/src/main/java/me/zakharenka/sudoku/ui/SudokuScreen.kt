@@ -546,6 +546,7 @@ private fun BoardBox(
                         gameId = state.gameId,
                         enabled = !state.loading && !state.paused && !state.won,
                         onSelect = onSelect,
+                        flash = state.moveFlash,
                     )
 
                     SudokuBoardFrame()

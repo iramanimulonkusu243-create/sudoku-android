@@ -42,11 +42,15 @@ import me.zakharenka.sudoku.game.SudokuSession
 
 enum class AppTab { MAIN, DAILY, STATS }
 
+/** One-off cell feedback after a digit is placed: green when correct, red when wrong. */
+data class MoveFlash(val index: Int, val correct: Boolean, val token: Long)
+
 data class GameUiState(
     /** True while the play screen is shown; otherwise the three-tab shell is shown. */
     val inGame: Boolean = false,
     val tab: AppTab = AppTab.MAIN,
     val canContinue: Boolean = false,
+    val moveFlash: MoveFlash? = null,
     val continueDifficulty: Difficulty? = null,
     val continueSeconds: Long = 0,
     val today: Long = LocalDate.now().toEpochDay(),
@@ -311,7 +315,10 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         val session = session ?: return
-        handleOutcome(session, session.enter(number))
+        val before = FlashContext.of(session)
+        val outcome = session.enter(number)
+        handleOutcome(session, outcome)
+        postFlash(session, before, number, outcome.changed)
     }
 
     fun pressPadNumber(number: Int, playClick: () -> Unit) {
@@ -324,12 +331,44 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
 
+        val before = FlashContext.of(session)
         val outcome = session.enter(number)
         // Start the keypad sound immediately before handleOutcome can start
         // the mistake vibration. Both feedback requests run synchronously
         // in this same click event, rather than waiting for a UI state effect.
         playClick()
         handleOutcome(session, outcome)
+        postFlash(session, before, number, outcome.changed)
+    }
+
+    private class FlashContext(val index: Int?, val notes: Boolean) {
+        companion object {
+            fun of(session: SudokuSession) = FlashContext(session.selected, session.notesMode)
+        }
+    }
+
+    private var flashCounter = 0L
+
+    /** Only when mistakes are shown: a hidden-mistake game must never reveal a wrong digit. */
+    private fun postFlash(session: SudokuSession, before: FlashContext, number: Int, changed: Boolean) {
+        val index = before.index ?: return
+        if (!changed || before.notes || !session.showErrors) {
+            return
+        }
+
+        val cell = session.cells[index]
+        if (cell.value != number) {
+            return
+        }
+
+        val token = ++flashCounter
+        uiState = uiState.copy(moveFlash = MoveFlash(index, correct = !cell.error, token = token))
+        viewModelScope.launch {
+            delay(1_000)
+            if (uiState.moveFlash?.token == token) {
+                uiState = uiState.copy(moveFlash = null)
+            }
+        }
     }
 
     fun erase() {

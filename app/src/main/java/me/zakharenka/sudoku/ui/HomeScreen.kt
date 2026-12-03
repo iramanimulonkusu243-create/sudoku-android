@@ -91,12 +91,17 @@ internal fun HomeScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = bottomReserve),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 ShellIconButton(
                     icon = SketchIcon.SETTINGS,
                     description = stringResource(R.string.home_settings),
                     onClick = onSettings,
                 )
+                PointsPill(points = DailyChallenge.points(completed))
             }
 
             Text(
@@ -158,6 +163,34 @@ internal fun HomeScreen(
 }
 
 private val RoyalBlue = Color(0xFF3867E8)
+
+/** The player's points, derived from the saved daily challenges (3 points each). */
+@Composable
+private fun PointsPill(points: Int) {
+    val colors = SudokuTheme.colors
+    val description = stringResource(R.string.home_points, points)
+
+    Row(
+        modifier = Modifier
+            .heightIn(min = 44.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(colors.brandWash)
+            .border(1.dp, colors.brand.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
+            .semantics { contentDescription = description }
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        StarMark(filled = true, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.size(8.dp))
+        Text(
+            text = points.toString(),
+            color = colors.brand,
+            fontSize = 18.sp,
+            fontFamily = AppFont,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
 
 /** Coral card: a soft diagonal gradient with a gentle shadow for depth. */
 @Composable
@@ -245,7 +278,7 @@ private fun ContinueButton(level: String, time: String, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(ButtonMetrics.homeActionHeight)
+            .heightIn(min = ButtonMetrics.homeActionHeight)
             .shadow(4.dp, shape, ambientColor = RoyalBlue, spotColor = RoyalBlue)
             .clip(shape)
             .background(Brush.verticalGradient(listOf(Color(0xFF5481F2), RoyalBlue)))
@@ -288,7 +321,7 @@ private fun NewGameButton(onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(ButtonMetrics.homeActionHeight)
+            .heightIn(min = ButtonMetrics.homeActionHeight)
             .shadow(1.5.dp, shape)
             .clip(shape)
             .background(Color.White)

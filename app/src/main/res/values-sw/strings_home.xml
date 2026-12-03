@@ -69,4 +69,6 @@
     <string name="home_daily_done_message">Hongera! Changamoto ya leo %1$s imetatuliwa</string>
     <string name="home_daily_points">+ pointi 3</string>
     <string name="win_stars">Nyota %1$d kati ya 3</string>
+    <string name="level_tab_daily">Kila siku</string>
+    <string name="home_points">Pointi: %1$d</string>
 </resources>

@@ -50,9 +50,18 @@ import me.zakharenka.sudoku.ui.theme.SudokuTheme
 internal fun StatsScreen(state: GameUiState) {
     val colors = SudokuTheme.colors
     var selectedLevel by rememberSaveable { mutableIntStateOf(0) }
-    val level = Difficulty.entries[selectedLevel.coerceIn(0, Difficulty.entries.lastIndex)]
-    val stats = remember(state.savedGames, state.currentGameId, level) {
-        Statistics.forDifficulty(state.savedGames, level, state.currentGameId)
+    val dailyIndex = Difficulty.entries.size
+    val zone = remember { java.time.ZoneId.systemDefault() }
+    val stats = remember(state.savedGames, state.currentGameId, state.today, selectedLevel) {
+        if (selectedLevel >= dailyIndex) {
+            Statistics.forDaily(state.savedGames, state.today, zone)
+        } else {
+            Statistics.forDifficulty(
+                state.savedGames,
+                Difficulty.entries[selectedLevel.coerceIn(0, Difficulty.entries.lastIndex)],
+                state.currentGameId,
+            )
+        }
     }
     val none = "—"
 
@@ -107,7 +116,7 @@ internal fun StatsScreen(state: GameUiState) {
         Spacer(Modifier.height(14.dp))
 
         Row(Modifier.fillMaxWidth()) {
-            Difficulty.entries.forEachIndexed { index, difficulty ->
+            (0..dailyIndex).forEach { index ->
                 val active = index == selectedLevel
                 Column(
                     modifier = Modifier
@@ -119,7 +128,9 @@ internal fun StatsScreen(state: GameUiState) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     BasicText(
-                        text = stringResource(difficulty.tabRes()),
+                        text = stringResource(
+                            if (index == dailyIndex) R.string.level_tab_daily else Difficulty.entries[index].tabRes(),
+                        ),
                         style = TextStyle(
                             color = if (active) colors.brand else colors.inkSoft,
                             fontFamily = AppFont,

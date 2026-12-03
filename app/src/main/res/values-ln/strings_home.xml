@@ -69,4 +69,6 @@
     <string name="home_daily_done_message">Bopesi kumu! Mokakatano ya lelo %1$s esilisami</string>
     <string name="home_daily_points">+ ba point 3</string>
     <string name="win_stars">Minzoto %1$d na 3</string>
+    <string name="level_tab_daily">Mokolo na mokolo</string>
+    <string name="home_points">Ba point: %1$d</string>
 </resources>

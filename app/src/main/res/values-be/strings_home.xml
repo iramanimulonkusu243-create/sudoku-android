@@ -69,4 +69,6 @@
     <string name="home_daily_done_message">Віншуем! Заданне на сёння %1$s вырашана</string>
     <string name="home_daily_points">+ 3 балы</string>
     <string name="win_stars">Зорак: %1$d з 3</string>
+    <string name="level_tab_daily">Штодня</string>
+    <string name="home_points">Балы: %1$d</string>
 </resources>

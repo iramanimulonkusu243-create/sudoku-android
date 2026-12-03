@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -61,6 +62,8 @@ private val SelectedBlue = Color(0xFF5AB8FF)
 private val SelectedGlow = Color(0xFFBFE6FF)
 private val PeerBlue = Color(0xFF6CB9F5)
 private val SameYellow = Color(0xFFFFD84D)
+private val FlashGreen = Color(0xFF2ECC71)
+private val FlashRed = Color(0xFFFF3B30)
 private val ErrorRedOnDark = Color(0xFFFF4D4D)
 
 private val EmptyCells = List(81) { Cell() }
@@ -77,6 +80,7 @@ fun SudokuBoard(
     enabled: Boolean,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    flash: me.zakharenka.sudoku.MoveFlash? = null,
 ) {
     val colors = SudokuTheme.colors
     val displayCells = if (cells.size == 81) cells else EmptyCells
@@ -113,6 +117,7 @@ fun SudokuBoard(
                                         cell.notes.contains(it)
                                 },
                                 enabled = enabled,
+                                flash = flash?.takeIf { it.index == index },
                                 onClick = { onSelect(index) },
                                 modifier = Modifier
                                     .weight(1f)
@@ -172,10 +177,23 @@ private fun SudokuCell(
     same: Boolean,
     highlightedNote: Int?,
     enabled: Boolean,
+    flash: me.zakharenka.sudoku.MoveFlash?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = SudokuTheme.colors
+    // Fill blink: green once for 0.5 s after a correct digit; red twice, 0.3 s each, after a mistake.
+    val flashAlpha = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(flash?.token) {
+        val current = flash ?: return@LaunchedEffect
+        val blinks = if (current.correct) 1 else 2
+        val half = if (current.correct) 250 else 150
+        repeat(blinks) {
+            flashAlpha.animateTo(1f, androidx.compose.animation.core.tween(half))
+            flashAlpha.animateTo(0f, androidx.compose.animation.core.tween(half))
+        }
+    }
+    val flashColor = if (flash?.correct == false) FlashRed else FlashGreen
     // Selected cell: bright light blue with a luminous border. Row, column and 3x3 box share
     // one discreet light blue. Identical digits get a soft yellow glow. Errors are only a red
     // digit (no red fill), so ordinary cells stay transparent.
@@ -228,6 +246,9 @@ private fun SudokuCell(
             .then(if (selected) Modifier.zIndex(1f) else Modifier)
             .drawBehind {
                 drawRect(wash)
+                if (flashAlpha.value > 0f) {
+                    drawRect(flashColor.copy(alpha = 0.7f * flashAlpha.value))
+                }
                 if (selected) {
                     val outer = 3.dp.toPx()
                     drawRect(

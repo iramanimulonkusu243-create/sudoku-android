@@ -50,6 +50,27 @@ object Statistics {
         )
     }
 
+    /** Statistics over every daily challenge, whatever its level. */
+    fun forDaily(
+        games: List<GameRecord>,
+        today: Long,
+        zone: java.time.ZoneId,
+    ): LevelStats {
+        val daily = games.filter { it.dailyEpochDay != null }
+        val wins = daily.filter { it.solved }
+        val completed = DailyChallenge.completedDays(games, zone)
+
+        return LevelStats(
+            started = daily.size,
+            won = wins.size,
+            wonWithoutErrors = wins.count { it.errors == 0 },
+            bestSeconds = wins.minOfOrNull { it.elapsedSeconds },
+            averageSeconds = if (wins.isEmpty()) null else wins.sumOf { it.elapsedSeconds } / wins.size,
+            currentStreak = DailyChallenge.currentStreak(completed, today),
+            bestStreak = DailyChallenge.bestStreak(completed),
+        )
+    }
+
     fun all(games: List<GameRecord>, currentGameId: String? = null): Map<Difficulty, LevelStats> =
         Difficulty.entries.associateWith { forDifficulty(games, it, currentGameId) }
 }

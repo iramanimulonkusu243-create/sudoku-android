@@ -31,6 +31,11 @@ data class DailyOverview(
  * on every device running the same version of the generator.
  */
 object DailyChallenge {
+    const val POINTS_PER_DAILY = 3
+
+    /** Points are derived from the saved games, so they travel with exports and any future sync. */
+    fun points(completed: Set<Long>): Int = completed.size * POINTS_PER_DAILY
+
     fun epochDay(date: LocalDate): Long = date.toEpochDay()
 
     /** The level rotates every day, so two consecutive days never share a level. */

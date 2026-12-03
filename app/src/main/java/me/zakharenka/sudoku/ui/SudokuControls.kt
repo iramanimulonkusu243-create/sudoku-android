@@ -102,14 +102,13 @@ fun TopToolbar(
         Column(Modifier.weight(1f)) {
             DifficultyTitle(difficulty = difficulty, onNewGame = onNewGame)
             if (showErrors) {
-                Text(
-                    text = stringResource(R.string.mistakes_label, mistakes),
-                    color = colors.accent,
-                    fontSize = 13.sp,
-                    fontFamily = AppFont,
-                    style = ToolbarTextStyle,
-                    maxLines = 1,
-                )
+                // Three stars at the start; one is lost per mistake, down to none.
+                val stars = (StarRating.MAX_STARS - mistakes).coerceAtLeast(0)
+                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    repeat(StarRating.MAX_STARS) { index ->
+                        StarMark(filled = index < stars, modifier = Modifier.size(16.dp))
+                    }
+                }
             }
         }
         Text(
@@ -485,11 +484,11 @@ fun WinPanel(
     }
 }
 
-private val StarGold = Color(0xFFFFB800)
+internal val StarGold = Color(0xFFFFB800)
 
 /** A five-point star: filled gold when earned, an empty outline otherwise. */
 @Composable
-private fun StarMark(filled: Boolean, modifier: Modifier = Modifier) {
+internal fun StarMark(filled: Boolean, modifier: Modifier = Modifier) {
     val colors = SudokuTheme.colors
     val outline = colors.inkSoft.copy(alpha = 0.55f)
 
