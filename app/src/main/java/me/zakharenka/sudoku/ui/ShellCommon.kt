@@ -158,7 +158,11 @@ internal fun PrimaryButton(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = text,
-                color = if (enabled) colors.buttonOnPrimary else colors.inkSoft,
+                color = when {
+                    !enabled -> colors.inkSoft
+                    pressed -> colors.buttonOnSecondary
+                    else -> colors.buttonOnPrimary
+                },
                 fontSize = 19.sp,
                 fontFamily = AppFont,
                 fontWeight = FontWeight.Bold,
@@ -167,7 +171,11 @@ internal fun PrimaryButton(
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    color = if (enabled) colors.buttonOnPrimary.copy(alpha = 0.86f) else colors.inkSoft,
+                    color = when {
+                        !enabled -> colors.inkSoft
+                        pressed -> colors.buttonOnSecondary.copy(alpha = 0.86f)
+                        else -> colors.buttonOnPrimary.copy(alpha = 0.86f)
+                    },
                     fontSize = 13.sp,
                     fontFamily = AppFont,
                     textAlign = TextAlign.Center,
