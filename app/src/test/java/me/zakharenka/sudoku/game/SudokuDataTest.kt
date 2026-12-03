@@ -120,16 +120,18 @@ class SudokuDataTest {
     }
 
     @Test
-    fun hiddenErrorsWinCountsAsClean() {
+    fun hiddenErrorsStillDetermineStarsAndPoints() {
         val result = SudokuData().withWin(
-            game(showErrors = false, errors = 0, elapsedSeconds = 80),
+            game(showErrors = false, errors = 2, elapsedSeconds = 80),
         )
         val records = stats(result.data)
 
         assertTrue(result.isNewRecord)
-        assertEquals(1, records.withoutMistakes.solved)
-        assertEquals(80L, records.withoutMistakes.bestSeconds)
-        assertEquals(0, records.withMistakes.solved)
+        assertEquals(0, records.withoutMistakes.solved)
+        assertNull(records.withoutMistakes.bestSeconds)
+        assertEquals(1, records.withMistakes.solved)
+        assertEquals(80L, records.withMistakes.bestSeconds)
+        assertEquals(1, result.data.totalPoints)
     }
 
     @Test
@@ -165,7 +167,7 @@ class SudokuDataTest {
     fun gameRecordValidationRejectsBrokenValues() {
         assertTrue(game().isValid())
         assertFalse(game(values = IntArray(SudokuSession.CELLS)).isValid())
-        assertFalse(game(showErrors = false, errors = 1).isValid())
+        assertTrue(game(showErrors = false, errors = 1).isValid())
         assertFalse(game(errors = -1).isValid())
     }
 }
