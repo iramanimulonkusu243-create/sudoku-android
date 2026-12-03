@@ -51,6 +51,9 @@ data class SketchColors(
     val buttonPressed: Color = accentWash,
     val buttonFocused: Color = accent,
     val buttonDisabled: Color = inkSoft.copy(alpha = 0.22f),
+    // Brand blue for icons, tabs and highlights outside the board (board colours are separate).
+    val brand: Color = accent,
+    val brandWash: Color = accentWash,
 )
 
 val LightSketchColors = SketchColors(
@@ -81,6 +84,8 @@ val LightSketchColors = SketchColors(
     buttonPressed = Color(0xFFDCE6FF),
     buttonFocused = Color(0xFF244FC4),
     buttonDisabled = Color(0xFFE6E9EF),
+    brand = Color(0xFF3867E8),
+    brandWash = Color(0xFFEAF0FF),
 )
 
 val DarkSketchColors = SketchColors(
@@ -111,6 +116,8 @@ val DarkSketchColors = SketchColors(
     buttonPressed = Color(0xFF344766),
     buttonFocused = Color(0xFFA5E3FF),
     buttonDisabled = Color(0xFF30343D),
+    brand = Color(0xFF7C9BFF),
+    brandWash = Color(0xFF29364F),
 )
 
 val LakeSketchColors = SketchColors(

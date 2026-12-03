@@ -82,7 +82,7 @@ internal fun DailyScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp))
-                .background(colors.accentWash)
+                .background(colors.brandWash)
                 .border(1.dp, colors.gridLine, RoundedCornerShape(24.dp))
                 .padding(16.dp),
         ) {
@@ -124,8 +124,8 @@ internal fun DailyScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SketchIcon(
                     icon = SketchIcon.TROPHY,
-                    tint = colors.accent,
-                    modifier = Modifier.size(28.dp),
+                    tint = colors.brand,
+                    modifier = Modifier.size(24.dp),
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
@@ -298,7 +298,7 @@ private fun ProgressBar(fraction: Float) {
                     .fillMaxWidth(clamped)
                     .height(8.dp)
                     .clip(CircleShape)
-                    .background(colors.accent),
+                    .background(colors.brand),
             )
         }
     }
@@ -346,10 +346,10 @@ private fun DayCell(
             .padding(2.dp)
             .alpha(if (future) 0.45f else 1f)
             .clip(RoundedCornerShape(14.dp))
-            .background(if (isSelected) colors.accentWash else Color.Transparent)
+            .background(if (isSelected) colors.brandWash else Color.Transparent)
             .then(
                 if (isToday) {
-                    Modifier.border(2.dp, colors.accent, RoundedCornerShape(14.dp))
+                    Modifier.border(2.dp, colors.brand, RoundedCornerShape(14.dp))
                 } else {
                     Modifier
                 },
@@ -361,7 +361,7 @@ private fun DayCell(
     ) {
         Text(
             text = date.dayOfMonth.toString(),
-            color = if (isToday) colors.accent else colors.ink,
+            color = if (isToday) colors.brand else colors.ink,
             fontSize = 15.sp,
             fontFamily = AppFont,
             fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal,
@@ -370,7 +370,7 @@ private fun DayCell(
         if (done) {
             SketchIcon(
                 icon = SketchIcon.TROPHY,
-                tint = colors.accent,
+                tint = colors.brand,
                 modifier = Modifier.size(16.dp),
             )
         } else {
@@ -403,14 +403,14 @@ private fun BadgeRow(badge: DailyBadge, unlocked: Boolean) {
             modifier = Modifier
                 .size(44.dp)
                 .clip(CircleShape)
-                .background(if (unlocked) colors.accentWash else colors.paperSunken)
-                .border(1.5.dp, if (unlocked) colors.accent else colors.gridLine, CircleShape),
+                .background(if (unlocked) colors.brandWash else colors.paperSunken)
+                .border(1.5.dp, if (unlocked) colors.brand else colors.gridLine, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             SketchIcon(
                 icon = SketchIcon.TROPHY,
-                tint = if (unlocked) colors.accent else colors.inkSoft,
-                modifier = Modifier.size(26.dp),
+                tint = if (unlocked) colors.brand else colors.inkSoft,
+                modifier = Modifier.size(24.dp),
             )
         }
         Spacer(Modifier.width(12.dp))

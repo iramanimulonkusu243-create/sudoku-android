@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import me.zakharenka.sudoku.ui.ButtonMetrics
 import me.zakharenka.sudoku.ui.theme.SudokuTheme
 
 // Clean geometric primitives. The seed/wobble parameters are kept so that
@@ -138,7 +139,7 @@ fun SketchButton(
     border: Color,
     active: Boolean = false,
     seed: Int = 0,
-    shape: Shape = CircleShape,
+    shape: Shape = ButtonMetrics.iconShape,
     contentPadding: PaddingValues = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
     description: String? = null,
     content: @Composable BoxScope.() -> Unit,

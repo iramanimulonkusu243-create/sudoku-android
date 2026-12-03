@@ -181,7 +181,7 @@ private fun NavItem(
     onClick: () -> Unit,
 ) {
     val colors = SudokuTheme.colors
-    val tint = if (active) colors.accent else colors.inkSoft
+    val tint = if (active) colors.brand else colors.inkSoft
 
     Column(
         modifier = modifier
@@ -207,7 +207,7 @@ private fun NavItem(
                 .width(28.dp)
                 .height(3.dp)
                 .clip(RoundedCornerShape(2.dp))
-                .background(if (active) colors.accent else androidx.compose.ui.graphics.Color.Transparent),
+                .background(if (active) colors.brand else androidx.compose.ui.graphics.Color.Transparent),
         )
     }
 }

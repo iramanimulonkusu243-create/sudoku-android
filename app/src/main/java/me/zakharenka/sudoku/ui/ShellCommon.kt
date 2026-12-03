@@ -143,13 +143,13 @@ internal fun PrimaryButton(
             .fillMaxWidth()
             .heightIn(min = ButtonMetrics.homePrimaryHeight)
             .alpha(1f)
-            .shadow(elevation = if (pressed) 0.dp else 3.dp, shape = CircleShape)
-            .clip(CircleShape)
+            .shadow(elevation = if (pressed) 0.dp else 3.dp, shape = ButtonMetrics.pillShape)
+            .clip(ButtonMetrics.pillShape)
             .background(background)
             .then(
                 when {
-                    focused -> Modifier.border(2.5.dp, colors.buttonFocused, CircleShape)
-                    pressed -> Modifier.border(1.dp, colors.buttonPrimary, CircleShape)
+                    focused -> Modifier.border(2.5.dp, colors.buttonFocused, ButtonMetrics.pillShape)
+                    pressed -> Modifier.border(1.dp, colors.buttonPrimary, ButtonMetrics.pillShape)
                     else -> Modifier
                 },
             )
@@ -209,13 +209,13 @@ internal fun SecondaryButton(
             .fillMaxWidth()
             .heightIn(min = ButtonMetrics.homeSecondaryHeight)
             .alpha(1f)
-            .shadow(elevation = if (pressed) 0.dp else 1.5.dp, shape = CircleShape)
-            .clip(CircleShape)
+            .shadow(elevation = if (pressed) 0.dp else 1.5.dp, shape = ButtonMetrics.pillShape)
+            .clip(ButtonMetrics.pillShape)
             .background(background)
             .border(
                 width = if (focused) 2.5.dp else 1.5.dp,
                 color = if (focused) colors.buttonFocused else colors.buttonOutline,
-                shape = CircleShape,
+                shape = ButtonMetrics.pillShape,
             )
             .clickable(enabled = enabled, interactionSource = interaction, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 10.dp),
@@ -253,7 +253,7 @@ internal fun ShellIconButton(
         me.zakharenka.sudoku.ui.sketch.SketchIcon(
             icon = icon,
             tint = colors.inkSoft,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(24.dp),
         )
     }
 }
@@ -278,7 +278,7 @@ internal fun StatRow(label: String, value: String) {
         )
         Text(
             text = value,
-            color = colors.accent,
+            color = colors.brand,
             fontSize = 20.sp,
             fontFamily = AppFont,
             fontWeight = FontWeight.Bold,

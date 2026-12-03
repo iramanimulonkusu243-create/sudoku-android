@@ -81,7 +81,7 @@ internal fun StatsScreen(state: GameUiState) {
                     SketchIcon(
                         icon = SketchIcon.USER,
                         tint = Color(0xFFE6ECEE),
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(24.dp),
                     )
                 }
                 Spacer(Modifier.padding(horizontal = 6.dp))
@@ -121,7 +121,7 @@ internal fun StatsScreen(state: GameUiState) {
                     BasicText(
                         text = stringResource(difficulty.tabRes()),
                         style = TextStyle(
-                            color = if (active) colors.accent else colors.inkSoft,
+                            color = if (active) colors.brand else colors.inkSoft,
                             fontFamily = AppFont,
                             fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                             textAlign = TextAlign.Center,
@@ -140,7 +140,7 @@ internal fun StatsScreen(state: GameUiState) {
                             .fillMaxWidth(0.8f)
                             .height(3.dp)
                             .clip(RoundedCornerShape(2.dp))
-                            .background(if (active) colors.accent else Color.Transparent),
+                            .background(if (active) colors.brand else Color.Transparent),
                     )
                 }
             }

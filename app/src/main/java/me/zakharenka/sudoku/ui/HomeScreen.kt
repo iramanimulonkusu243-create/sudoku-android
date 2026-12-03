@@ -100,8 +100,8 @@ internal fun HomeScreen(
                 .fillMaxWidth()
                 .heightIn(min = ButtonMetrics.homeDailyCardMinHeight),
             enabled = !doneToday,
-            fill = if (doneToday) colors.paperSunken else colors.accentWash,
-            border = if (doneToday) colors.gridLine else colors.accent.copy(alpha = 0.55f),
+            fill = if (doneToday) colors.paperSunken else colors.brandWash,
+            border = if (doneToday) colors.gridLine else colors.brand.copy(alpha = 0.55f),
             shape = ButtonMetrics.homeDailyCardShape,
             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
             description = stringResource(R.string.home_daily_card_description, dailyDate),
@@ -114,13 +114,13 @@ internal fun HomeScreen(
                     modifier = Modifier
                         .size(52.dp)
                         .clip(CircleShape)
-                        .background(colors.accent.copy(alpha = 0.12f)),
+                        .background(colors.brand.copy(alpha = 0.12f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     SketchIcon(
                         icon = SketchIcon.TROPHY,
                         tint = Color(0xFFFFC44D),
-                        modifier = Modifier.size(30.dp),
+                        modifier = Modifier.size(24.dp),
                         strokeWidth = 2.2.dp,
                     )
                 }
@@ -192,7 +192,7 @@ private fun LogoGrid(cell: Dp) {
                         modifier = Modifier
                             .size(cell)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(if (center) colors.accent else colors.paperSunken)
+                            .background(if (center) colors.brand else colors.paperSunken)
                             .border(1.dp, colors.gridLine, RoundedCornerShape(10.dp)),
                         contentAlignment = Alignment.Center,
                     ) {

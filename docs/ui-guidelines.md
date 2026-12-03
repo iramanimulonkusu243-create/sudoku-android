@@ -129,7 +129,7 @@
 
 ## Button colour palette
 
-- Primary actions use a royal-blue fill with a high-contrast foreground.
+- Primary actions use a royal-blue fill (`#3867E8` light, `#7C9BFF` dark) with a high-contrast foreground. Icons, tabs and accents outside the board use the `brand` token of the same blue; the board keeps its own colours.
 - Secondary actions use an opaque theme surface, blue-tinted foreground and a
   quiet semantic outline; they must not look transparent over the wallpaper.
 - Selected or active controls use a restrained blue wash, blue icon/text and a
@@ -145,10 +145,10 @@
 
 ## Button shapes and dimensions
 
-- Large home actions use a capsule shape; primary action minimum height is `56.dp` and secondary action minimum height is `52.dp`.
-- Top-bar icon buttons remain circular and measure `44.dp`, with a consistent icon-to-button ratio.
+- All buttons use a `14.dp` rounded-rectangle shape (no capsules or circles). Home primary action minimum height is `54.dp` and secondary action minimum height is `48.dp`; every touch target is at least `44.dp`.
+- Top-bar icon buttons are `44.dp` rounded squares carrying a `24.dp` icon.
 - Number-pad keys use a rounded-square shape with `14.dp` corner radius. Their height remains responsive to the game layout; do not alter the 9×9 board dimensions.
-- In-game action icons use circular `48.dp` buttons and `24.dp` icons, with their text label below.
+- In-game action icons use `48.dp` rounded-square buttons and `24.dp` icons, with their text label below.
 - Dialog buttons use a `14.dp` rounded rectangle and at least `52.dp` height. Overlay actions use the same shape and at least `48.dp` height.
 - Keep button shapes and dimensions in `ButtonMetrics`; avoid introducing isolated corner radii or sizes in screen code.
 - Preserve adequate touch targets, text scaling and existing button behavior while applying geometry changes.
