@@ -127,6 +127,22 @@
 - The number-pad key shows the large handwritten digit with its remaining count
   centered underneath; zero is shown and the key stays disabled.
 
+## Button colour palette
+
+- Primary actions use a royal-blue fill with a high-contrast foreground.
+- Secondary actions use an opaque theme surface, blue-tinted foreground and a
+  quiet semantic outline; they must not look transparent over the wallpaper.
+- Selected or active controls use a restrained blue wash, blue icon/text and a
+  stronger blue outline.
+- Pressed controls use a darker or more saturated semantic button colour for
+  immediate feedback.
+- Disabled controls use a muted theme-specific colour and reduced emphasis,
+  while keeping labels and icons readable.
+- Define button colours as semantic tokens in `SketchColors` and provide
+  light, dark and lake-theme values. Do not hard-code button colours in screens.
+- Keep the existing board-selection, peer-highlight and mistake colours
+  independent from the button palette.
+
 ## App icon
 
 - The icon is adaptive: light, dark and monochrome layers.
