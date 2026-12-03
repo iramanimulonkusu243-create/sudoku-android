@@ -167,9 +167,7 @@ fun SketchButton(
                         if (!enabled) {
                             disabled()
                         }
-                        if (active) {
-                            selected()
-                        }
+                        selected = active
                     }
                 },
             )
