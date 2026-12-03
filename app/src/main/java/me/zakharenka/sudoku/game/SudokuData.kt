@@ -34,7 +34,7 @@ data class SudokuData(
     val totalPoints: Int
         get() = games.asSequence()
             .filter { it.solvedAt != null }
-            .sumOf { StarRating.starsForErrors(it.errors) }
+            .sumOf { it.pointsAwarded ?: 0 }
 
     fun currentGame(): GameRecord? {
         val id = currentGameId ?: return null
