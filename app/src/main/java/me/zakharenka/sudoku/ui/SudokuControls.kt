@@ -196,7 +196,7 @@ fun NumberPad(
                 enabled = enabled && !complete,
                 fill = colors.paperSunken,
                 border = colors.gridLine,
-                shape = RoundedCornerShape(18.dp),
+                shape = ButtonMetrics.keypadShape,
                 contentPadding = PaddingValues(0.dp),
                 description = description,
             ) {
@@ -292,7 +292,7 @@ private fun ActionButton(
             SketchButton(
                 onClick = onClick,
                 modifier = Modifier
-                    .size(56.dp)
+                    .size(ButtonMetrics.actionIconSize)
                     .semantics { selected = active },
                 enabled = enabled,
                 fill = colors.paperSunken,
@@ -301,7 +301,7 @@ private fun ActionButton(
                 contentPadding = PaddingValues(0.dp),
                 description = description,
             ) {
-                SketchIcon(icon = icon, tint = contentColor, modifier = Modifier.size(28.dp))
+                SketchIcon(icon = icon, tint = contentColor, modifier = Modifier.size(ButtonMetrics.actionGlyphSize))
             }
             if (badge != null) {
                 Box(
@@ -470,10 +470,10 @@ private fun WinButton(
 
     SketchButton(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 52.dp),
+        modifier = modifier.heightIn(min = ButtonMetrics.dialogButtonMinHeight),
         fill = if (primary) colors.buttonPrimary else colors.buttonSecondary,
         border = if (primary) colors.buttonPrimary else colors.buttonOutline,
-        shape = RoundedCornerShape(10.dp),
+        shape = ButtonMetrics.dialogShape,
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
     ) {
         Text(
@@ -517,12 +517,13 @@ fun OverlayButton(
     SketchButton(
         onClick = onClick,
         modifier = Modifier
-            .heightIn(min = 48.dp)
+            .heightIn(min = ButtonMetrics.overlayButtonMinHeight)
             .widthIn(min = 120.dp),
         fill = if (primary) colors.buttonPrimary else colors.buttonSecondary,
         border = if (primary) colors.buttonPrimary else colors.buttonOutline,
         active = primary,
         seed = seed,
+        shape = ButtonMetrics.dialogShape,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Text(
