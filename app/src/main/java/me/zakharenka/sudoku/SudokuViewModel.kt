@@ -52,6 +52,7 @@ data class GameUiState(
     val continueProgressPercent: Int = 0,
     val today: Long = LocalDate.now().toEpochDay(),
     val savedGames: List<GameRecord> = emptyList(),
+    val totalPoints: Int = 0,
     val dataLoaded: Boolean = false,
     val difficulty: Difficulty = Difficulty.EASY,
     val cells: List<Cell> = emptyList(),
@@ -217,6 +218,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         uiState = uiState.copy(
             today = today,
             savedGames = data.games,
+            totalPoints = data.totalPoints,
             canContinue = playable,
             continueDifficulty = if (playable) live?.difficulty ?: stored?.difficulty else null,
             continueSeconds = if (!playable) 0 else if (live != null) elapsedMillis / 1000 else stored?.elapsedSeconds ?: 0,
@@ -675,6 +677,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             elapsedSeconds = elapsedMillis / 1000,
             currentGameId = data.currentGameId,
             savedGames = data.games,
+            totalPoints = data.totalPoints,
         )
     }
 
