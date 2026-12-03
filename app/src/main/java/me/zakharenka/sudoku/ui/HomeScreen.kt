@@ -234,7 +234,7 @@ private fun ContinueButton(
         Text(
             text = stringResource(R.string.home_continue),
             color = Color.White,
-            fontSize = 18.sp,
+            fontSize = 15.sp,
             fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -243,7 +243,7 @@ private fun ContinueButton(
         Text(
             text = level,
             color = Color.White.copy(alpha = 0.92f),
-            fontSize = 11.sp,
+            fontSize = 9.sp,
             fontFamily = AppFont,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
@@ -253,7 +253,7 @@ private fun ContinueButton(
             Text(
                 text = time,
                 color = Color.White.copy(alpha = 0.92f),
-                fontSize = 11.sp,
+                fontSize = 9.sp,
                 fontFamily = AppFont,
                 fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Start,
@@ -262,7 +262,7 @@ private fun ContinueButton(
             Text(
                 text = "$progressPercent%",
                 color = Color.White,
-                fontSize = 12.sp,
+                fontSize = 10.sp,
                 fontFamily = AppFont,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -297,7 +297,7 @@ private fun NewGameButton(hasCurrentGame: Boolean, onClick: () -> Unit) {
         Text(
             text = stringResource(R.string.home_new_game),
             color = if (hasCurrentGame) RoyalBlue else Color.White,
-            fontSize = 18.sp,
+            fontSize = 16.sp,
             fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
