@@ -153,6 +153,15 @@
 - Keep button shapes and dimensions in `ButtonMetrics`; avoid introducing isolated corner radii or sizes in screen code.
 - Preserve adequate touch targets, text scaling and existing button behavior while applying geometry changes.
 
+## Screen-specific button treatment
+
+- **Home:** the daily-challenge feature card is a wide, quiet surface with a `20.dp` corner radius and a `96.dp` minimum height. The continue/new-game actions remain full-width capsules; continue is primary and new game is secondary when both are shown.
+- **Daily challenge:** the month previous/next controls are circular `44.dp` touch targets with `22.dp` arrow glyphs. The play/done action uses the shared primary-button treatment and is disabled when the selected date cannot be played.
+- **Statistics:** difficulty selectors remain tabs rather than raised buttons. Each tab gets at least a `48.dp` touch height; the active difficulty is indicated by the accent text and underline, not a filled button.
+- **Main bottom navigation:** each tab keeps a minimum `64.dp` touch height, a `24.dp` icon and the existing active underline. Do not turn the navigation into large pill buttons.
+- **Gameplay:** header controls use the shared circular `44.dp` button and `22.dp` icon. Undo, erase, notes and hint use the shared circular `48.dp` action buttons. Number-pad keys remain rounded squares and adapt to available vertical space.
+- Keep these screen-specific values in `ButtonMetrics`; preserve each control's current action, enabled state, accessibility role and selected-state semantics.
+
 ## App icon
 
 - The icon is adaptive: light, dark and monochrome layers.
