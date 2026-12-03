@@ -406,12 +406,13 @@ fun PauseOverlay(onResume: () -> Unit) {
 @Composable
 fun WinPanel(
     elapsedSeconds: Long,
+    mistakes: Int,
     onNewGame: () -> Unit,
     onHome: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val colors = SudokuTheme.colors
-    val stars = StarRating.starsFor(elapsedSeconds)
+    val stars = StarRating.starsForErrors(mistakes)
 
     Dialog(onDismissRequest = onDismiss) {
         Column(
