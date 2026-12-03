@@ -675,14 +675,14 @@ private fun HeaderIconButton(
 
     SketchButton(
         onClick = onClick,
-        modifier = Modifier.size(44.dp),
+        modifier = Modifier.size(ButtonMetrics.toolbarIconSize),
         enabled = enabled,
         fill = if (colors.scenic) colors.paperSunken else colors.paper,
         border = colors.gridLine,
         contentPadding = PaddingValues(0.dp),
         description = description,
     ) {
-        SketchIcon(icon = icon, tint = colors.inkSoft, modifier = Modifier.size(22.dp))
+        SketchIcon(icon = icon, tint = colors.inkSoft, modifier = Modifier.size(ButtonMetrics.toolbarGlyphSize))
     }
 }
 
