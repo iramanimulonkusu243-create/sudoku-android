@@ -85,10 +85,6 @@ data class GameRecord(
             return false
         }
 
-        if (!showErrors && errors != 0) {
-            return false
-        }
-
         return true
     }
 }
