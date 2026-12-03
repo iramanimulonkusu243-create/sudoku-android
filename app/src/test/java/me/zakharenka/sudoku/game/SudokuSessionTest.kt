@@ -310,7 +310,7 @@ class SudokuSessionTest {
     }
 
     @Test
-    fun hiddenErrorsAreNotStoredAsMistakes() {
+    fun hiddenErrorsAreStoredForScoringWithoutHighlighting() {
         val session = SudokuSession(
             difficulty = Difficulty.EASY,
             solution = solution,
@@ -325,8 +325,8 @@ class SudokuSessionTest {
         val restored = SudokuSession.restore(saved)
 
         assertTrue(saved.isValid())
-        assertEquals(0, saved.errors)
-        assertEquals(0, restored.mistakes)
+        assertEquals(1, saved.errors)
+        assertEquals(1, restored.mistakes)
         assertFalse(restored.cells[0].error)
     }
 }
