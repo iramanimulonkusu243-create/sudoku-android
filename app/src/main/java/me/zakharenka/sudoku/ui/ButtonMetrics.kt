@@ -13,6 +13,8 @@ internal object ButtonMetrics {
     val homePrimaryHeight = 56.dp
     val homeSecondaryHeight = 52.dp
     val toolbarIconSize = 44.dp
+    val toolbarGlyphSize = 22.dp
+    val homeDailyArrowGlyphSize = 22.dp
     val actionIconSize = 48.dp
     val actionGlyphSize = 24.dp
     val dialogButtonMinHeight = 52.dp
