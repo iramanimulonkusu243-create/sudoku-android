@@ -106,14 +106,21 @@
 
 ## Theme and style
 
-- The interface style is a hand-drawn sketch: paper texture, wobbly lines, a
-  square grid with no rounded corners and the Neucha font.
+- The interface identity is **Sudoku Premium Minimal**: modern, restrained,
+  elegant and easy to read, with a clear visual hierarchy and no unnecessary
+  decoration.
+- Use one consistent family of clean vector icons throughout the app. Do not
+  mix emoji, 3D icons, unrelated icon packs or different illustration styles.
+- Keep icon geometry, visual weight, sizing and alignment consistent. Icons
+  must remain recognizable at small sizes and use the app theme's semantic
+  colours.
 - Use `SudokuTheme.colors` and `HandFont`, not default Material colours.
 - For panels, buttons, lines and overlays, use the helpers in
   `ui/sketch/Sketch.kt`; for icons, use `ui/sketch/SketchIcons.kt`.
-- Do not add rounded corners, gradients or "glossy" elements that break the
-  sketch style.
-- Draw new icons in the same hand-drawn style; do not use Material Icons.
+- Keep the interface uncluttered and readable in light, dark and scenic themes.
+  Avoid decorative effects that compete with the Sudoku board.
+- Do not add Material Icons or a second icon library. Extend the existing
+  vector icon family so the visual language stays unified.
 - All large digits (board cells and number-pad keys) are drawn by
   `ui/sketch/HandwrittenDigits.kt` and animate on input and erase. There is no
   plain-text digit mode and no handwritten-digits setting.
