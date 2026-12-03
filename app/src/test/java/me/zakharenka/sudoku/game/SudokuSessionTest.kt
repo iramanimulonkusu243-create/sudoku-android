@@ -158,7 +158,7 @@ class SudokuSessionTest {
     }
 
     @Test
-    fun hiddenErrorsClearPeerNotesForWrongDigit() {
+    fun hiddenErrorsStillCountWrongDigitAndClearPeerNotes() {
         val session = SudokuSession(
             difficulty = Difficulty.EASY,
             solution = solution,
@@ -171,7 +171,7 @@ class SudokuSessionTest {
         session.enter(1)
 
         assertFalse(session.cells[0].error)
-        assertEquals(0, session.mistakes)
+        assertEquals(1, session.mistakes)
         assertEquals(setOf(2), session.cells[1].notes)
     }
 
