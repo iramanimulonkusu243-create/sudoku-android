@@ -77,7 +77,7 @@ internal fun HomeScreen(
     val nameWords = stringResource(R.string.app_name).trim().split(" ", limit = 2)
     val titleMain = nameWords.first().uppercase(locale)
     val titleSub = nameWords.getOrNull(1)
-    val bottomReserve = ButtonMetrics.homeActionHeight * 2 + 12.dp + 28.dp
+    val bottomReserve = ButtonMetrics.homeActionHeight * 2 + 10.dp + 28.dp
 
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
@@ -98,33 +98,23 @@ internal fun HomeScreen(
 
             Text(
                 text = titleMain,
-                color = colors.ink,
-                fontSize = 40.sp,
-                letterSpacing = 4.sp,
+                color = Color.Black,
+                fontSize = 38.sp,
+                letterSpacing = 2.sp,
                 fontFamily = AppFont,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
             )
             if (titleSub != null) {
                 Text(
                     text = titleSub,
-                    color = colors.inkSoft,
+                    color = Color.Black,
                     fontSize = 24.sp,
+                    letterSpacing = 1.sp,
                     fontFamily = AppFont,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Normal,
                 )
             }
-            Spacer(Modifier.height(18.dp))
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(colors.paperSunken)
-                    .border(1.dp, colors.gridLine, RoundedCornerShape(24.dp))
-                    .padding(12.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                LogoGrid(cell = 34.dp)
-            }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(22.dp))
 
             DailyCard(
                 date = dailyDate,
@@ -140,16 +130,18 @@ internal fun HomeScreen(
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (state.canContinue) {
                 ContinueButton(
                     level = state.continueDifficulty?.let { stringResource(it.labelRes()) }.orEmpty(),
                     time = formatTime(state.continueSeconds),
+                    progressPercent = state.continueProgressPercent,
                     onClick = onContinue,
                 )
             }
-            NewGameButton(onClick = onNewGame)
+            NewGameButton(hasCurrentGame = state.canContinue, onClick = onNewGame)
         }
     }
 }
@@ -161,18 +153,16 @@ private val RoyalBlue = Color(0xFF3867E8)
 private fun DailyCard(date: String, done: Boolean, description: String, onClick: () -> Unit) {
     val colors = SudokuTheme.colors
     val shape = ButtonMetrics.homeDailyCardShape
-    val brush = if (done) {
-        Brush.linearGradient(listOf(colors.paperSunken, colors.paperSunken))
-    } else {
-        Brush.linearGradient(listOf(Color(0xFFFF9A80), Color(0xFFFF7B68)))
-    }
-    val textColor = if (done) colors.ink else Color(0xFF3B1710)
+    val brush = Brush.verticalGradient(
+        listOf(Color(0xFFFFB19F), Color(0xFFFF826B), Color(0xFFF56F5B)),
+    )
+    val textColor = Color(0xFF3D1A15)
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = ButtonMetrics.homeDailyCardMinHeight)
-            .shadow(if (done) 0.dp else 6.dp, shape, ambientColor = Color(0xFFFF826B), spotColor = Color(0xFFFF826B))
+            .shadow(8.dp, shape, ambientColor = Color(0xFFFFC94A), spotColor = Color(0xFFFFC94A))
             .clip(shape)
             .background(brush)
             .semantics { contentDescription = description }
@@ -183,15 +173,16 @@ private fun DailyCard(date: String, done: Boolean, description: String, onClick:
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
-                    .size(52.dp)
+                    .size(60.dp)
+                    .shadow(5.dp, CircleShape, ambientColor = Color(0xFFFFD34F), spotColor = Color(0xFFFFD34F))
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.35f)),
+                    .background(Brush.radialGradient(listOf(Color(0xFFFFF2A8), Color(0xFFFFC52E)))),
                 contentAlignment = Alignment.Center,
             ) {
                 SketchIcon(
                     icon = SketchIcon.TROPHY,
-                    tint = textColor,
-                    modifier = Modifier.size(24.dp),
+                    tint = Color(0xFFFFFBEA),
+                    modifier = Modifier.size(36.dp),
                 )
             }
             Spacer(Modifier.size(14.dp))
@@ -221,107 +212,95 @@ private fun DailyCard(date: String, done: Boolean, description: String, onClick:
 }
 
 @Composable
-private fun ContinueButton(level: String, time: String, onClick: () -> Unit) {
+private fun ContinueButton(
+    level: String,
+    time: String,
+    progressPercent: Int,
+    onClick: () -> Unit,
+) {
     val shape = ButtonMetrics.homeActionShape
 
     Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxWidth(ButtonMetrics.homeActionWidthFraction)
             .height(ButtonMetrics.homeActionHeight)
-            .shadow(4.dp, shape, ambientColor = RoyalBlue, spotColor = RoyalBlue)
+            .shadow(5.dp, shape, ambientColor = RoyalBlue, spotColor = RoyalBlue)
             .clip(shape)
             .background(Brush.verticalGradient(listOf(Color(0xFF5481F2), RoyalBlue)))
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 28.dp),
+            .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
             text = stringResource(R.string.home_continue),
             color = Color.White,
-            fontSize = 19.sp,
+            fontSize = 18.sp,
             fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(
-                text = level,
-                color = Color.White.copy(alpha = 0.9f),
-                fontSize = 12.sp,
-                fontFamily = AppFont,
-                fontWeight = FontWeight.Light,
-            )
+        Text(
+            text = level,
+            color = Color.White.copy(alpha = 0.92f),
+            fontSize = 11.sp,
+            fontFamily = AppFont,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = time,
-                color = Color.White.copy(alpha = 0.9f),
+                color = Color.White.copy(alpha = 0.92f),
+                fontSize = 11.sp,
+                fontFamily = AppFont,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = "$progressPercent%",
+                color = Color.White,
                 fontSize = 12.sp,
                 fontFamily = AppFont,
-                fontWeight = FontWeight.Light,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f),
             )
+            Spacer(Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun NewGameButton(onClick: () -> Unit) {
+private fun NewGameButton(hasCurrentGame: Boolean, onClick: () -> Unit) {
     val shape = ButtonMetrics.homeActionShape
+    val fill = if (hasCurrentGame) {
+        Brush.verticalGradient(listOf(Color.White, Color.White))
+    } else {
+        Brush.verticalGradient(listOf(Color(0xFF5481F2), RoyalBlue))
+    }
 
     Box(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxWidth(ButtonMetrics.homeActionWidthFraction)
             .height(ButtonMetrics.homeActionHeight)
-            .shadow(1.5.dp, shape)
+            .shadow(2.dp, shape, ambientColor = RoyalBlue, spotColor = RoyalBlue)
             .clip(shape)
-            .background(Color.White)
-            .border(2.dp, RoyalBlue, shape)
+            .background(fill)
+            .then(if (hasCurrentGame) Modifier.border(2.dp, RoyalBlue, shape) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 28.dp),
+            .padding(horizontal = 20.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = stringResource(R.string.home_new_game),
-            color = RoyalBlue,
-            fontSize = 19.sp,
+            color = if (hasCurrentGame) RoyalBlue else Color.White,
+            fontSize = 18.sp,
             fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
-    }
-}
-
-/** The 3×3 mark: nine glass cells carrying the digits of a magic square. */
-@Composable
-private fun LogoGrid(cell: Dp) {
-    val colors = SudokuTheme.colors
-    val digits = listOf(listOf(8, 1, 6), listOf(3, 5, 7), listOf(4, 9, 2))
-
-    Column(
-        modifier = Modifier.clearAndSetSemantics { },
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        digits.forEachIndexed { row, values ->
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                values.forEachIndexed { col, digit ->
-                    val center = row == 1 && col == 1
-                    Box(
-                        modifier = Modifier
-                            .size(cell)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (center) colors.brand else colors.paperSunken)
-                            .border(1.dp, colors.gridLine, RoundedCornerShape(10.dp)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = digit.toString(),
-                            color = if (center) colors.paper else colors.ink,
-                            fontSize = 20.sp,
-                            fontFamily = AppFont,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                }
-            }
-        }
     }
 }
