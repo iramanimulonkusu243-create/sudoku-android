@@ -278,6 +278,7 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
     if (state.won && !winDismissed && !dialogOpen) {
         WinPanel(
             elapsedSeconds = state.elapsedSeconds,
+            mistakes = state.mistakes,
             onNewGame = { viewModel.newGame() },
             onHome = viewModel::goHome,
             onDismiss = { dismissedGameId = state.gameId },
@@ -630,6 +631,8 @@ private fun Header(
             HeaderIconButton(HISTORY, stringResource(R.string.header_history), onHistory)
             HeaderIconButton(SETTINGS, stringResource(R.string.header_settings), onSettings)
             Spacer(Modifier.weight(1f))
+            PointsChip(points = state.totalPoints)
+            Spacer(Modifier.width(8.dp))
             HeaderIconButton(PLUS, stringResource(R.string.new_game), onNewGame)
         }
 
@@ -662,6 +665,36 @@ private fun Header(
                 enabled = !state.loading && !state.won,
             )
         }
+    }
+}
+
+@Composable
+private fun PointsChip(points: Int) {
+    val colors = SudokuTheme.colors
+
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(colors.accentWash)
+            .border(1.dp, colors.accent.copy(alpha = 0.55f), RoundedCornerShape(50))
+            .padding(horizontal = 9.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = "★",
+            color = Color(0xFFFFB800),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = points.toString(),
+            color = colors.ink,
+            fontSize = 14.sp,
+            fontFamily = AppFont,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+        )
     }
 }
 
