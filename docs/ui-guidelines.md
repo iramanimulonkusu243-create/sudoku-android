@@ -143,6 +143,16 @@
 - Keep the existing board-selection, peer-highlight and mistake colours
   independent from the button palette.
 
+## Button shapes and dimensions
+
+- Large home actions use a capsule shape; primary action minimum height is `56.dp` and secondary action minimum height is `52.dp`.
+- Top-bar icon buttons remain circular and measure `44.dp`, with a consistent icon-to-button ratio.
+- Number-pad keys use a rounded-square shape with `14.dp` corner radius. Their height remains responsive to the game layout; do not alter the 9×9 board dimensions.
+- In-game action icons use circular `48.dp` buttons and `24.dp` icons, with their text label below.
+- Dialog buttons use a `14.dp` rounded rectangle and at least `52.dp` height. Overlay actions use the same shape and at least `48.dp` height.
+- Keep button shapes and dimensions in `ButtonMetrics`; avoid introducing isolated corner radii or sizes in screen code.
+- Preserve adequate touch targets, text scaling and existing button behavior while applying geometry changes.
+
 ## App icon
 
 - The icon is adaptive: light, dark and monochrome layers.
