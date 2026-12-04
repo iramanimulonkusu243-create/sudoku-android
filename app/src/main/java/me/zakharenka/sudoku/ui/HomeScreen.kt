@@ -1,5 +1,8 @@
 package me.zakharenka.sudoku.ui
 
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -22,9 +25,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import me.zakharenka.sudoku.game.formatTime
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -91,17 +91,22 @@ internal fun HomeScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = bottomReserve),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 ShellIconButton(
                     icon = SketchIcon.SETTINGS,
                     description = stringResource(R.string.home_settings),
                     onClick = onSettings,
                 )
+                PointsPill(points = DailyChallenge.points(completed))
             }
 
             Text(
                 text = titleMain,
-                color = Color.Black,
+                color = colors.ink,
                 fontSize = 38.sp,
                 letterSpacing = 2.sp,
                 fontFamily = AppFont,
@@ -110,7 +115,7 @@ internal fun HomeScreen(
             if (titleSub != null) {
                 Text(
                     text = titleSub,
-                    color = Color.Black,
+                    color = colors.ink,
                     fontSize = 24.sp,
                     letterSpacing = 1.sp,
                     fontFamily = AppFont,
@@ -151,6 +156,34 @@ internal fun HomeScreen(
 
 private val RoyalBlue = Color(0xFF3867E8)
 
+/** The player's points, derived from the saved daily challenges (3 points each). */
+@Composable
+private fun PointsPill(points: Int) {
+    val colors = SudokuTheme.colors
+    val description = stringResource(R.string.home_points, points)
+
+    Row(
+        modifier = Modifier
+            .heightIn(min = 44.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(colors.brandWash)
+            .border(1.dp, colors.brand.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
+            .semantics { contentDescription = description }
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        StarMark(filled = true, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.size(8.dp))
+        Text(
+            text = points.toString(),
+            color = colors.brand,
+            fontSize = 18.sp,
+            fontFamily = AppFont,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
 /** Coral card: a soft diagonal gradient with a gentle shadow for depth. */
 @Composable
 private fun DailyCard(date: String, done: Boolean, description: String, onClick: () -> Unit) {
@@ -160,7 +193,6 @@ private fun DailyCard(date: String, done: Boolean, description: String, onClick:
         listOf(Color(0xFFFFB19F), Color(0xFFFF826B), Color(0xFFF56F5B)),
     )
     val textColor = Color(0xFF3D1A15)
-    val pointsColor = Color(0xFF005A22)
 
     Box(
         modifier = Modifier
@@ -204,7 +236,7 @@ private fun DailyCard(date: String, done: Boolean, description: String, onClick:
                         text = buildAnnotatedString {
                             append(stringResource(R.string.home_daily_done_message, date))
                             append(" ")
-                            withStyle(SpanStyle(color = pointsColor, fontWeight = FontWeight.Bold)) {
+                            withStyle(SpanStyle(color = Color(0xFF005A22), fontWeight = FontWeight.Bold)) {
                                 append(stringResource(R.string.home_daily_points))
                             }
                         },
