@@ -70,4 +70,5 @@
     <string name="home_daily_points">+ 3 Punkte</string>
     <string name="win_stars">%1$d von 3 Sternen</string>
     <string name="level_tab_daily">Täglich</string>
+    <string name="home_points">Punkte: %1$d</string>
 </resources>

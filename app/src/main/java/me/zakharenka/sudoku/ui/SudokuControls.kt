@@ -490,7 +490,7 @@ private val StarGold = Color(0xFFFFB800)
 
 /** A five-point star: filled gold when earned, an empty outline otherwise. */
 @Composable
-private fun StarMark(filled: Boolean, modifier: Modifier = Modifier) {
+internal fun StarMark(filled: Boolean, modifier: Modifier = Modifier) {
     val colors = SudokuTheme.colors
     val outline = colors.inkSoft.copy(alpha = 0.55f)
 

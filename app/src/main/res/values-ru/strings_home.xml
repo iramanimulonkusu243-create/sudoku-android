@@ -70,4 +70,5 @@
     <string name="home_daily_points">+ 3 очка</string>
     <string name="win_stars">Звёзд: %1$d из 3</string>
     <string name="level_tab_daily">Ежедневно</string>
+    <string name="home_points">Очки: %1$d</string>
 </resources>

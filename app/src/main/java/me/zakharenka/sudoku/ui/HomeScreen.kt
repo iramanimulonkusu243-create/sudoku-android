@@ -101,7 +101,7 @@ internal fun HomeScreen(
                     description = stringResource(R.string.home_settings),
                     onClick = onSettings,
                 )
-                PointsPill(points = DailyChallenge.points(completed))
+                PointsPill(points = state.totalPoints)
             }
 
             Text(
