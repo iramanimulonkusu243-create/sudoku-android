@@ -122,4 +122,5 @@
     <string name="pause_tip_rotate">Gira el tablero; los dígitos siempre quedan rectos.</string>
     <string name="pause_tip_brush_title">Entrada rápida</string>
     <string name="pause_tip_brush">Mantén pulsado un dígito y toca casillas vacías para rellenarlas.</string>
+    <string name="settings_victory_celebrations">Celebración de victoria</string>
 </resources>

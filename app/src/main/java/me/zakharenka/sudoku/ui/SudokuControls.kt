@@ -1,6 +1,7 @@
 package me.zakharenka.sudoku.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -43,6 +44,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -622,12 +624,20 @@ private fun PauseStat(label: String, value: String, modifier: Modifier = Modifie
 fun WinPanel(
     elapsedSeconds: Long,
     mistakes: Int,
+    daily: Boolean = false,
+    newRecord: Boolean = false,
+    celebrate: Boolean = true,
     onNewGame: () -> Unit,
     onHome: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val colors = SudokuTheme.colors
     val stars = StarRating.starsForErrors(mistakes)
+    val level = when {
+        daily -> CelebrationLevel.DAILY
+        stars == StarRating.MAX_STARS || newRecord -> CelebrationLevel.RICH
+        else -> CelebrationLevel.NORMAL
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         Column(
@@ -662,14 +672,12 @@ fun WinPanel(
             )
             Spacer(Modifier.height(12.dp))
             val starsDescription = stringResource(R.string.win_stars, stars)
-            Row(
+            VictoryStars(
+                stars = stars,
+                level = level,
+                animate = celebrate,
                 modifier = Modifier.semantics { contentDescription = starsDescription },
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                repeat(StarRating.MAX_STARS) { index ->
-                    StarMark(filled = index < stars, modifier = Modifier.size(36.dp))
-                }
-            }
+            )
             Spacer(Modifier.height(8.dp))
             Text(
                 text = formatTime(elapsedSeconds),
@@ -702,6 +710,125 @@ fun WinPanel(
 }
 
 private val StarGold = Color(0xFFFFB800)
+private val CelebrationCoral = Color(0xFFFF7B68)
+
+/** How rich the victory celebration is: plain win, 3 stars or record, or a daily challenge. */
+internal enum class CelebrationLevel(val particles: Int, val reach: Int, val glow: Boolean) {
+    NORMAL(6, 38, false),
+    RICH(12, 56, true),
+    DAILY(14, 62, true),
+}
+
+private fun easeOutBack(x: Float): Float {
+    val c1 = 1.70158f
+    val c3 = c1 + 1f
+    val y = x - 1f
+    return 1f + c3 * y * y * y + c1 * y * y
+}
+
+/**
+ * The earned stars pop in one after the other, each with a short burst of sparkles; richer
+ * levels add a golden glow, and the daily challenge adds coral sparkles. The whole thing
+ * lasts about 2.4 s. With [animate] off the stars are simply shown.
+ */
+@Composable
+internal fun VictoryStars(
+    stars: Int,
+    level: CelebrationLevel,
+    animate: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val total = 2400f
+    val clock = remember { androidx.compose.animation.core.Animatable(if (animate) 0f else total) }
+    androidx.compose.runtime.LaunchedEffect(animate) {
+        if (animate) {
+            clock.snapTo(0f)
+            clock.animateTo(
+                total,
+                androidx.compose.animation.core.tween(
+                    total.toInt(),
+                    easing = androidx.compose.animation.core.LinearEasing,
+                ),
+            )
+        } else {
+            clock.snapTo(total)
+        }
+    }
+
+    val starStart = { i: Int -> 150f + i * 400f }
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(72.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val t = clock.value
+            if (t >= total) return@Canvas
+            val step = 42.dp.toPx()
+            val cy = size.height / 2f
+            val accent = if (level == CelebrationLevel.DAILY) CelebrationCoral else StarGold
+
+            if (level.glow) {
+                val lastStart = starStart((stars - 1).coerceAtLeast(0))
+                val p = ((t - lastStart) / 1100f).coerceIn(0f, 1f)
+                if (stars > 0 && p > 0f && p < 1f) {
+                    val a = kotlin.math.sin(p * PI.toFloat()) * 0.35f
+                    drawCircle(
+                        brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                            listOf(accent.copy(alpha = a), Color.Transparent),
+                            center = Offset(size.width / 2f, cy),
+                            radius = 110.dp.toPx(),
+                        ),
+                        radius = 110.dp.toPx(),
+                        center = Offset(size.width / 2f, cy),
+                    )
+                }
+            }
+
+            for (i in 0 until stars) {
+                val p = ((t - starStart(i)) / 700f).coerceIn(0f, 1f)
+                if (p <= 0f || p >= 1f) continue
+                val cx = size.width / 2f + (i - 1) * step
+                val ease = 1f - (1f - p) * (1f - p)
+                for (k in 0 until level.particles) {
+                    val angle = k * 2f * PI.toFloat() / level.particles + i * 0.7f
+                    val dist = level.reach.dp.toPx() * ease * (0.7f + 0.3f * ((k * 7) % 3) / 2f)
+                    val x = cx + cos(angle) * dist
+                    val y = cy + sin(angle) * dist
+                    val color = if (level == CelebrationLevel.DAILY && k % 2 == 1) CelebrationCoral else StarGold
+                    val alpha = (1f - p).coerceIn(0f, 1f)
+                    val r = (if (k % 2 == 0) 3.dp.toPx() else 2.dp.toPx()) * (1f - 0.5f * p)
+                    drawCircle(color.copy(alpha = alpha), r, Offset(x, y))
+                    if (k % 3 == 0) {
+                        val arm = r * 2.2f
+                        drawLine(color.copy(alpha = alpha), Offset(x - arm, y), Offset(x + arm, y), 1.5.dp.toPx())
+                        drawLine(color.copy(alpha = alpha), Offset(x, y - arm), Offset(x, y + arm), 1.5.dp.toPx())
+                    }
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            repeat(StarRating.MAX_STARS) { index ->
+                val earned = index < stars
+                val scale = if (!earned) {
+                    1f
+                } else {
+                    easeOutBack(((clock.value - starStart(index)) / 350f).coerceIn(0f, 1f))
+                }
+                StarMark(
+                    filled = earned,
+                    modifier = Modifier
+                        .size(36.dp)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                        },
+                )
+            }
+        }
+    }
+}
 
 /** A five-point star: filled gold when earned, an empty outline otherwise. */
 @Composable
