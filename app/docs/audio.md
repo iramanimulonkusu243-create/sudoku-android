@@ -3,14 +3,14 @@
 * Code: `app/src/main/java/me/zakharenka/sudoku/audio/GameAudio.kt`.
 * Settings (Settings → Audio): sound effects on/off + volume (default on, 65 %), ambient music
   on/off + volume (default off). Independent, saved in SharedPreferences.
-* **Sound effects** are local files `app/src/main/res/raw/sfx_*.ogg` (20 files, preloaded in a
-  `SoundPool`). The shipped files are *provisional* synthesised sounds produced by
-  `tools/generate_sfx.py`; replace any file by your own `.ogg` with the same name.
-* **Music** files `music_menu.ogg` (Elegant Welcome, 2:00), `music_game.ogg` (Deep Focus, 2:24)
-  and `music_daily.ogg` (Daily Challenge, 1:46) are shipped in `res/raw` (about 1.6 MB in total).
-  They are *provisional*, original and synthesised by `tools/generate_music.py` (numpy + ffmpeg),
-  rendered with a circular reverb so the loop content is seamless. Replace any of them by your
-  own `.ogg` with the same name. They loop and cross-fade (800 ms); recommended levels are applied
-  automatically (menu 38 %, game 22 %, daily 32 %, scaled by the user's music volume).
+* **Sound effects and music files are not shipped**: add your own `.ogg` files (Vorbis keeps the
+  APK small) in `app/src/main/res/raw` with these exact names; any missing file is simply skipped.
+  * Effects (20): `sfx_click`, `sfx_correct`, `sfx_error`, `sfx_victory`, `sfx_stars`,
+    `sfx_timer_warning`, `sfx_hint`, `sfx_erase`, `sfx_undo`, `sfx_redo`, `sfx_pause`,
+    `sfx_resume`, `sfx_open`, `sfx_close`, `sfx_unlock`, `sfx_record`, `sfx_daily_complete`,
+    `sfx_wheel_start`, `sfx_wheel_tick`, `sfx_wheel_result`.
+  * Music (loops, cross-fade 800 ms): `music_menu` (Elegant Welcome), `music_game` (Deep Focus),
+    `music_daily` (Daily Challenge). Levels applied automatically: menu 38 %, game 22 %,
+    daily 32 %, scaled by the user's music volume.
 * Redo has an effect file (`sfx_redo`) but the game has no redo action, so nothing triggers it.
 * The timer warning plays 5 s before each star threshold (5, 7.5 and 10 min); no ticking.

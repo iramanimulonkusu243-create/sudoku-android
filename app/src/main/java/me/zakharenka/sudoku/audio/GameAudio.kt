@@ -20,28 +20,28 @@ import kotlinx.coroutines.launch
 import me.zakharenka.sudoku.R
 import me.zakharenka.sudoku.data.SettingsStore
 
-/** Every sound effect of the game; each one is a short local file in res/raw. */
-enum class Sfx(val resId: Int, val gain: Float, val minGapMs: Long = 60) {
-    CLICK(R.raw.sfx_click, 0.55f),
-    CORRECT(R.raw.sfx_correct, 0.8f),
-    ERROR(R.raw.sfx_error, 0.7f),
-    VICTORY(R.raw.sfx_victory, 0.9f, 400),
-    STARS(R.raw.sfx_stars, 0.8f, 400),
-    TIMER_WARNING(R.raw.sfx_timer_warning, 0.6f, 1000),
-    HINT(R.raw.sfx_hint, 0.7f),
-    ERASE(R.raw.sfx_erase, 0.6f),
-    UNDO(R.raw.sfx_undo, 0.65f),
-    REDO(R.raw.sfx_redo, 0.65f),
-    PAUSE(R.raw.sfx_pause, 0.65f, 250),
-    RESUME(R.raw.sfx_resume, 0.75f, 250),
-    OPEN(R.raw.sfx_open, 0.5f, 150),
-    CLOSE(R.raw.sfx_close, 0.5f, 150),
-    UNLOCK(R.raw.sfx_unlock, 0.85f, 400),
-    NEW_RECORD(R.raw.sfx_record, 0.9f, 400),
-    DAILY_COMPLETE(R.raw.sfx_daily_complete, 0.95f, 400),
-    WHEEL_START(R.raw.sfx_wheel_start, 0.75f, 400),
-    WHEEL_TICK(R.raw.sfx_wheel_tick, 0.6f, 25),
-    WHEEL_RESULT(R.raw.sfx_wheel_result, 0.9f, 400),
+/** Every sound effect of the game; each one is an optional short local file in res/raw. */
+enum class Sfx(val raw: String, val gain: Float, val minGapMs: Long = 60) {
+    CLICK("sfx_click", 0.55f),
+    CORRECT("sfx_correct", 0.8f),
+    ERROR("sfx_error", 0.7f),
+    VICTORY("sfx_victory", 0.9f, 400),
+    STARS("sfx_stars", 0.8f, 400),
+    TIMER_WARNING("sfx_timer_warning", 0.6f, 1000),
+    HINT("sfx_hint", 0.7f),
+    ERASE("sfx_erase", 0.6f),
+    UNDO("sfx_undo", 0.65f),
+    REDO("sfx_redo", 0.65f),
+    PAUSE("sfx_pause", 0.65f, 250),
+    RESUME("sfx_resume", 0.75f, 250),
+    OPEN("sfx_open", 0.5f, 150),
+    CLOSE("sfx_close", 0.5f, 150),
+    UNLOCK("sfx_unlock", 0.85f, 400),
+    NEW_RECORD("sfx_record", 0.9f, 400),
+    DAILY_COMPLETE("sfx_daily_complete", 0.95f, 400),
+    WHEEL_START("sfx_wheel_start", 0.75f, 400),
+    WHEEL_TICK("sfx_wheel_tick", 0.6f, 25),
+    WHEEL_RESULT("sfx_wheel_result", 0.9f, 400),
 }
 
 /** One ambient track per area of the app. [raw] is looked up by name so the files are optional. */
@@ -89,7 +89,9 @@ class GameAudio(private val context: Context, private val settings: SettingsStor
         }
         Sfx.entries.forEach { effect ->
             try {
-                soundIds[effect] = pool.load(context, effect.resId, 1)
+                // Files are looked up by name so the effects are optional: a missing file is skipped.
+                val resId = context.resources.getIdentifier(effect.raw, "raw", context.packageName)
+                if (resId != 0) soundIds[effect] = pool.load(context, resId, 1)
             } catch (_: Exception) {
                 // A missing file must never break the game.
             }
