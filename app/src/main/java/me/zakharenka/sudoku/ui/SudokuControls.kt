@@ -177,11 +177,22 @@ fun NumberPad(
     onNumber: (Int, () -> Unit) -> Unit,
     keyHeight: Dp,
     soundEnabled: Boolean,
+    brushDigit: Int = 0,
+    highlightOnly: Boolean = false,
+    clickToken: Long = 0,
+    onLongPress: (Int) -> Unit = {},
 ) {
     val colors = SudokuTheme.colors
     val keyClickPlayer = remember { KeyClickPlayer() }
     DisposableEffect(keyClickPlayer) {
         onDispose { keyClickPlayer.release() }
+    }
+    val lastToken = remember { mutableStateOf(clickToken) }
+    androidx.compose.runtime.LaunchedEffect(clickToken) {
+        if (clickToken != lastToken.value) {
+            lastToken.value = clickToken
+            if (soundEnabled) keyClickPlayer.play()
+        }
     }
     val counts = remember(cells) {
         val result = IntArray(10)
@@ -222,7 +233,9 @@ fun NumberPad(
                 modifier = Modifier
                     .weight(1f)
                     .height(keyHeight),
-                enabled = enabled && !complete,
+                onLongClick = { if (!complete) onLongPress(number) },
+                active = number == brushDigit,
+                enabled = enabled && (!complete || highlightOnly),
                 fill = colors.paperSunken,
                 border = colors.gridLine,
                 shape = ButtonMetrics.keypadShape,
@@ -382,26 +395,57 @@ fun LoadingOverlay() {
     }
 }
 
+/** What tapping the tip card of the pause screen does. */
+enum class PauseAction { UNDO, THEME, ERASE, NOTES, HINT, ROTATE, ZOOM, BRUSH }
+
+private class PauseTip(
+    val icon: SketchIcon,
+    val titleRes: Int,
+    val descRes: Int,
+    val action: PauseAction,
+)
+
+private val PauseTips = listOf(
+    PauseTip(UNDO, R.string.action_undo, R.string.pause_undo_desc, PauseAction.UNDO),
+    PauseTip(SketchIcon.SETTINGS, R.string.settings_theme, R.string.pause_tip_theme, PauseAction.THEME),
+    PauseTip(ERASE, R.string.action_erase, R.string.pause_tip_erase, PauseAction.ERASE),
+    PauseTip(NOTES, R.string.action_notes, R.string.pause_tip_notes, PauseAction.NOTES),
+    PauseTip(HINT, R.string.action_hint, R.string.pause_tip_hint, PauseAction.HINT),
+    PauseTip(SketchIcon.ROTATE, R.string.pause_tip_rotate_title, R.string.pause_tip_rotate, PauseAction.ROTATE),
+    PauseTip(SketchIcon.PLUS, R.string.pause_tip_zoom_title, R.string.pause_tip_zoom, PauseAction.ZOOM),
+    PauseTip(SketchIcon.CHECK, R.string.pause_tip_brush_title, R.string.pause_tip_brush, PauseAction.BRUSH),
+)
+
+/**
+ * Pause card shown in its own window, so the whole game screen stays visible but dimmed
+ * behind it. The inner card shows a different feature tip every time the game is paused.
+ */
 @Composable
 fun PauseOverlay(
     state: GameUiState,
     onResume: () -> Unit,
-    onUndo: () -> Unit,
+    onTip: (PauseAction) -> Unit,
     onRestart: () -> Unit,
 ) {
     val colors = SudokuTheme.colors
     var confirmRestart by remember { mutableStateOf(false) }
+    val tip = remember { PauseTips.random() }
     val cardShape = RoundedCornerShape(24.dp)
 
-    BoardOverlay {
+    Dialog(
+        onDismissRequest = onResume,
+        properties = androidx.compose.ui.window.DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnClickOutside = false,
+        ),
+    ) {
         Column(
             modifier = Modifier
                 .widthIn(max = 380.dp)
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp)
+                .padding(horizontal = 20.dp)
                 .verticalScroll(rememberScrollState())
                 .background(colors.paperAlt, cardShape)
-                .border(1.dp, colors.gridLine, cardShape)
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -432,44 +476,57 @@ fun PauseOverlay(
                 )
             }
             Spacer(Modifier.height(16.dp))
-            Row(
+            val tipEnabled = when (tip.action) {
+                PauseAction.UNDO -> state.canUndo
+                PauseAction.ERASE -> state.canErase
+                PauseAction.HINT -> state.hintsRemaining > 0
+                else -> true
+            }
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
                     .background(colors.brandWash)
-                    .alpha(if (state.canUndo) 1f else 0.5f)
-                    .clickable(enabled = state.canUndo, role = Role.Button, onClick = onUndo)
-                    .padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .alpha(if (tipEnabled) 1f else 0.5f)
+                    .clickable(
+                        enabled = tipEnabled,
+                        role = Role.Button,
+                        onClick = { onTip(tip.action) },
+                    )
+                    .padding(horizontal = 14.dp, vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(48.dp)
                         .background(colors.brand.copy(alpha = 0.18f), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     SketchIcon(
-                        icon = UNDO,
+                        icon = tip.icon,
                         tint = colors.brand,
                         modifier = Modifier.size(24.dp),
                     )
                 }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.action_undo),
-                        color = colors.ink,
-                        fontSize = 17.sp,
-                        fontFamily = AppFont,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = stringResource(R.string.pause_undo_desc),
-                        color = colors.inkSoft,
-                        fontSize = 13.sp,
-                        fontFamily = AppFont,
-                    )
-                }
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = stringResource(tip.titleRes),
+                    color = colors.ink,
+                    fontSize = 17.sp,
+                    fontFamily = AppFont,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(tip.descRes),
+                    color = colors.inkSoft,
+                    fontSize = 13.sp,
+                    fontFamily = AppFont,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
             Spacer(Modifier.height(16.dp))
             Row(

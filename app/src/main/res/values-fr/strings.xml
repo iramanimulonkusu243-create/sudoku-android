@@ -14,7 +14,7 @@
     <string name="new_game_confirm">Commencer une nouvelle partie ? La partie actuelle sera enregistrée dans l’historique.</string>
     <string name="new_game_start">Commencer</string>
     <string name="new_game_cancel">Annuler</string>
-    <string name="action_undo">Défaire</string>
+    <string name="action_undo">Annuler</string>
     <string name="action_erase">Effacer</string>
     <string name="action_notes">Notes</string>
     <string name="action_hint">Indice</string>
@@ -114,4 +114,14 @@
     <string name="pause_restart_confirm_title">Recommencer cette grille ?</string>
     <string name="pause_restart_confirm_body">Votre progression et le chronomètre de cette grille seront remis à zéro.</string>
     <string name="pause_restart_cancel">Annuler</string>
+    <string name="pause_tip_theme">Ajoutez plus de plaisir à votre jeu avec des thèmes.</string>
+    <string name="pause_tip_erase">Vous avez fait une erreur ? Effacez-la !</string>
+    <string name="pause_tip_notes">Notez les chiffres possibles pour cerner une case.</string>
+    <string name="pause_tip_hint">Bloqué ? Un indice révèle une case (3 par partie).</string>
+    <string name="pause_tip_rotate_title">Rotation</string>
+    <string name="pause_tip_rotate">Tournez la grille ; les chiffres restent toujours droits.</string>
+    <string name="pause_tip_zoom_title">Zoom</string>
+    <string name="pause_tip_zoom">Pincez la grille pour zoomer, glissez pour la déplacer.</string>
+    <string name="pause_tip_brush_title">Saisie rapide</string>
+    <string name="pause_tip_brush">Appuyez longuement sur un chiffre, puis touchez les cases vides pour les remplir.</string>
 </resources>

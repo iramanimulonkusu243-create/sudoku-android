@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -79,7 +80,12 @@ private fun MainShell(viewModel: SudokuViewModel) {
         Column(
             Modifier
                 .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing),
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(
+                        androidx.compose.foundation.layout.WindowInsetsSides.Top +
+                            androidx.compose.foundation.layout.WindowInsetsSides.Horizontal,
+                    ),
+                ),
         ) {
             Box(
                 Modifier
@@ -152,6 +158,13 @@ private fun BottomNav(selected: AppTab, onSelect: (AppTab) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .background(colors.paperSunken)
+            // The bar's own background runs down to the very bottom edge of the screen;
+            // the navigation-bar inset is applied inside it.
+            .windowInsetsPadding(
+                WindowInsets.safeDrawing.only(
+                    androidx.compose.foundation.layout.WindowInsetsSides.Bottom,
+                ),
+            )
             .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {

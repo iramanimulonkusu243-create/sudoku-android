@@ -84,11 +84,12 @@ fun SudokuBoard(
     flash: me.zakharenka.sudoku.MoveFlash? = null,
     completion: me.zakharenka.sudoku.CompletionFlash? = null,
     digitFlash: me.zakharenka.sudoku.DigitFlash? = null,
+    highlightDigit: Int = 0,
 ) {
     val colors = SudokuTheme.colors
     val displayCells = if (cells.size == 81) cells else EmptyCells
     val selectedValue = selectedIndex?.let { displayCells.getOrNull(it)?.value } ?: 0
-    val highlightedDigit = selectedValue
+    val highlightedDigit = if (highlightDigit in 1..9) highlightDigit else selectedValue
 
     // One linear clock drives every completion sweep: 0.5 s in total, the green fill
     // ripples through the nine cells in the first half and drains in the same order after.
@@ -125,12 +126,12 @@ fun SudokuBoard(
                                 peer = selectedIndex != null &&
                                     selectedIndex != index &&
                                     arePeers(selectedIndex, index),
-                                same = highlightSameDigits &&
+                                same = (highlightSameDigits || highlightDigit != 0) &&
                                     highlightedDigit != 0 &&
                                     selectedIndex != index &&
                                     cell.value == highlightedDigit,
                                 highlightedNote = highlightedDigit.takeIf {
-                                    highlightSameDigits &&
+                                    (highlightSameDigits || highlightDigit != 0) &&
                                         it != 0 &&
                                         cell.notes.contains(it)
                                 },

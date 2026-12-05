@@ -114,4 +114,14 @@
     <string name="pause_restart_confirm_title">Dieses Rätsel neu starten?</string>
     <string name="pause_restart_confirm_body">Dein Fortschritt und die Zeit dieses Rätsels werden zurückgesetzt.</string>
     <string name="pause_restart_cancel">Abbrechen</string>
+    <string name="pause_tip_theme">Mehr Spielspaß mit Designs.</string>
+    <string name="pause_tip_erase">Fehler gemacht? Lösche ihn!</string>
+    <string name="pause_tip_notes">Notiere mögliche Ziffern, um ein Feld einzugrenzen.</string>
+    <string name="pause_tip_hint">Festgefahren? Ein Hinweis zeigt ein Feld (3 pro Spiel).</string>
+    <string name="pause_tip_rotate_title">Drehen</string>
+    <string name="pause_tip_rotate">Drehe das Brett; die Ziffern bleiben immer aufrecht.</string>
+    <string name="pause_tip_zoom_title">Zoom</string>
+    <string name="pause_tip_zoom">Mit zwei Fingern zoomen, ziehen zum Verschieben.</string>
+    <string name="pause_tip_brush_title">Schnelleingabe</string>
+    <string name="pause_tip_brush">Ziffer lange drücken, dann leere Felder antippen, um sie zu füllen.</string>
 </resources>

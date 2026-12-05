@@ -106,4 +106,14 @@
     <string name="pause_restart_confirm_title">Kobanda lisano oyo lisusu?</string>
     <string name="pause_restart_confirm_body">Progrès na yo na chronomètre ya lisano oyo ekozonga na zéro.</string>
     <string name="pause_restart_cancel">Kozanga</string>
+    <string name="pause_tip_theme">Bakisa esengo mingi na lisano na ba thème.</string>
+    <string name="pause_tip_erase">Okosi? Longola yango!</string>
+    <string name="pause_tip_notes">Koma ba chiffre oyo ekoki kozala mpo na kokitisa cases.</string>
+    <string name="pause_tip_hint">Ozali kokangama? Mobeko ya lisalisi emonisi case moko (3 na lisano).</string>
+    <string name="pause_tip_rotate_title">Zongisa</string>
+    <string name="pause_tip_rotate">Zongisa tableau; ba chiffre ezali kotelema mbala nyonso.</string>
+    <string name="pause_tip_zoom_title">Zoom</string>
+    <string name="pause_tip_zoom">Finá tableau na misapi mibale mpo na kobakisa, tika yango mpo na kobalusa.</string>
+    <string name="pause_tip_brush_title">Kotia noki</string>
+    <string name="pause_tip_brush">Finá mbala molai chiffre, sima shá ba cases pamba mpo na kotondisa yango.</string>
 </resources>
