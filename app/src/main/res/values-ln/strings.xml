@@ -114,4 +114,8 @@
     <string name="pause_tip_rotate">Zongisa tableau; ba chiffre ezali kotelema mbala nyonso.</string>
     <string name="pause_tip_brush_title">Kotia noki</string>
     <string name="pause_tip_brush">Finá mbala molai chiffre, sima shá ba cases pamba mpo na kotondisa yango.</string>
+    <string name="settings_audio">Audio</string>
+    <string name="settings_sfx">Makelele ya lisano</string>
+    <string name="settings_music">Miziki ya lisano</string>
+    <string name="settings_volume">Volume</string>
 </resources>

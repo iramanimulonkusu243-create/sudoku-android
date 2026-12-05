@@ -26,6 +26,8 @@ import kotlinx.coroutines.withContext
 import me.zakharenka.sudoku.data.DataDecodeResult
 import me.zakharenka.sudoku.data.DataError
 import me.zakharenka.sudoku.data.DataTransferResult
+import me.zakharenka.sudoku.audio.GameAudio
+import me.zakharenka.sudoku.audio.Sfx
 import me.zakharenka.sudoku.data.SettingsStore
 import me.zakharenka.sudoku.data.SudokuDataCodec
 import me.zakharenka.sudoku.data.SudokuDataStore
@@ -102,6 +104,7 @@ data class GameUiState(
 
 class SudokuViewModel(application: Application) : AndroidViewModel(application) {
     private val settings = SettingsStore(application)
+    val audio = GameAudio(application, settings)
     private val dataStore = SudokuDataStore(application)
     private val generator = SudokuGenerator()
     private val saveMutex = Mutex()
@@ -149,12 +152,14 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun selectTab(tab: AppTab) {
+        if (tab != uiState.tab) audio.play(Sfx.CLICK)
         uiState = uiState.copy(tab = tab)
         refreshHome()
     }
 
     /** Called when the app comes back to the foreground, so "today" is never stale. */
     fun onAppForeground() {
+        audio.onAppForeground()
         refreshHome()
     }
 
@@ -378,8 +383,31 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         val session = session ?: return
         val before = FlashContext.of(session)
         val outcome = session.enter(number)
+        playEntrySound(session, before, outcome, fallbackClick = {})
         handleOutcome(session, outcome)
         postFlash(session, before, number, outcome.changed)
+    }
+
+    /**
+     * Correct/error sound for a digit entry. Only when mistakes are shown, so the sound never
+     * reveals whether a hidden-mistake entry was right. Returns true if an effect was played.
+     */
+    private fun playEntrySound(
+        session: SudokuSession,
+        before: FlashContext,
+        outcome: MoveOutcome,
+        fallbackClick: () -> Unit,
+    ) {
+        val sound = when {
+            outcome.won || !outcome.changed || before.notes || !session.showErrors -> null
+            session.mistakes > uiState.mistakes -> Sfx.ERROR
+            else -> Sfx.CORRECT
+        }
+        if (sound != null && audio.sfxEnabled && audio.sfxVolume > 0) {
+            audio.play(sound)
+        } else {
+            fallbackClick()
+        }
     }
 
     private fun applyNumber(session: SudokuSession, number: Int) {
@@ -416,10 +444,9 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         uiState = uiState.copy(highlightDigit = 0)
         val before = FlashContext.of(session)
         val outcome = session.enter(number)
-        // Start the keypad sound immediately before handleOutcome can start
-        // the mistake vibration. Both feedback requests run synchronously
-        // in this same click event, rather than waiting for a UI state effect.
-        playClick()
+        // Start the sound immediately before handleOutcome can start the mistake
+        // vibration. Both feedback requests run synchronously in this same click event.
+        playEntrySound(session, before, outcome, fallbackClick = playClick)
         handleOutcome(session, outcome)
         postFlash(session, before, number, outcome.changed)
     }
@@ -520,7 +547,9 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         val session = session ?: return
-        handleOutcome(session, session.erase())
+        val outcome = session.erase()
+        if (outcome.changed) audio.play(Sfx.ERASE)
+        handleOutcome(session, outcome)
     }
 
     fun undo() {
@@ -529,7 +558,9 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         val session = session ?: return
-        handleOutcome(session, session.undo())
+        val outcome = session.undo()
+        if (outcome.changed) audio.play(Sfx.UNDO)
+        handleOutcome(session, outcome)
     }
 
     /** Pause screen: take back the last move, then carry on playing. */
@@ -539,8 +570,10 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
 
-        handleOutcome(session, session.undo())
-        resume()
+        val outcome = session.undo()
+        if (outcome.changed) audio.play(Sfx.UNDO)
+        handleOutcome(session, outcome)
+        resume(silent = true)
     }
 
     /** Pause screen: start the same puzzle again from its initial state. */
@@ -570,7 +603,9 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         val session = session ?: return
-        handleOutcome(session, session.hint())
+        val outcome = session.hint()
+        if (outcome.changed) audio.play(Sfx.HINT)
+        handleOutcome(session, outcome)
     }
 
     fun toggleNotes() {
@@ -597,10 +632,12 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun pause() {
+    fun pause(silent: Boolean = false) {
         if (uiState.loading || uiState.paused || uiState.won) {
             return
         }
+
+        if (!silent) audio.play(Sfx.PAUSE)
 
         stopTimer()
         uiState = uiState.copy(paused = true)
@@ -608,19 +645,22 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         saveData()
     }
 
-    fun resume() {
+    fun resume(silent: Boolean = false) {
         if (!uiState.paused) {
             return
         }
+
+        if (!silent) audio.play(Sfx.RESUME)
 
         uiState = uiState.copy(paused = false)
         startTimer()
     }
 
     fun onAppBackgrounded() {
+        audio.onAppBackground()
         if (!uiState.loading && !uiState.won) {
             if (!uiState.paused) {
-                pause()
+                pause(silent = true)
             } else {
                 persistCurrentGame()
                 saveData()
@@ -852,11 +892,41 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             updatedAt = now,
             solvedAt = now,
         ).copy(pointsAwarded = StarRating.starsForErrors(session.mistakes))
+        val badgesBefore = earnedBadges(data)
         val win = data.withWin(record)
         data = win.data
         saveData()
+        playWinSounds(
+            daily = record.dailyEpochDay != null,
+            stars = true,
+            newRecord = win.isNewRecord,
+            newBadge = earnedBadges(data).size > badgesBefore.size,
+        )
 
         refresh(isNewRecord = win.isNewRecord)
+    }
+
+    private fun earnedBadges(source: SudokuData) = DailyChallenge.badges(
+        DailyChallenge.completedDays(source.games, java.time.ZoneId.systemDefault()),
+    )
+
+    /** Victory, then stars, then record and unlock; each one at most once per win. */
+    private fun playWinSounds(daily: Boolean, stars: Boolean, newRecord: Boolean, newBadge: Boolean) {
+        viewModelScope.launch {
+            audio.play(if (daily) Sfx.DAILY_COMPLETE else Sfx.VICTORY)
+            if (stars) {
+                delay(900)
+                audio.play(Sfx.STARS)
+            }
+            if (newRecord) {
+                delay(800)
+                audio.play(Sfx.NEW_RECORD)
+            }
+            if (newBadge) {
+                delay(900)
+                audio.play(Sfx.UNLOCK)
+            }
+        }
     }
 
     private fun refresh(
@@ -912,6 +982,8 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
 
                 if (seconds != uiState.elapsedSeconds) {
                     uiState = uiState.copy(elapsedSeconds = seconds)
+                    // A discreet warning five seconds before each star threshold (5, 7.5, 10 min).
+                    if (seconds in STAR_WARNING_SECONDS) audio.play(Sfx.TIMER_WARNING)
                 }
 
                 if (SystemClock.elapsedRealtime() - lastCheckpointAt >= CHECKPOINT_INTERVAL_MS) {
@@ -1014,9 +1086,11 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
 
     private companion object {
         const val CHECKPOINT_INTERVAL_MS = 10_000L
+        val STAR_WARNING_SECONDS = setOf(295L, 445L, 595L)
     }
 
     override fun onCleared() {
+        audio.release()
         stopTimer()
         generationJob?.cancel()
         timerJob?.cancel()

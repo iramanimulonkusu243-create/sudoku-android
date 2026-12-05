@@ -122,4 +122,8 @@
     <string name="pause_tip_rotate">Drehe das Brett; die Ziffern bleiben immer aufrecht.</string>
     <string name="pause_tip_brush_title">Schnelleingabe</string>
     <string name="pause_tip_brush">Ziffer lange drücken, dann leere Felder antippen, um sie zu füllen.</string>
+    <string name="settings_audio">Audio</string>
+    <string name="settings_sfx">Soundeffekte</string>
+    <string name="settings_music">Hintergrundmusik</string>
+    <string name="settings_volume">Lautstärke</string>
 </resources>

@@ -24,6 +24,12 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import me.zakharenka.sudoku.audio.LocalGameAudio
+import me.zakharenka.sudoku.audio.MusicScene
+import me.zakharenka.sudoku.audio.Sfx
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -50,10 +56,39 @@ import me.zakharenka.sudoku.ui.theme.SudokuTheme
 /** The play screen when a game is open, otherwise the three-tab shell. */
 @Composable
 fun AppRoot(viewModel: SudokuViewModel) {
-    if (viewModel.uiState.inGame) {
-        SudokuScreen(viewModel)
-    } else {
-        MainShell(viewModel)
+    val state = viewModel.uiState
+    val audio = viewModel.audio
+
+    // The ambient track follows the screen: menu, classic game or daily challenge.
+    LaunchedEffect(state.inGame, state.dailyEpochDay, state.paused) {
+        val scene = when {
+            !state.inGame -> MusicScene.MENU
+            state.dailyEpochDay != null -> MusicScene.DAILY
+            else -> MusicScene.GAME
+        }
+        audio.setScene(scene, duck = state.inGame && state.paused)
+    }
+
+    CompositionLocalProvider(LocalGameAudio provides audio) {
+        if (state.inGame) {
+            SudokuScreen(viewModel)
+        } else {
+            MainShell(viewModel)
+        }
+    }
+}
+
+/** Plays the open/close effect whenever [open] changes (not on first composition). */
+@Composable
+internal fun OpenCloseSound(open: Boolean) {
+    val audio = LocalGameAudio.current
+    var first by remember { mutableStateOf(true) }
+    LaunchedEffect(open) {
+        if (first) {
+            first = false
+        } else {
+            audio?.play(if (open) Sfx.OPEN else Sfx.CLOSE)
+        }
     }
 }
 
@@ -63,6 +98,8 @@ private fun MainShell(viewModel: SudokuViewModel) {
     val state = viewModel.uiState
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showNewGame by rememberSaveable { mutableStateOf(false) }
+
+    OpenCloseSound(showSettings || showNewGame)
 
     BackHandler(enabled = state.tab != AppTab.MAIN && !showSettings && !showNewGame) {
         viewModel.selectTab(AppTab.MAIN)

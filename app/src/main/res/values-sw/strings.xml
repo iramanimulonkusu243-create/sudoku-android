@@ -114,4 +114,8 @@
     <string name="pause_tip_rotate">Zungusha ubao; tarakimu hubaki wima kila wakati.</string>
     <string name="pause_tip_brush_title">Ujazaji wa haraka</string>
     <string name="pause_tip_brush">Bonyeza kwa muda tarakimu, kisha gusa visanduku tupu ili kuvijaza.</string>
+    <string name="settings_audio">Sauti</string>
+    <string name="settings_sfx">Athari za sauti</string>
+    <string name="settings_music">Muziki wa mandharinyuma</string>
+    <string name="settings_volume">Kiwango cha sauti</string>
 </resources>

@@ -122,4 +122,8 @@
     <string name="pause_tip_rotate">Паварочвайце поле; лічбы заўсёды застаюцца прамымі.</string>
     <string name="pause_tip_brush_title">Хуткі ўвод</string>
     <string name="pause_tip_brush">Доўга націсніце лічбу, потым краніце пустых клетак, каб запоўніць іх.</string>
+    <string name="settings_audio">Гук</string>
+    <string name="settings_sfx">Гукавыя эфекты</string>
+    <string name="settings_music">Фонавая музыка</string>
+    <string name="settings_volume">Гучнасць</string>
 </resources>

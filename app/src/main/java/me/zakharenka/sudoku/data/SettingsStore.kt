@@ -46,7 +46,37 @@ class SettingsStore(context: Context) {
             preferences.edit { putBoolean(SHOW_ERRORS_KEY, value) }
         }
 
+    var sfxEnabled: Boolean
+        get() = preferences.getBoolean(SFX_ENABLED_KEY, true)
+        set(value) {
+            preferences.edit { putBoolean(SFX_ENABLED_KEY, value) }
+        }
+
+    /** Sound-effect volume in percent (default 65). */
+    var sfxVolume: Int
+        get() = preferences.getInt(SFX_VOLUME_KEY, 65).coerceIn(0, 100)
+        set(value) {
+            preferences.edit { putInt(SFX_VOLUME_KEY, value.coerceIn(0, 100)) }
+        }
+
+    var musicEnabled: Boolean
+        get() = preferences.getBoolean(MUSIC_ENABLED_KEY, false)
+        set(value) {
+            preferences.edit { putBoolean(MUSIC_ENABLED_KEY, value) }
+        }
+
+    /** Music volume in percent (default 70, scaled again by each track's recommended level). */
+    var musicVolume: Int
+        get() = preferences.getInt(MUSIC_VOLUME_KEY, 70).coerceIn(0, 100)
+        set(value) {
+            preferences.edit { putInt(MUSIC_VOLUME_KEY, value.coerceIn(0, 100)) }
+        }
+
     private companion object {
+        const val SFX_ENABLED_KEY = "sfx_enabled"
+        const val SFX_VOLUME_KEY = "sfx_volume"
+        const val MUSIC_ENABLED_KEY = "music_enabled"
+        const val MUSIC_VOLUME_KEY = "music_volume"
         const val PREFERENCES = "sudoku"
         const val NOTES_MODE_KEY = "notes_mode"
         const val THEME_MODE_KEY = "theme_mode"
