@@ -102,4 +102,16 @@
     <string name="records_hint_with_mistakes">Bestzeit und gelöste Spiele mit Fehlern.</string>
     <string name="theme_lake">Tanganjikasee</string>
     <string name="mistakes_label">Fehler: %1$d</string>
+    <string name="wheel_title">Glücksrad</string>
+    <string name="wheel_spinning">Das Rad dreht sich…</string>
+    <string name="daily_level_wheel">Stufe: vom Glücksrad gezogen</string>
+    <string name="daily_catch_up">Noch nicht gelöst: Du kannst es nachholen.</string>
+    <string name="pause_stat_errors">Fehler</string>
+    <string name="pause_stat_level">Stufe</string>
+    <string name="pause_undo_desc">Zurückgehen und Änderungen vornehmen</string>
+    <string name="pause_resume_game">Spiel fortsetzen</string>
+    <string name="pause_restart">NEU STARTEN</string>
+    <string name="pause_restart_confirm_title">Dieses Rätsel neu starten?</string>
+    <string name="pause_restart_confirm_body">Dein Fortschritt und die Zeit dieses Rätsels werden zurückgesetzt.</string>
+    <string name="pause_restart_cancel">Abbrechen</string>
 </resources>

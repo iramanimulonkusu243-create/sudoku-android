@@ -102,4 +102,16 @@
     <string name="records_hint_with_mistakes">Найкращий час і кількість перемог з помилками.</string>
     <string name="theme_lake">Озеро Танганьїка</string>
     <string name="mistakes_label">Помилки: %1$d</string>
+    <string name="wheel_title">Колесо фортуни</string>
+    <string name="wheel_spinning">Колесо крутиться…</string>
+    <string name="daily_level_wheel">Рівень: випав на колесі фортуни</string>
+    <string name="daily_catch_up">Ще не розв\'язано: можна надолужити.</string>
+    <string name="pause_stat_errors">Помилки</string>
+    <string name="pause_stat_level">Складність</string>
+    <string name="pause_undo_desc">Повернутися назад і внести зміни</string>
+    <string name="pause_resume_game">Продовжити гру</string>
+    <string name="pause_restart">ПОЧАТИ ЗНОВУ</string>
+    <string name="pause_restart_confirm_title">Почати цю гру знову?</string>
+    <string name="pause_restart_confirm_body">Ваш прогрес і таймер цієї гри буде скинуто.</string>
+    <string name="pause_restart_cancel">Скасувати</string>
 </resources>

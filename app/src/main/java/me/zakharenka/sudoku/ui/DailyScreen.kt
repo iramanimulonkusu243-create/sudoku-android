@@ -215,11 +215,14 @@ internal fun DailyScreen(
                 fontFamily = AppFont,
                 fontWeight = FontWeight.Bold,
             )
+            val startedLevel = state.savedGames
+                .firstOrNull { it.dailyEpochDay == selectedDay }?.difficulty
             Text(
-                text = stringResource(
-                    R.string.daily_level,
-                    stringResource(DailyChallenge.difficultyFor(selectedDay).labelRes()),
-                ),
+                text = if (startedLevel != null) {
+                    stringResource(R.string.daily_level, stringResource(startedLevel.labelRes()))
+                } else {
+                    stringResource(R.string.daily_level_wheel)
+                },
                 color = colors.inkSoft,
                 fontSize = 15.sp,
                 fontFamily = AppFont,
@@ -231,7 +234,7 @@ internal fun DailyScreen(
                         selectedDone -> R.string.daily_done
                         isToday -> R.string.daily_today_ready
                         isFuture -> R.string.daily_future
-                        else -> R.string.daily_missed
+                        else -> R.string.daily_catch_up
                     },
                 ),
                 color = if (selectedDone) colors.success else colors.inkSoft,
@@ -241,7 +244,7 @@ internal fun DailyScreen(
             Spacer(Modifier.height(14.dp))
             PrimaryButton(
                 text = stringResource(if (selectedDone) R.string.daily_done else R.string.daily_play),
-                enabled = isToday && !selectedDone,
+                enabled = !isFuture && !selectedDone,
                 onClick = { onPlay(selectedDay) },
             )
         }

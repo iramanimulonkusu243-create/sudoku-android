@@ -62,6 +62,10 @@ data class GameUiState(
     val canContinue: Boolean = false,
     val moveFlash: MoveFlash? = null,
     val completionFlash: CompletionFlash? = null,
+    /** Epoch day of the daily challenge being played, or null for a free game. */
+    val dailyEpochDay: Long? = null,
+    /** Day for which the lucky wheel must be spun before the daily game can start. */
+    val wheelDay: Long? = null,
     val digitFlash: DigitFlash? = null,
     val continueDifficulty: Difficulty? = null,
     val continueSeconds: Long = 0,
@@ -176,20 +180,25 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         restoreGame(current, startPaused = false)
     }
 
-    /** Only today's challenge can be played: missed days cannot be caught up. */
-    fun startDaily(epochDay: Long) {
-        if (epochDay != LocalDate.now().toEpochDay()) {
+    /**
+     * Any day up to today can be played, so missed days can be caught up. A day without a saved
+     * game first asks the lucky wheel for its level ([difficulty] is the wheel's answer).
+     */
+    fun startDaily(epochDay: Long, difficulty: Difficulty? = null) {
+        if (epochDay > LocalDate.now().toEpochDay()) {
             return
         }
 
         val existing = data.games.firstOrNull { it.dailyEpochDay == epochDay }
 
         if (existing == null) {
-            startGame(
-                DailyChallenge.difficultyFor(epochDay),
-                showErrorsDefault,
-                dailyEpochDay = epochDay,
-            )
+            if (difficulty == null) {
+                uiState = uiState.copy(wheelDay = epochDay)
+                return
+            }
+
+            uiState = uiState.copy(wheelDay = null)
+            startGame(difficulty, showErrorsDefault, dailyEpochDay = epochDay)
             return
         }
 
@@ -212,12 +221,16 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         restoreGame(existing, startPaused = false)
     }
 
+    fun cancelWheel() {
+        uiState = uiState.copy(wheelDay = null)
+    }
+
     private fun refreshHome() {
         val today = LocalDate.now().toEpochDay()
         val live = session?.takeIf { !it.won && !uiState.loading }
         val stored = data.currentGame()?.takeIf { !it.solved }
         val dailyDay = if (live != null) live.dailyEpochDay else stored?.dailyEpochDay
-        val playable = (live != null || stored != null) && (dailyDay == null || dailyDay == today)
+        val playable = (live != null || stored != null) && (dailyDay == null || dailyDay <= today)
         val puzzle = live?.puzzleCells ?: stored?.puzzle
         val filledValues = live?.cells?.count { !it.given && it.value != 0 }
             ?: stored?.let { game ->
@@ -456,6 +469,38 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         handleOutcome(session, session.undo())
     }
 
+    /** Pause screen: take back the last move, then carry on playing. */
+    fun undoAndResume() {
+        val session = session ?: return
+        if (uiState.loading || !uiState.paused || !session.canUndo) {
+            return
+        }
+
+        handleOutcome(session, session.undo())
+        resume()
+    }
+
+    /** Pause screen: start the same puzzle again from its initial state. */
+    fun restartCurrent() {
+        val session = session ?: return
+        if (uiState.loading || session.won) {
+            return
+        }
+
+        stopTimer()
+        val now = System.currentTimeMillis()
+        val fresh = session.toGameRecord(elapsedSeconds = 0, updatedAt = now).copy(
+            errors = 0,
+            hintsUsed = 0,
+            values = session.puzzleCells.copyOf(),
+            notes = emptyMap(),
+            solvedAt = null,
+        )
+        data = data.upsertGame(fresh).copy(currentGameId = fresh.id)
+        saveData()
+        restoreGame(fresh, startPaused = false)
+    }
+
     fun hint() {
         if (uiState.loading || uiState.paused) {
             return
@@ -634,6 +679,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         uiState = uiState.copy(
             inGame = uiState.inGame || enterGame,
             difficulty = difficulty,
+            dailyEpochDay = dailyEpochDay,
             showErrors = showErrors,
             cells = emptyList(),
             selectedIndex = null,
@@ -656,7 +702,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         generationJob = viewModelScope.launch {
             val generated = withContext(Dispatchers.Default) {
                 if (dailyEpochDay != null) {
-                    DailyChallenge.generate(dailyEpochDay)
+                    DailyChallenge.generate(dailyEpochDay, difficulty)
                 } else {
                     generator.generate(difficulty)
                 }
@@ -754,6 +800,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         val session = session ?: return
         uiState = uiState.copy(
             difficulty = session.difficulty,
+            dailyEpochDay = session.dailyEpochDay,
             showErrors = session.showErrors,
             cells = session.cells.toList(),
             selectedIndex = session.selected,
@@ -847,6 +894,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
 
         uiState = uiState.copy(
             difficulty = restored.difficulty,
+            dailyEpochDay = restored.dailyEpochDay,
             showErrors = restored.showErrors,
             cells = restored.cells.toList(),
             selectedIndex = restored.selected,

@@ -428,6 +428,8 @@ private fun GamePanel(
             sameHighlight = sameHighlight,
             onSelect = viewModel::select,
             onResume = viewModel::resume,
+            onUndoPause = viewModel::undoAndResume,
+            onRestart = viewModel::restartCurrent,
             rotationQuarters = rotationQuarters,
             modifier = Modifier.size(boardSize),
         )
@@ -498,6 +500,8 @@ private fun BoardBox(
     sameHighlight: Boolean,
     onSelect: (Int) -> Unit,
     onResume: () -> Unit,
+    onUndoPause: () -> Unit,
+    onRestart: () -> Unit,
     rotationQuarters: Int,
     modifier: Modifier = Modifier,
 ) {
@@ -559,7 +563,12 @@ private fun BoardBox(
 
         when {
             state.loading -> LoadingOverlay()
-            state.paused -> PauseOverlay(onResume = onResume)
+            state.paused -> PauseOverlay(
+                state = state,
+                onResume = onResume,
+                onUndo = onUndoPause,
+                onRestart = onRestart,
+            )
         }
 
         if (zoom > 1.02f) {
@@ -645,6 +654,7 @@ private fun Header(
             Box(Modifier.weight(1f)) {
                 TopToolbar(
                     difficulty = state.difficulty,
+                    dailyEpochDay = state.dailyEpochDay,
                     mistakes = state.mistakes,
                     showErrors = state.showErrors,
                     elapsedSeconds = state.elapsedSeconds,

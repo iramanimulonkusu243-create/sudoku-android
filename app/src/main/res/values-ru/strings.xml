@@ -102,4 +102,16 @@
     <string name="records_hint_with_mistakes">Лучшее время и число побед в играх с ошибками.</string>
     <string name="theme_lake">Озеро Танганьика</string>
     <string name="mistakes_label">Ошибки: %1$d</string>
+    <string name="wheel_title">Колесо удачи</string>
+    <string name="wheel_spinning">Колесо крутится…</string>
+    <string name="daily_level_wheel">Уровень: выпал на колесе удачи</string>
+    <string name="daily_catch_up">Ещё не решено: можно наверстать.</string>
+    <string name="pause_stat_errors">Ошибки</string>
+    <string name="pause_stat_level">Сложность</string>
+    <string name="pause_undo_desc">Вернуться назад и внести изменения</string>
+    <string name="pause_resume_game">Продолжить игру</string>
+    <string name="pause_restart">НАЧАТЬ ЗАНОВО</string>
+    <string name="pause_restart_confirm_title">Начать эту игру заново?</string>
+    <string name="pause_restart_confirm_body">Ваш прогресс и таймер в этой игре будут сброшены.</string>
+    <string name="pause_restart_cancel">Отмена</string>
 </resources>

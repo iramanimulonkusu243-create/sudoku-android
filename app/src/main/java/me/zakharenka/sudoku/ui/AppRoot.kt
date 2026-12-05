@@ -124,6 +124,13 @@ private fun MainShell(viewModel: SudokuViewModel) {
         )
     }
 
+    state.wheelDay?.let { day ->
+        LuckyWheelDialog(
+            onResult = { level -> viewModel.startDaily(day, level) },
+            onCancel = viewModel::cancelWheel,
+        )
+    }
+
     if (showNewGame) {
         NewGameDialog(
             initialDifficulty = state.difficulty,
