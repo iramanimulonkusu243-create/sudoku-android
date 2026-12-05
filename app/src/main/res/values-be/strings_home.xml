@@ -67,6 +67,7 @@
     <string name="action_reset_zoom">Скінуць маштаб</string>
     <string name="win_back_menu">Галоўнае меню</string>
     <string name="home_daily_done_message">Віншуем! Заданне на сёння %1$s вырашана</string>
+    <string name="home_daily_done_line">Заданне ад %1$s вырашана</string>
     <string name="home_daily_points">+ 3 балы</string>
     <string name="win_stars">Зорак: %1$d з 3</string>
     <string name="level_tab_daily">Штодня</string>

@@ -58,28 +58,12 @@ internal fun AppBackground() {
             contentScale = androidx.compose.ui.layout.ContentScale.Crop,
         )
     } else {
-        // Transparency-style checkerboard is confined to the wallpaper layer.
-        // Game panels, the 9x9 board and controls keep their own opaque surfaces.
-        Canvas(Modifier.fillMaxSize()) {
-            val tileSize = 18.dp.toPx()
-            val tileA = if (colors.isDark) Color(0xFF111317) else Color(0xFFF8F8F8)
-            val tileB = if (colors.isDark) Color(0xFF292B30) else Color(0xFFE5E5E5)
-
-            drawRect(tileA)
-            val columns = (size.width / tileSize).toInt() + 1
-            val rows = (size.height / tileSize).toInt() + 1
-            for (row in 0 until rows) {
-                for (column in 0 until columns) {
-                    if ((row + column) % 2 == 1) {
-                        drawRect(
-                            color = tileB,
-                            topLeft = Offset(column * tileSize, row * tileSize),
-                            size = Size(tileSize, tileSize),
-                        )
-                    }
-                }
-            }
-        }
+        // Plain surface: pure white in the light theme, pure black in the dark theme.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(if (colors.isDark) Color.Black else Color.White),
+        )
     }
 }
 

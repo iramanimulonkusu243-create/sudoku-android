@@ -67,6 +67,7 @@
     <string name="action_reset_zoom">Redefinir zoom</string>
     <string name="win_back_menu">Menu principal</string>
     <string name="home_daily_done_message">Parabéns! O desafio de hoje %1$s foi resolvido</string>
+    <string name="home_daily_done_line">Desafio de %1$s resolvido</string>
     <string name="home_daily_points">+ 3 pontos</string>
     <string name="win_stars">%1$d de 3 estrelas</string>
     <string name="level_tab_daily">Diário</string>

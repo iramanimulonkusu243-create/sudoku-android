@@ -64,6 +64,7 @@ private val PeerBlue = Color(0xFF6CB9F5)
 private val SameYellow = Color(0xFFFFD84D)
 private val FlashGreen = Color(0xFF2ECC71)
 private val FlashRed = Color(0xFFFF3B30)
+private val DigitYellow = Color(0xFFFFE600)
 private val ErrorRedOnDark = Color(0xFFFF4D4D)
 
 private val EmptyCells = List(81) { Cell() }
@@ -81,11 +82,28 @@ fun SudokuBoard(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     flash: me.zakharenka.sudoku.MoveFlash? = null,
+    completion: me.zakharenka.sudoku.CompletionFlash? = null,
+    digitFlash: me.zakharenka.sudoku.DigitFlash? = null,
 ) {
     val colors = SudokuTheme.colors
     val displayCells = if (cells.size == 81) cells else EmptyCells
     val selectedValue = selectedIndex?.let { displayCells.getOrNull(it)?.value } ?: 0
     val highlightedDigit = selectedValue
+
+    // One linear clock drives every completion sweep: 0.5 s in total, the green fill
+    // ripples through the nine cells in the first half and drains in the same order after.
+    val sweep = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(completion?.token) {
+        if (completion == null) return@LaunchedEffect
+        sweep.snapTo(0f)
+        sweep.animateTo(1f, androidx.compose.animation.core.tween(500, easing = androidx.compose.animation.core.LinearEasing))
+    }
+    val digitAlpha = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(digitFlash?.token) {
+        if (digitFlash == null) return@LaunchedEffect
+        digitAlpha.animateTo(1f, androidx.compose.animation.core.tween(250))
+        digitAlpha.animateTo(0f, androidx.compose.animation.core.tween(250))
+    }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val cellSize = maxWidth / 9
@@ -118,6 +136,11 @@ fun SudokuBoard(
                                 },
                                 enabled = enabled,
                                 flash = flash?.takeIf { it.index == index },
+                                sweepOrder = completion?.order?.getOrNull(index) ?: -1,
+                                sweepProgress = { sweep.value },
+                                digitGlow = {
+                                    if (digitFlash != null && cell.value == digitFlash.digit && !cell.error) digitAlpha.value else 0f
+                                },
                                 onClick = { onSelect(index) },
                                 modifier = Modifier
                                     .weight(1f)
@@ -178,6 +201,9 @@ private fun SudokuCell(
     highlightedNote: Int?,
     enabled: Boolean,
     flash: me.zakharenka.sudoku.MoveFlash?,
+    sweepOrder: Int,
+    sweepProgress: () -> Float,
+    digitGlow: () -> Float,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -248,6 +274,18 @@ private fun SudokuCell(
                 drawRect(wash)
                 if (flashAlpha.value > 0f) {
                     drawRect(flashColor.copy(alpha = 0.7f * flashAlpha.value))
+                }
+                if (sweepOrder >= 0) {
+                    val t = sweepProgress()
+                    val start = sweepOrder * 0.0556f
+                    val on = ((t - start) / 0.04f).coerceIn(0f, 1f)
+                    val off = ((t - 0.5f - start) / 0.04f).coerceIn(0f, 1f)
+                    val a = on * (1f - off)
+                    if (a > 0f) drawRect(FlashGreen.copy(alpha = 0.8f * a))
+                }
+                val glow = digitGlow()
+                if (glow > 0f) {
+                    drawRect(DigitYellow.copy(alpha = 0.85f * glow))
                 }
                 if (selected) {
                     val outer = 3.dp.toPx()

@@ -224,7 +224,7 @@ private fun DailyCard(date: String, done: Boolean, description: String, onClick:
             Spacer(Modifier.size(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.home_daily_title),
+                    text = stringResource(if (done) R.string.win_title else R.string.home_daily_title),
                     color = textColor,
                     fontSize = 20.sp,
                     fontFamily = AppFont,
@@ -234,7 +234,7 @@ private fun DailyCard(date: String, done: Boolean, description: String, onClick:
                 if (done) {
                     Text(
                         text = buildAnnotatedString {
-                            append(stringResource(R.string.home_daily_done_message, date))
+                            append(stringResource(R.string.home_daily_done_line, date))
                             append(" ")
                             withStyle(SpanStyle(color = Color(0xFF005A22), fontWeight = FontWeight.Bold)) {
                                 append(stringResource(R.string.home_daily_points))

@@ -67,6 +67,7 @@
     <string name="action_reset_zoom">Zongisa monene</string>
     <string name="win_back_menu">Menu ya libandela</string>
     <string name="home_daily_done_message">Bopesi kumu! Mokakatano ya lelo %1$s esilisami</string>
+    <string name="home_daily_done_line">Mokakatano ya %1$s esilisami</string>
     <string name="home_daily_points">+ ba point 3</string>
     <string name="win_stars">Minzoto %1$d na 3</string>
     <string name="level_tab_daily">Mokolo na mokolo</string>

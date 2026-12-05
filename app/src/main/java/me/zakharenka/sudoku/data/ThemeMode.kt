@@ -8,6 +8,6 @@ enum class ThemeMode(val key: String) {
 
     companion object {
         fun fromKey(key: String?): ThemeMode =
-            entries.firstOrNull { it.key == key } ?: LAKE
+            entries.firstOrNull { it.key == key } ?: LIGHT
     }
 }

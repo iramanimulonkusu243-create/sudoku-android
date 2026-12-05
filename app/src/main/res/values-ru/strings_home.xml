@@ -67,6 +67,7 @@
     <string name="action_reset_zoom">Сбросить масштаб</string>
     <string name="win_back_menu">Главное меню</string>
     <string name="home_daily_done_message">Поздравляем! Задание на сегодня %1$s решено</string>
+    <string name="home_daily_done_line">Задание от %1$s решено</string>
     <string name="home_daily_points">+ 3 очка</string>
     <string name="win_stars">Звёзд: %1$d из 3</string>
     <string name="level_tab_daily">Ежедневно</string>

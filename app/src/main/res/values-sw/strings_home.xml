@@ -67,6 +67,7 @@
     <string name="action_reset_zoom">Weka upya ukubwa</string>
     <string name="win_back_menu">Menyu kuu</string>
     <string name="home_daily_done_message">Hongera! Changamoto ya leo %1$s imetatuliwa</string>
+    <string name="home_daily_done_line">Changamoto ya %1$s imetatuliwa</string>
     <string name="home_daily_points">+ pointi 3</string>
     <string name="win_stars">Nyota %1$d kati ya 3</string>
     <string name="level_tab_daily">Kila siku</string>

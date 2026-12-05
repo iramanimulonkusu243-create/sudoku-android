@@ -46,12 +46,23 @@ enum class AppTab { MAIN, DAILY, STATS }
 /** One-off cell feedback after a digit is placed: green when correct, red when wrong. */
 data class MoveFlash(val index: Int, val correct: Boolean, val token: Long)
 
+/**
+ * Row/column/box completion sweep. [order] has 81 entries: -1 for cells outside a
+ * completed unit, otherwise the position (0..8) used to stagger the green fill and drain.
+ */
+data class CompletionFlash(val order: List<Int>, val token: Long)
+
+/** All nine instances of [digit] are now on the board: flash them once in bright yellow. */
+data class DigitFlash(val digit: Int, val token: Long)
+
 data class GameUiState(
     /** True while the play screen is shown; otherwise the three-tab shell is shown. */
     val inGame: Boolean = false,
     val tab: AppTab = AppTab.MAIN,
     val canContinue: Boolean = false,
     val moveFlash: MoveFlash? = null,
+    val completionFlash: CompletionFlash? = null,
+    val digitFlash: DigitFlash? = null,
     val continueDifficulty: Difficulty? = null,
     val continueSeconds: Long = 0,
     val continueProgressPercent: Int = 0,
@@ -380,6 +391,49 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             delay(1_000)
             if (uiState.moveFlash?.token == token) {
                 uiState = uiState.copy(moveFlash = null)
+            }
+        }
+        if (!cell.error) postCompletion(session, index, number)
+    }
+
+    private fun postCompletion(session: SudokuSession, index: Int, number: Int) {
+        val cells = session.cells
+        fun filled(i: Int) = cells[i].value != 0 && !cells[i].error
+        val row = index / 9
+        val col = index % 9
+        val boxRow = row / 3 * 3
+        val boxCol = col / 3 * 3
+        val units = listOf(
+            List(9) { row * 9 + it },
+            List(9) { it * 9 + col },
+            List(9) { (boxRow + it / 3) * 9 + boxCol + it % 3 },
+        ).filter { unit -> unit.all(::filled) }
+
+        if (units.isNotEmpty()) {
+            val order = MutableList(81) { -1 }
+            for (unit in units) {
+                unit.forEachIndexed { k, i ->
+                    order[i] = if (order[i] < 0) k else minOf(order[i], k)
+                }
+            }
+            val token = ++flashCounter
+            uiState = uiState.copy(completionFlash = CompletionFlash(order, token))
+            viewModelScope.launch {
+                delay(1_000)
+                if (uiState.completionFlash?.token == token) {
+                    uiState = uiState.copy(completionFlash = null)
+                }
+            }
+        }
+
+        if (cells.count { it.value == number && !it.error } == 9) {
+            val token = ++flashCounter
+            uiState = uiState.copy(digitFlash = DigitFlash(number, token))
+            viewModelScope.launch {
+                delay(1_000)
+                if (uiState.digitFlash?.token == token) {
+                    uiState = uiState.copy(digitFlash = null)
+                }
             }
         }
     }

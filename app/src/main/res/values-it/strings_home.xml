@@ -67,6 +67,7 @@
     <string name="action_reset_zoom">Reimposta zoom</string>
     <string name="win_back_menu">Menu principale</string>
     <string name="home_daily_done_message">Complimenti! La sfida di oggi %1$s è risolta</string>
+    <string name="home_daily_done_line">Sfida del %1$s risolta</string>
     <string name="home_daily_points">+ 3 punti</string>
     <string name="win_stars">%1$d stelle su 3</string>
     <string name="level_tab_daily">Giornaliero</string>
