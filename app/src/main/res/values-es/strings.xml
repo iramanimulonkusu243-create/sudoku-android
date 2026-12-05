@@ -114,4 +114,12 @@
     <string name="pause_restart_confirm_title">¿Reiniciar este tablero?</string>
     <string name="pause_restart_confirm_body">Tu progreso y el cronómetro de este tablero se reiniciarán.</string>
     <string name="pause_restart_cancel">Cancelar</string>
+    <string name="pause_tip_theme">Añade más diversión a tu juego con los temas.</string>
+    <string name="pause_tip_erase">¿Te has equivocado? ¡Bórralo!</string>
+    <string name="pause_tip_notes">Anota los dígitos posibles para acotar una casilla.</string>
+    <string name="pause_tip_hint">¿Atascado? Una pista revela una casilla (3 por partida).</string>
+    <string name="pause_tip_rotate_title">Girar</string>
+    <string name="pause_tip_rotate">Gira el tablero; los dígitos siempre quedan rectos.</string>
+    <string name="pause_tip_brush_title">Entrada rápida</string>
+    <string name="pause_tip_brush">Mantén pulsado un dígito y toca casillas vacías para rellenarlas.</string>
 </resources>

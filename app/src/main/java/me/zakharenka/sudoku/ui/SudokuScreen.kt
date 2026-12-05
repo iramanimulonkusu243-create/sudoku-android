@@ -269,6 +269,8 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
                     sameHighlight = viewModel.sameHighlight,
                     rotationQuarters = rotationQuarters,
                     onNewGameClick = { showNewGameDialog = true },
+                    onRotate = { rotationQuarters += 1 },
+                    onOpenSettings = { showSettings = true },
                     viewModel = viewModel,
                 )
             }
@@ -420,6 +422,8 @@ private fun GamePanel(
     sameHighlight: Boolean,
     rotationQuarters: Int,
     onNewGameClick: () -> Unit,
+    onRotate: () -> Unit,
+    onOpenSettings: () -> Unit,
     viewModel: SudokuViewModel,
 ) {
     val board: @Composable () -> Unit = {
@@ -428,7 +432,22 @@ private fun GamePanel(
             sameHighlight = sameHighlight,
             onSelect = viewModel::select,
             onResume = viewModel::resume,
-            onUndoPause = viewModel::undoAndResume,
+            onPauseAction = { action ->
+                when (action) {
+                    PauseAction.UNDO -> viewModel.undoAndResume()
+                    else -> {
+                        viewModel.resume()
+                        when (action) {
+                            PauseAction.THEME -> onOpenSettings()
+                            PauseAction.ERASE -> viewModel.erase()
+                            PauseAction.NOTES -> viewModel.toggleNotes()
+                            PauseAction.HINT -> viewModel.hint()
+                            PauseAction.ROTATE -> onRotate()
+                            else -> Unit
+                        }
+                    }
+                }
+            },
             onRestart = viewModel::restartCurrent,
             rotationQuarters = rotationQuarters,
             modifier = Modifier.size(boardSize),
@@ -490,6 +509,12 @@ private fun GameControls(
             onNumber = viewModel::pressPadNumber,
             keyHeight = keyHeight,
             soundEnabled = viewModel.keypadSoundEnabled,
+            brushDigit = state.brushDigit,
+            highlightOnly = state.selectedIndex
+                ?.let { state.cells.getOrNull(it) }
+                ?.let { it.value != 0 && !it.error } == true,
+            clickToken = state.clickToken,
+            onLongPress = viewModel::toggleBrush,
         )
     }
 }
@@ -500,7 +525,7 @@ private fun BoardBox(
     sameHighlight: Boolean,
     onSelect: (Int) -> Unit,
     onResume: () -> Unit,
-    onUndoPause: () -> Unit,
+    onPauseAction: (PauseAction) -> Unit,
     onRestart: () -> Unit,
     rotationQuarters: Int,
     modifier: Modifier = Modifier,
@@ -552,6 +577,7 @@ private fun BoardBox(
                         enabled = !state.loading && !state.paused && !state.won,
                         onSelect = onSelect,
                         flash = state.moveFlash,
+                        highlightDigit = state.highlightDigit,
                         completion = state.completionFlash,
                         digitFlash = state.digitFlash,
                     )
@@ -566,7 +592,7 @@ private fun BoardBox(
             state.paused -> PauseOverlay(
                 state = state,
                 onResume = onResume,
-                onUndo = onUndoPause,
+                onTip = onPauseAction,
                 onRestart = onRestart,
             )
         }

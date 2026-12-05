@@ -114,4 +114,12 @@
     <string name="pause_restart_confirm_title">Пачаць гэту гульню нанова?</string>
     <string name="pause_restart_confirm_body">Ваш прагрэс і таймер гэтай гульні будуць скінуты.</string>
     <string name="pause_restart_cancel">Адмена</string>
+    <string name="pause_tip_theme">Зрабіце гульню цікавейшай з дапамогай тэм.</string>
+    <string name="pause_tip_erase">Памыліліся? Сатрыце!</string>
+    <string name="pause_tip_notes">Запісвайце магчымыя лічбы, каб звузіць выбар для клеткі.</string>
+    <string name="pause_tip_hint">Затрымаліся? Падказка адкрые адну клетку (3 за гульню).</string>
+    <string name="pause_tip_rotate_title">Паварот</string>
+    <string name="pause_tip_rotate">Паварочвайце поле; лічбы заўсёды застаюцца прамымі.</string>
+    <string name="pause_tip_brush_title">Хуткі ўвод</string>
+    <string name="pause_tip_brush">Доўга націсніце лічбу, потым краніце пустых клетак, каб запоўніць іх.</string>
 </resources>

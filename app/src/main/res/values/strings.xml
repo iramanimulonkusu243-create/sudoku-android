@@ -114,4 +114,12 @@
     <string name="pause_restart_confirm_title">Restart this puzzle?</string>
     <string name="pause_restart_confirm_body">Your progress and timer on this puzzle will be reset.</string>
     <string name="pause_restart_cancel">Cancel</string>
+    <string name="pause_tip_theme">Add more fun to your game with themes.</string>
+    <string name="pause_tip_erase">Made a mistake? Erase it!</string>
+    <string name="pause_tip_notes">Pencil in possible digits to narrow down a cell.</string>
+    <string name="pause_tip_hint">Stuck? A hint reveals one cell (3 per game).</string>
+    <string name="pause_tip_rotate_title">Rotate</string>
+    <string name="pause_tip_rotate">Turn the board; the digits always stay upright.</string>
+    <string name="pause_tip_brush_title">Quick fill</string>
+    <string name="pause_tip_brush">Long-press a digit key, then tap empty cells to fill them.</string>
 </resources>

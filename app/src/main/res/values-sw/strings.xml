@@ -106,4 +106,12 @@
     <string name="pause_restart_confirm_title">Anza upya fumbo hili?</string>
     <string name="pause_restart_confirm_body">Maendeleo yako na kipima muda cha fumbo hili vitawekwa upya.</string>
     <string name="pause_restart_cancel">Ghairi</string>
+    <string name="pause_tip_theme">Ongeza furaha kwenye mchezo wako kwa mandhari.</string>
+    <string name="pause_tip_erase">Umekosea? Ifute!</string>
+    <string name="pause_tip_notes">Andika tarakimu zinazowezekana ili kupunguza chaguo la kisanduku.</string>
+    <string name="pause_tip_hint">Umekwama? Kidokezo hufichua kisanduku kimoja (3 kwa mchezo).</string>
+    <string name="pause_tip_rotate_title">Zungusha</string>
+    <string name="pause_tip_rotate">Zungusha ubao; tarakimu hubaki wima kila wakati.</string>
+    <string name="pause_tip_brush_title">Ujazaji wa haraka</string>
+    <string name="pause_tip_brush">Bonyeza kwa muda tarakimu, kisha gusa visanduku tupu ili kuvijaza.</string>
 </resources>
