@@ -126,4 +126,5 @@
     <string name="settings_sfx">Звуковые эффекты</string>
     <string name="settings_music">Фоновая музыка</string>
     <string name="settings_volume">Громкость</string>
+    <string name="settings_victory_celebrations">Анимация победы</string>
 </resources>

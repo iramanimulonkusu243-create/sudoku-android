@@ -28,6 +28,12 @@ class SettingsStore(context: Context) {
             preferences.edit { putBoolean(ROMAN_NUMERALS_KEY, value) }
         }
 
+    var victoryCelebrations: Boolean
+        get() = preferences.getBoolean(VICTORY_CELEBRATIONS_KEY, true)
+        set(value) {
+            preferences.edit { putBoolean(VICTORY_CELEBRATIONS_KEY, value) }
+        }
+
     var keypadSoundEnabled: Boolean
         get() = preferences.getBoolean(KEYPAD_SOUND_KEY, true)
         set(value) {
@@ -82,6 +88,7 @@ class SettingsStore(context: Context) {
         const val THEME_MODE_KEY = "theme_mode"
         const val SAME_HIGHLIGHT_KEY = "same_highlight"
         const val KEYPAD_SOUND_KEY = "keypad_sound_enabled"
+        const val VICTORY_CELEBRATIONS_KEY = "victory_celebrations"
         const val ROMAN_NUMERALS_KEY = "roman_numerals"
         const val SHOW_ERRORS_KEY = "show_errors"
     }

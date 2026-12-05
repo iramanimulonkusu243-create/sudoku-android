@@ -126,4 +126,5 @@
     <string name="settings_sfx">Soundeffekte</string>
     <string name="settings_music">Hintergrundmusik</string>
     <string name="settings_volume">Lautstärke</string>
+    <string name="settings_victory_celebrations">Siegesanimation</string>
 </resources>

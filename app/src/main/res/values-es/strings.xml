@@ -126,4 +126,5 @@
     <string name="settings_sfx">Efectos de sonido</string>
     <string name="settings_music">Música de ambiente</string>
     <string name="settings_volume">Volumen</string>
+    <string name="settings_victory_celebrations">Celebración de victoria</string>
 </resources>

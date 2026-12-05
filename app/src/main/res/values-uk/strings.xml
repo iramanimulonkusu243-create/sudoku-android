@@ -126,4 +126,5 @@
     <string name="settings_sfx">Звукові ефекти</string>
     <string name="settings_music">Фонова музика</string>
     <string name="settings_volume">Гучність</string>
+    <string name="settings_victory_celebrations">Анімація перемоги</string>
 </resources>

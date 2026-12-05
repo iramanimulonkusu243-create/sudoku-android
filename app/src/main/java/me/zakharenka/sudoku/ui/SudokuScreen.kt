@@ -285,6 +285,9 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
         WinPanel(
             elapsedSeconds = state.elapsedSeconds,
             mistakes = state.mistakes,
+            daily = state.dailyEpochDay != null,
+            newRecord = state.isNewRecord,
+            celebrate = viewModel.victoryCelebrations,
             onNewGame = { viewModel.newGame() },
             onHome = viewModel::goHome,
             onDismiss = { dismissedGameId = state.gameId },
@@ -329,6 +332,8 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
             onRomanNumeralsChange = viewModel::updateRomanNumerals,
             keypadSoundEnabled = viewModel.keypadSoundEnabled,
             onKeypadSoundChange = viewModel::updateKeypadSound,
+            victoryCelebrations = viewModel.victoryCelebrations,
+            onVictoryCelebrationsChange = viewModel::updateVictoryCelebrations,
             onExport = viewModel::exportData,
             onImport = viewModel::importData,
             onDismiss = { showSettings = false },
@@ -1405,6 +1410,8 @@ internal fun SettingsDialog(
     onRomanNumeralsChange: (Boolean) -> Unit,
     keypadSoundEnabled: Boolean,
     onKeypadSoundChange: (Boolean) -> Unit,
+    victoryCelebrations: Boolean,
+    onVictoryCelebrationsChange: (Boolean) -> Unit,
     onExport: (Uri, (DataTransferResult) -> Unit) -> Unit,
     onImport: (Uri, (DataTransferResult) -> Unit) -> Unit,
     onDismiss: () -> Unit,
@@ -1499,6 +1506,13 @@ internal fun SettingsDialog(
         )
 
         AudioSettingsSection()
+
+        SettingsCheckRow(
+            label = stringResource(R.string.settings_victory_celebrations),
+            checked = victoryCelebrations,
+            seed = 911,
+            onToggle = { onVictoryCelebrationsChange(!victoryCelebrations) },
+        )
 
         Spacer(Modifier.height(6.dp))
 

@@ -124,6 +124,9 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
     var romanNumerals by mutableStateOf(settings.romanNumerals)
         private set
 
+    var victoryCelebrations by mutableStateOf(settings.victoryCelebrations)
+        private set
+
     var keypadSoundEnabled by mutableStateOf(settings.keypadSoundEnabled)
         private set
 
@@ -203,6 +206,11 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         val existing = data.games.firstOrNull { it.dailyEpochDay == epochDay }
 
         if (existing == null) {
+            // The grid of this very day is already being generated: do not ask the wheel again.
+            if (uiState.loading && uiState.dailyEpochDay == epochDay) {
+                return
+            }
+
             if (difficulty == null) {
                 uiState = uiState.copy(wheelDay = epochDay)
                 return
@@ -274,6 +282,11 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
     fun updateRomanNumerals(enabled: Boolean) {
         romanNumerals = enabled
         settings.romanNumerals = enabled
+    }
+
+    fun updateVictoryCelebrations(enabled: Boolean) {
+        victoryCelebrations = enabled
+        settings.victoryCelebrations = enabled
     }
 
     fun updateKeypadSound(enabled: Boolean) {
