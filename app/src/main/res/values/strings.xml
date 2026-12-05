@@ -122,4 +122,5 @@
     <string name="pause_tip_rotate">Turn the board; the digits always stay upright.</string>
     <string name="pause_tip_brush_title">Quick fill</string>
     <string name="pause_tip_brush">Long-press a digit key, then tap empty cells to fill them.</string>
+    <string name="settings_victory_celebrations">Victory celebration</string>
 </resources>

@@ -122,4 +122,5 @@
     <string name="pause_tip_rotate">Паварочвайце поле; лічбы заўсёды застаюцца прамымі.</string>
     <string name="pause_tip_brush_title">Хуткі ўвод</string>
     <string name="pause_tip_brush">Доўга націсніце лічбу, потым краніце пустых клетак, каб запоўніць іх.</string>
+    <string name="settings_victory_celebrations">Анімацыя перамогі</string>
 </resources>

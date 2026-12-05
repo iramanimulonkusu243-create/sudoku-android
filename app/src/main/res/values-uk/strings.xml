@@ -122,4 +122,5 @@
     <string name="pause_tip_rotate">Повертайте поле; цифри завжди залишаються прямими.</string>
     <string name="pause_tip_brush_title">Швидке введення</string>
     <string name="pause_tip_brush">Довго натисніть цифру, потім торкайтеся порожніх клітинок, щоб заповнити їх.</string>
+    <string name="settings_victory_celebrations">Анімація перемоги</string>
 </resources>

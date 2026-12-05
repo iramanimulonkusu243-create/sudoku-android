@@ -121,6 +121,9 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
     var romanNumerals by mutableStateOf(settings.romanNumerals)
         private set
 
+    var victoryCelebrations by mutableStateOf(settings.victoryCelebrations)
+        private set
+
     var keypadSoundEnabled by mutableStateOf(settings.keypadSoundEnabled)
         private set
 
@@ -269,6 +272,11 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
     fun updateRomanNumerals(enabled: Boolean) {
         romanNumerals = enabled
         settings.romanNumerals = enabled
+    }
+
+    fun updateVictoryCelebrations(enabled: Boolean) {
+        victoryCelebrations = enabled
+        settings.victoryCelebrations = enabled
     }
 
     fun updateKeypadSound(enabled: Boolean) {
