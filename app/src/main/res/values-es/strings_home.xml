@@ -72,4 +72,5 @@
     <string name="win_stars">%1$d de 3 estrellas</string>
     <string name="level_tab_daily">Diario</string>
     <string name="home_points">Puntos: %1$d</string>
+    <string name="home_daily_card_description">Desafío diario del %1$s</string>
 </resources>

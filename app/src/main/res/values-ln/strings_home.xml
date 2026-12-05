@@ -72,4 +72,5 @@
     <string name="win_stars">Minzoto %1$d na 3</string>
     <string name="level_tab_daily">Mokolo na mokolo</string>
     <string name="home_points">Ba point: %1$d</string>
+    <string name="home_daily_card_description">Mokakatano ya mokolo na mokolo ya %1$s</string>
 </resources>
