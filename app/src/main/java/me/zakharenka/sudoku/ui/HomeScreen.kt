@@ -145,7 +145,6 @@ internal fun HomeScreen(
                 ContinueButton(
                     level = state.continueDifficulty?.let { stringResource(it.labelRes()) }.orEmpty(),
                     time = formatTime(state.continueSeconds),
-                    progressPercent = state.continueProgressPercent,
                     onClick = onContinue,
                 )
             }
@@ -268,12 +267,11 @@ private fun DailyCard(date: String, done: Boolean, description: String, onClick:
 private fun ContinueButton(
     level: String,
     time: String,
-    progressPercent: Int,
     onClick: () -> Unit,
 ) {
     val shape = ButtonMetrics.homeActionShape
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxWidth(ButtonMetrics.homeActionWidthFraction)
             .height(ButtonMetrics.homeActionHeight)
@@ -282,7 +280,6 @@ private fun ContinueButton(
             .background(Brush.verticalGradient(listOf(Color(0xFF5481F2), RoyalBlue)))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.Center,
     ) {
         Text(
             text = stringResource(R.string.home_continue),
@@ -291,38 +288,23 @@ private fun ContinueButton(
             fontFamily = AppFont,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.Center),
         )
         Text(
-            text = level,
+            text = "$level - $time",
             color = Color.White.copy(alpha = 0.92f),
             fontSize = 9.sp,
             fontFamily = AppFont,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+            maxLines = 1,
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 7.dp),
         )
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = time,
-                color = Color.White.copy(alpha = 0.92f),
-                fontSize = 9.sp,
-                fontFamily = AppFont,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = "$progressPercent%",
-                color = Color.White,
-                fontSize = 10.sp,
-                fontFamily = AppFont,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(Modifier.weight(1f))
-        }
     }
 }
 

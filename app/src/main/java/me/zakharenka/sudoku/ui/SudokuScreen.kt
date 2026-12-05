@@ -490,6 +490,12 @@ private fun GameControls(
             onNumber = viewModel::pressPadNumber,
             keyHeight = keyHeight,
             soundEnabled = viewModel.keypadSoundEnabled,
+            brushDigit = state.brushDigit,
+            highlightOnly = state.selectedIndex
+                ?.let { state.cells.getOrNull(it) }
+                ?.let { it.value != 0 && !it.error } == true,
+            clickToken = state.clickToken,
+            onLongPress = viewModel::toggleBrush,
         )
     }
 }
@@ -552,6 +558,7 @@ private fun BoardBox(
                         enabled = !state.loading && !state.paused && !state.won,
                         onSelect = onSelect,
                         flash = state.moveFlash,
+                        highlightDigit = state.highlightDigit,
                         completion = state.completionFlash,
                         digitFlash = state.digitFlash,
                     )

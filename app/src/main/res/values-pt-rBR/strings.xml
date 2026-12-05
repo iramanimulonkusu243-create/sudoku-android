@@ -114,4 +114,14 @@
     <string name="pause_restart_confirm_title">Recomeçar este jogo?</string>
     <string name="pause_restart_confirm_body">Seu progresso e o cronômetro deste jogo serão zerados.</string>
     <string name="pause_restart_cancel">Cancelar</string>
+    <string name="pause_tip_theme">Deixe seu jogo mais divertido com os temas.</string>
+    <string name="pause_tip_erase">Errou? Apague!</string>
+    <string name="pause_tip_notes">Anote os dígitos possíveis para restringir uma célula.</string>
+    <string name="pause_tip_hint">Travado? Uma dica revela uma célula (3 por jogo).</string>
+    <string name="pause_tip_rotate_title">Girar</string>
+    <string name="pause_tip_rotate">Gire o tabuleiro; os dígitos ficam sempre retos.</string>
+    <string name="pause_tip_zoom_title">Zoom</string>
+    <string name="pause_tip_zoom">Pince o tabuleiro para ampliar e arraste para mover.</string>
+    <string name="pause_tip_brush_title">Preenchimento rápido</string>
+    <string name="pause_tip_brush">Pressione e segure um dígito e toque nas células vazias para preenchê-las.</string>
 </resources>

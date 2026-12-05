@@ -114,4 +114,14 @@
     <string name="pause_restart_confirm_title">Почати цю гру знову?</string>
     <string name="pause_restart_confirm_body">Ваш прогрес і таймер цієї гри буде скинуто.</string>
     <string name="pause_restart_cancel">Скасувати</string>
+    <string name="pause_tip_theme">Зробіть гру цікавішою за допомогою тем.</string>
+    <string name="pause_tip_erase">Помилилися? Зітріть!</string>
+    <string name="pause_tip_notes">Записуйте можливі цифри, щоб звузити вибір для клітинки.</string>
+    <string name="pause_tip_hint">Застрягли? Підказка відкриє одну клітинку (3 за гру).</string>
+    <string name="pause_tip_rotate_title">Поворот</string>
+    <string name="pause_tip_rotate">Повертайте поле; цифри завжди залишаються прямими.</string>
+    <string name="pause_tip_zoom_title">Масштаб</string>
+    <string name="pause_tip_zoom">Зведіть пальці для збільшення, перетягніть для зсуву.</string>
+    <string name="pause_tip_brush_title">Швидке введення</string>
+    <string name="pause_tip_brush">Довго натисніть цифру, потім торкайтеся порожніх клітинок, щоб заповнити їх.</string>
 </resources>

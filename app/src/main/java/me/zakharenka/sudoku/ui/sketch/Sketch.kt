@@ -14,6 +14,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -131,9 +132,11 @@ fun SketchSurface(
 
 /** A square button is drawn as a circle; a wider one as a pill, unless [shape] is given. */
 @Composable
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 fun SketchButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     fill: Color,
     border: Color,
@@ -187,11 +190,12 @@ fun SketchButton(
                 },
                 shape = shape,
             )
-            .clickable(
+            .combinedClickable(
                 enabled = enabled,
                 interactionSource = interaction,
                 indication = indication,
                 role = Role.Button,
+                onLongClick = onLongClick,
                 onClick = onClick,
             )
             .padding(contentPadding),

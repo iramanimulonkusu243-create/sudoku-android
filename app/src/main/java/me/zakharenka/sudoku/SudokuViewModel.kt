@@ -62,6 +62,12 @@ data class GameUiState(
     val canContinue: Boolean = false,
     val moveFlash: MoveFlash? = null,
     val completionFlash: CompletionFlash? = null,
+    /** Digit whose cells are shown in yellow because its key was tapped on a filled cell (0 = none). */
+    val highlightDigit: Int = 0,
+    /** Digit "painted" onto empty cells by tapping them after a long press on its key (0 = none). */
+    val brushDigit: Int = 0,
+    /** Bumped when a tap outside the keypad must still play the key sound. */
+    val clickToken: Long = 0,
     /** Epoch day of the daily challenge being played, or null for a free game. */
     val dailyEpochDay: Long? = null,
     /** Day for which the lucky wheel must be spun before the daily game can start. */
@@ -332,7 +338,21 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
 
+        uiState = uiState.copy(highlightDigit = 0)
         session.select(index)
+
+        val brush = uiState.brushDigit
+        val cell = session.cells[index]
+        if (brush in 1..9 && cell.value == 0 && !cell.given) {
+            applyNumber(session, brush)
+            val finished = session.cells.count { it.value == brush && !it.error } >= 9
+            uiState = uiState.copy(
+                clickToken = uiState.clickToken + 1,
+                brushDigit = if (finished) 0 else brush,
+            )
+            return
+        }
+
         refresh()
     }
 
@@ -362,6 +382,13 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         postFlash(session, before, number, outcome.changed)
     }
 
+    private fun applyNumber(session: SudokuSession, number: Int) {
+        val before = FlashContext.of(session)
+        val outcome = session.enter(number)
+        handleOutcome(session, outcome)
+        postFlash(session, before, number, outcome.changed)
+    }
+
     fun pressPadNumber(number: Int, playClick: () -> Unit) {
         if (uiState.loading || uiState.paused) {
             return
@@ -372,6 +399,22 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
 
+        if (uiState.brushDigit == number) {
+            // Tapping the active "brush" key switches the brush off.
+            uiState = uiState.copy(brushDigit = 0)
+            playClick()
+            return
+        }
+
+        val selected = session.selected?.let { session.cells[it] }
+        if (selected != null && selected.value != 0 && !selected.error) {
+            // A filled, valid cell is not overwritten: the key shows where its digit is.
+            uiState = uiState.copy(highlightDigit = number)
+            playClick()
+            return
+        }
+
+        uiState = uiState.copy(highlightDigit = 0)
         val before = FlashContext.of(session)
         val outcome = session.enter(number)
         // Start the keypad sound immediately before handleOutcome can start
@@ -380,6 +423,27 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         playClick()
         handleOutcome(session, outcome)
         postFlash(session, before, number, outcome.changed)
+    }
+
+    /** Long press on a key: the next taps on empty cells enter that digit until switched off. */
+    fun toggleBrush(number: Int) {
+        if (uiState.loading || uiState.paused || number !in 1..9) {
+            return
+        }
+
+        val session = session ?: return
+        if (session.won) {
+            return
+        }
+
+        val remaining = session.cells.count { it.value == number && !it.error } < 9
+        uiState = if (uiState.brushDigit == number) {
+            uiState.copy(brushDigit = 0)
+        } else if (remaining) {
+            uiState.copy(brushDigit = number, highlightDigit = 0)
+        } else {
+            uiState
+        }
     }
 
     private class FlashContext(val index: Int?, val notes: Boolean) {
@@ -680,6 +744,8 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
             inGame = uiState.inGame || enterGame,
             difficulty = difficulty,
             dailyEpochDay = dailyEpochDay,
+            highlightDigit = 0,
+            brushDigit = 0,
             showErrors = showErrors,
             cells = emptyList(),
             selectedIndex = null,
@@ -895,6 +961,8 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         uiState = uiState.copy(
             difficulty = restored.difficulty,
             dailyEpochDay = restored.dailyEpochDay,
+            highlightDigit = 0,
+            brushDigit = 0,
             showErrors = restored.showErrors,
             cells = restored.cells.toList(),
             selectedIndex = restored.selected,
