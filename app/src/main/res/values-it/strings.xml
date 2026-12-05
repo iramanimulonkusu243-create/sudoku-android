@@ -120,8 +120,6 @@
     <string name="pause_tip_hint">Bloccato? Un suggerimento rivela una casella (3 a partita).</string>
     <string name="pause_tip_rotate_title">Ruota</string>
     <string name="pause_tip_rotate">Ruota la griglia; le cifre restano sempre dritte.</string>
-    <string name="pause_tip_zoom_title">Zoom</string>
-    <string name="pause_tip_zoom">Pizzica la griglia per ingrandire e trascina per spostarla.</string>
     <string name="pause_tip_brush_title">Inserimento rapido</string>
     <string name="pause_tip_brush">Tieni premuta una cifra, poi tocca le caselle vuote per riempirle.</string>
 </resources>

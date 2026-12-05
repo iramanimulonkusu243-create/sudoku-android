@@ -120,8 +120,6 @@
     <string name="pause_tip_hint">Затрымаліся? Падказка адкрые адну клетку (3 за гульню).</string>
     <string name="pause_tip_rotate_title">Паварот</string>
     <string name="pause_tip_rotate">Паварочвайце поле; лічбы заўсёды застаюцца прамымі.</string>
-    <string name="pause_tip_zoom_title">Маштаб</string>
-    <string name="pause_tip_zoom">Звядзіце пальцы для павелічэння, перацягніце для зруху.</string>
     <string name="pause_tip_brush_title">Хуткі ўвод</string>
     <string name="pause_tip_brush">Доўга націсніце лічбу, потым краніце пустых клетак, каб запоўніць іх.</string>
 </resources>

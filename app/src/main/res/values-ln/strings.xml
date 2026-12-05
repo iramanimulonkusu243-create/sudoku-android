@@ -112,8 +112,6 @@
     <string name="pause_tip_hint">Ozali kokangama? Mobeko ya lisalisi emonisi case moko (3 na lisano).</string>
     <string name="pause_tip_rotate_title">Zongisa</string>
     <string name="pause_tip_rotate">Zongisa tableau; ba chiffre ezali kotelema mbala nyonso.</string>
-    <string name="pause_tip_zoom_title">Zoom</string>
-    <string name="pause_tip_zoom">Finá tableau na misapi mibale mpo na kobakisa, tika yango mpo na kobalusa.</string>
     <string name="pause_tip_brush_title">Kotia noki</string>
     <string name="pause_tip_brush">Finá mbala molai chiffre, sima shá ba cases pamba mpo na kotondisa yango.</string>
 </resources>

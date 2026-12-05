@@ -396,7 +396,7 @@ fun LoadingOverlay() {
 }
 
 /** What tapping the tip card of the pause screen does. */
-enum class PauseAction { UNDO, THEME, ERASE, NOTES, HINT, ROTATE, ZOOM, BRUSH }
+enum class PauseAction { UNDO, THEME, ERASE, NOTES, HINT, ROTATE, BRUSH }
 
 private class PauseTip(
     val icon: SketchIcon,
@@ -412,7 +412,6 @@ private val PauseTips = listOf(
     PauseTip(NOTES, R.string.action_notes, R.string.pause_tip_notes, PauseAction.NOTES),
     PauseTip(HINT, R.string.action_hint, R.string.pause_tip_hint, PauseAction.HINT),
     PauseTip(SketchIcon.ROTATE, R.string.pause_tip_rotate_title, R.string.pause_tip_rotate, PauseAction.ROTATE),
-    PauseTip(SketchIcon.PLUS, R.string.pause_tip_zoom_title, R.string.pause_tip_zoom, PauseAction.ZOOM),
     PauseTip(SketchIcon.CHECK, R.string.pause_tip_brush_title, R.string.pause_tip_brush, PauseAction.BRUSH),
 )
 

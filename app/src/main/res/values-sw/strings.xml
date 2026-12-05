@@ -112,8 +112,6 @@
     <string name="pause_tip_hint">Umekwama? Kidokezo hufichua kisanduku kimoja (3 kwa mchezo).</string>
     <string name="pause_tip_rotate_title">Zungusha</string>
     <string name="pause_tip_rotate">Zungusha ubao; tarakimu hubaki wima kila wakati.</string>
-    <string name="pause_tip_zoom_title">Kuza</string>
-    <string name="pause_tip_zoom">Bana ubao ili kukuza, buruta ili kusogeza.</string>
     <string name="pause_tip_brush_title">Ujazaji wa haraka</string>
     <string name="pause_tip_brush">Bonyeza kwa muda tarakimu, kisha gusa visanduku tupu ili kuvijaza.</string>
 </resources>

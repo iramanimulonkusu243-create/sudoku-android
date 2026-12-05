@@ -120,8 +120,6 @@
     <string name="pause_tip_hint">Застряли? Подсказка откроет одну клетку (3 за игру).</string>
     <string name="pause_tip_rotate_title">Поворот</string>
     <string name="pause_tip_rotate">Поворачивайте поле; цифры всегда остаются прямыми.</string>
-    <string name="pause_tip_zoom_title">Масштаб</string>
-    <string name="pause_tip_zoom">Сведите пальцы для увеличения, перетащите для сдвига.</string>
     <string name="pause_tip_brush_title">Быстрый ввод</string>
     <string name="pause_tip_brush">Долго нажмите на цифру, затем касайтесь пустых клеток, чтобы заполнить их.</string>
 </resources>

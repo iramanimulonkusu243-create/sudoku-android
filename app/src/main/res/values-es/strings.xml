@@ -120,8 +120,6 @@
     <string name="pause_tip_hint">¿Atascado? Una pista revela una casilla (3 por partida).</string>
     <string name="pause_tip_rotate_title">Girar</string>
     <string name="pause_tip_rotate">Gira el tablero; los dígitos siempre quedan rectos.</string>
-    <string name="pause_tip_zoom_title">Zoom</string>
-    <string name="pause_tip_zoom">Pellizca el tablero para ampliar y arrastra para moverlo.</string>
     <string name="pause_tip_brush_title">Entrada rápida</string>
     <string name="pause_tip_brush">Mantén pulsado un dígito y toca casillas vacías para rellenarlas.</string>
 </resources>

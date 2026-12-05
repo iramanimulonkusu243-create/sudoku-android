@@ -120,8 +120,6 @@
     <string name="pause_tip_hint">Stuck? A hint reveals one cell (3 per game).</string>
     <string name="pause_tip_rotate_title">Rotate</string>
     <string name="pause_tip_rotate">Turn the board; the digits always stay upright.</string>
-    <string name="pause_tip_zoom_title">Zoom</string>
-    <string name="pause_tip_zoom">Pinch the board to zoom in, drag to move it.</string>
     <string name="pause_tip_brush_title">Quick fill</string>
     <string name="pause_tip_brush">Long-press a digit key, then tap empty cells to fill them.</string>
 </resources>

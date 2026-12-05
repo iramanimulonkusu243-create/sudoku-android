@@ -270,6 +270,7 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
                     rotationQuarters = rotationQuarters,
                     onNewGameClick = { showNewGameDialog = true },
                     onRotate = { rotationQuarters += 1 },
+                    onOpenSettings = { showSettings = true },
                     viewModel = viewModel,
                 )
             }
@@ -422,6 +423,7 @@ private fun GamePanel(
     rotationQuarters: Int,
     onNewGameClick: () -> Unit,
     onRotate: () -> Unit,
+    onOpenSettings: () -> Unit,
     viewModel: SudokuViewModel,
 ) {
     val board: @Composable () -> Unit = {
@@ -436,12 +438,7 @@ private fun GamePanel(
                     else -> {
                         viewModel.resume()
                         when (action) {
-                            PauseAction.THEME -> {
-                                val modes = ThemeMode.entries
-                                viewModel.updateThemeMode(
-                                    modes[(modes.indexOf(viewModel.themeMode) + 1) % modes.size],
-                                )
-                            }
+                            PauseAction.THEME -> onOpenSettings()
                             PauseAction.ERASE -> viewModel.erase()
                             PauseAction.NOTES -> viewModel.toggleNotes()
                             PauseAction.HINT -> viewModel.hint()
@@ -595,16 +592,7 @@ private fun BoardBox(
             state.paused -> PauseOverlay(
                 state = state,
                 onResume = onResume,
-                onTip = { action ->
-                    if (action == PauseAction.ZOOM) {
-                        zoom = 2f
-                        panX = 0f
-                        panY = 0f
-                        onResume()
-                    } else {
-                        onPauseAction(action)
-                    }
-                },
+                onTip = onPauseAction,
                 onRestart = onRestart,
             )
         }
