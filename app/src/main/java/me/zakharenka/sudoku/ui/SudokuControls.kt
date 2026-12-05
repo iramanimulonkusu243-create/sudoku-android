@@ -395,22 +395,25 @@ fun LoadingOverlay() {
     }
 }
 
+/** What tapping the tip card of the pause screen does. */
+enum class PauseAction { UNDO, THEME, ERASE, NOTES, HINT, ROTATE, ZOOM, BRUSH }
+
 private class PauseTip(
     val icon: SketchIcon,
     val titleRes: Int,
     val descRes: Int,
-    val isUndo: Boolean = false,
+    val action: PauseAction,
 )
 
 private val PauseTips = listOf(
-    PauseTip(UNDO, R.string.action_undo, R.string.pause_undo_desc, isUndo = true),
-    PauseTip(SketchIcon.SETTINGS, R.string.settings_theme, R.string.pause_tip_theme),
-    PauseTip(ERASE, R.string.action_erase, R.string.pause_tip_erase),
-    PauseTip(NOTES, R.string.action_notes, R.string.pause_tip_notes),
-    PauseTip(HINT, R.string.action_hint, R.string.pause_tip_hint),
-    PauseTip(SketchIcon.ROTATE, R.string.pause_tip_rotate_title, R.string.pause_tip_rotate),
-    PauseTip(SketchIcon.PLUS, R.string.pause_tip_zoom_title, R.string.pause_tip_zoom),
-    PauseTip(SketchIcon.CHECK, R.string.pause_tip_brush_title, R.string.pause_tip_brush),
+    PauseTip(UNDO, R.string.action_undo, R.string.pause_undo_desc, PauseAction.UNDO),
+    PauseTip(SketchIcon.SETTINGS, R.string.settings_theme, R.string.pause_tip_theme, PauseAction.THEME),
+    PauseTip(ERASE, R.string.action_erase, R.string.pause_tip_erase, PauseAction.ERASE),
+    PauseTip(NOTES, R.string.action_notes, R.string.pause_tip_notes, PauseAction.NOTES),
+    PauseTip(HINT, R.string.action_hint, R.string.pause_tip_hint, PauseAction.HINT),
+    PauseTip(SketchIcon.ROTATE, R.string.pause_tip_rotate_title, R.string.pause_tip_rotate, PauseAction.ROTATE),
+    PauseTip(SketchIcon.PLUS, R.string.pause_tip_zoom_title, R.string.pause_tip_zoom, PauseAction.ZOOM),
+    PauseTip(SketchIcon.CHECK, R.string.pause_tip_brush_title, R.string.pause_tip_brush, PauseAction.BRUSH),
 )
 
 /**
@@ -421,7 +424,7 @@ private val PauseTips = listOf(
 fun PauseOverlay(
     state: GameUiState,
     onResume: () -> Unit,
-    onUndo: () -> Unit,
+    onTip: (PauseAction) -> Unit,
     onRestart: () -> Unit,
 ) {
     val colors = SudokuTheme.colors
@@ -473,19 +476,22 @@ fun PauseOverlay(
                 )
             }
             Spacer(Modifier.height(16.dp))
-            val tipEnabled = !tip.isUndo || state.canUndo
+            val tipEnabled = when (tip.action) {
+                PauseAction.UNDO -> state.canUndo
+                PauseAction.ERASE -> state.canErase
+                PauseAction.HINT -> state.hintsRemaining > 0
+                else -> true
+            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
                     .background(colors.brandWash)
                     .alpha(if (tipEnabled) 1f else 0.5f)
-                    .then(
-                        if (tip.isUndo) {
-                            Modifier.clickable(enabled = state.canUndo, role = Role.Button, onClick = onUndo)
-                        } else {
-                            Modifier
-                        },
+                    .clickable(
+                        enabled = tipEnabled,
+                        role = Role.Button,
+                        onClick = { onTip(tip.action) },
                     )
                     .padding(horizontal = 14.dp, vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,

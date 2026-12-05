@@ -408,9 +408,8 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
 
         val selected = session.selected?.let { session.cells[it] }
         if (selected != null && selected.value != 0 && !selected.error) {
-            // A filled, valid cell is not overwritten: the key shows where its digit is.
+            // A filled, valid cell is not overwritten and the key stays silent: it only shows where its digit is.
             uiState = uiState.copy(highlightDigit = number)
-            playClick()
             return
         }
 
