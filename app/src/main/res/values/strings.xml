@@ -102,4 +102,16 @@
     <string name="records_hint_with_mistakes">Best time and solved count for games with mistakes.</string>
     <string name="theme_lake">Lake Tanganyika</string>
     <string name="mistakes_label">Mistakes: %1$d</string>
+    <string name="wheel_title">Lucky wheel</string>
+    <string name="wheel_spinning">The wheel is spinning…</string>
+    <string name="daily_level_wheel">Level: drawn by the lucky wheel</string>
+    <string name="daily_catch_up">Not solved yet: you can catch it up.</string>
+    <string name="pause_stat_errors">Errors</string>
+    <string name="pause_stat_level">Level</string>
+    <string name="pause_undo_desc">Go back and make changes</string>
+    <string name="pause_resume_game">Resume game</string>
+    <string name="pause_restart">RESTART</string>
+    <string name="pause_restart_confirm_title">Restart this puzzle?</string>
+    <string name="pause_restart_confirm_body">Your progress and timer on this puzzle will be reset.</string>
+    <string name="pause_restart_cancel">Cancel</string>
 </resources>

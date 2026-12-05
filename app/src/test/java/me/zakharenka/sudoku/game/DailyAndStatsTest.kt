@@ -60,6 +60,14 @@ class DailyAndStatsTest {
     }
 
     @Test
+    fun chosenLevelChangesTheNumberOfClues() {
+        val day = 20_000L
+        val easy = DailyChallenge.generate(day, Difficulty.EASY)
+        val hard = DailyChallenge.generate(day, Difficulty.HARD)
+        assertTrue(easy.puzzle.count { it != 0 } > hard.puzzle.count { it != 0 })
+    }
+
+    @Test
     fun differentDaysGiveDifferentPuzzles() {
         val a = DailyChallenge.generate(20_000L)
         val b = DailyChallenge.generate(20_001L)
@@ -67,13 +75,13 @@ class DailyAndStatsTest {
     }
 
     @Test
-    fun onlyDailyGamesSolvedOnTheirOwnDayCount() {
+    fun solvedDailyGamesCountEvenWhenCaughtUpLater() {
         val day = 20_000L
         val ok = game("a", daily = day, solved = true, solvedAt = millisOf(day))
         val late = game("b", daily = day + 1, solved = true, solvedAt = millisOf(day + 2))
         val open = game("c", daily = day + 2)
         val free = game("d", solved = true, solvedAt = millisOf(day))
-        assertEquals(setOf(day), DailyChallenge.completedDays(listOf(ok, late, open, free), zone))
+        assertEquals(setOf(day, day + 1), DailyChallenge.completedDays(listOf(ok, late, open, free), zone))
     }
 
     @Test

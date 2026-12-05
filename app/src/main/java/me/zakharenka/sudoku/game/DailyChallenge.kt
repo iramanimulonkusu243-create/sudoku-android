@@ -1,6 +1,5 @@
 package me.zakharenka.sudoku.game
 
-import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -33,7 +32,7 @@ data class DailyOverview(
 object DailyChallenge {
     fun epochDay(date: LocalDate): Long = date.toEpochDay()
 
-    /** The level rotates every day, so two consecutive days never share a level. */
+    /** Default level of a day; the player's lucky wheel may pick another one (it is then saved). */
     fun difficultyFor(epochDay: Long): Difficulty {
         val levels = Difficulty.entries
         return levels[Math.floorMod(epochDay, levels.size.toLong()).toInt()]
@@ -41,18 +40,16 @@ object DailyChallenge {
 
     fun seedFor(epochDay: Long): Long = epochDay * 2_654_435_761L + 40_503L
 
-    fun generate(epochDay: Long): GeneratedPuzzle =
-        SudokuGenerator(Random(seedFor(epochDay))).generate(difficultyFor(epochDay))
+    fun generate(epochDay: Long, difficulty: Difficulty = difficultyFor(epochDay)): GeneratedPuzzle =
+        SudokuGenerator(Random(seedFor(epochDay))).generate(difficulty)
 
     /**
-     * A daily game counts only when it was solved on the day of its own challenge:
-     * there is no catch-up for missed days.
+     * A daily game counts as soon as it is solved: missed days can be caught up at any time.
+     * [zone] is kept for callers but no longer matters.
      */
-    fun isCompleted(game: GameRecord, zone: ZoneId): Boolean {
-        val day = game.dailyEpochDay ?: return false
-        val solvedAt = game.solvedAt ?: return false
-        return Instant.ofEpochMilli(solvedAt).atZone(zone).toLocalDate().toEpochDay() == day
-    }
+    @Suppress("UNUSED_PARAMETER")
+    fun isCompleted(game: GameRecord, zone: ZoneId): Boolean =
+        game.dailyEpochDay != null && game.solvedAt != null
 
     fun completedDays(games: List<GameRecord>, zone: ZoneId): Set<Long> =
         games.filter { isCompleted(it, zone) }.mapNotNull { it.dailyEpochDay }.toSet()

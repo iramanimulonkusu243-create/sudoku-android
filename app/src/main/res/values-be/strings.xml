@@ -102,4 +102,16 @@
     <string name="records_hint_with_mistakes">Найлепшы час і колькасць перамог з памылкамі.</string>
     <string name="theme_lake">Возера Танганьіка</string>
     <string name="mistakes_label">Памылкі: %1$d</string>
+    <string name="wheel_title">Кола ўдачы</string>
+    <string name="wheel_spinning">Кола круціцца…</string>
+    <string name="daily_level_wheel">Узровень: выпаў на коле ўдачы</string>
+    <string name="daily_catch_up">Яшчэ не вырашана: можна нагнаць.</string>
+    <string name="pause_stat_errors">Памылкі</string>
+    <string name="pause_stat_level">Складанасць</string>
+    <string name="pause_undo_desc">Вярнуцца назад і ўнесці змены</string>
+    <string name="pause_resume_game">Працягнуць гульню</string>
+    <string name="pause_restart">ПАЧАЦЬ НАНОВА</string>
+    <string name="pause_restart_confirm_title">Пачаць гэту гульню нанова?</string>
+    <string name="pause_restart_confirm_body">Ваш прагрэс і таймер гэтай гульні будуць скінуты.</string>
+    <string name="pause_restart_cancel">Адмена</string>
 </resources>

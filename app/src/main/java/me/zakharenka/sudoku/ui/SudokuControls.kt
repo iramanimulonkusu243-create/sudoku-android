@@ -43,6 +43,12 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -76,6 +82,7 @@ import me.zakharenka.sudoku.ui.theme.SudokuTheme
 @Composable
 fun TopToolbar(
     difficulty: Difficulty,
+    dailyEpochDay: Long? = null,
     mistakes: Int,
     showErrors: Boolean,
     elapsedSeconds: Long,
@@ -83,7 +90,15 @@ fun TopToolbar(
 ) {
     val colors = SudokuTheme.colors
     val time = formatTime(elapsedSeconds)
-    val level = stringResource(difficulty.labelRes())
+    val dateLabel = dailyEpochDay?.let { day ->
+        val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+        java.time.LocalDate.ofEpochDay(day).format(
+            java.time.format.DateTimeFormatter
+                .ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
+                .withLocale(locale),
+        )
+    }
+    val level = dateLabel ?: stringResource(difficulty.labelRes())
     val timeDescription = stringResource(R.string.timer_content_description, time)
     val statsDescription = if (showErrors) {
         level + ", " + pluralStringResource(R.plurals.mistakes, mistakes, mistakes) +
@@ -100,7 +115,7 @@ fun TopToolbar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            DifficultyTitle(difficulty = difficulty, onNewGame = onNewGame)
+            DifficultyTitle(difficulty = difficulty, label = dateLabel, onNewGame = onNewGame)
             if (showErrors) {
                 Text(
                     text = stringResource(R.string.mistakes_label, mistakes),
@@ -131,13 +146,14 @@ private val ToolbarTextStyle = TextStyle(
 @Composable
 private fun DifficultyTitle(
     difficulty: Difficulty,
+    label: String? = null,
     onNewGame: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = SudokuTheme.colors
 
     BasicText(
-        text = stringResource(difficulty.labelRes()),
+        text = label ?: stringResource(difficulty.labelRes()),
         style = TextStyle(
             color = colors.ink,
             fontFamily = AppFont,
@@ -367,37 +383,180 @@ fun LoadingOverlay() {
 }
 
 @Composable
-fun PauseOverlay(onResume: () -> Unit) {
+fun PauseOverlay(
+    state: GameUiState,
+    onResume: () -> Unit,
+    onUndo: () -> Unit,
+    onRestart: () -> Unit,
+) {
     val colors = SudokuTheme.colors
+    var confirmRestart by remember { mutableStateOf(false) }
+    val cardShape = RoundedCornerShape(24.dp)
 
     BoardOverlay {
-        BasicText(
-            text = stringResource(R.string.pause_title),
-            style = TextStyle(
+        Column(
+            modifier = Modifier
+                .widthIn(max = 380.dp)
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp)
+                .verticalScroll(rememberScrollState())
+                .background(colors.paperAlt, cardShape)
+                .border(1.dp, colors.gridLine, cardShape)
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = stringResource(R.string.pause_title),
                 color = colors.ink,
+                fontSize = 26.sp,
                 fontFamily = AppFont,
                 fontWeight = FontWeight.Bold,
-            ),
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.fillMaxWidth()) {
+                PauseStat(
+                    label = stringResource(R.string.stats_time),
+                    value = formatTime(state.elapsedSeconds),
+                    modifier = Modifier.weight(1f),
+                )
+                PauseStat(
+                    label = stringResource(R.string.pause_stat_errors),
+                    value = "${state.mistakes.coerceAtMost(3)}/3",
+                    modifier = Modifier.weight(1f),
+                )
+                PauseStat(
+                    label = stringResource(R.string.pause_stat_level),
+                    value = stringResource(state.difficulty.labelRes()),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(colors.brandWash)
+                    .alpha(if (state.canUndo) 1f else 0.5f)
+                    .clickable(enabled = state.canUndo, role = Role.Button, onClick = onUndo)
+                    .padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .background(colors.brand.copy(alpha = 0.18f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    SketchIcon(
+                        icon = UNDO,
+                        tint = colors.brand,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.action_undo),
+                        color = colors.ink,
+                        fontSize = 17.sp,
+                        fontFamily = AppFont,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = stringResource(R.string.pause_undo_desc),
+                        color = colors.inkSoft,
+                        fontSize = 13.sp,
+                        fontFamily = AppFont,
+                    )
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 54.dp)
+                    .clip(RoundedCornerShape(27.dp))
+                    .background(colors.buttonPrimary)
+                    .clickable(role = Role.Button, onClick = onResume)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                SketchIcon(
+                    icon = SketchIcon.PLAY,
+                    tint = colors.buttonOnPrimary,
+                    modifier = Modifier.size(24.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.pause_resume_game),
+                    color = colors.buttonOnPrimary,
+                    fontSize = 18.sp,
+                    fontFamily = AppFont,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.pause_restart),
+                color = colors.inkSoft,
+                fontSize = 14.sp,
+                fontFamily = AppFont,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 1.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .heightIn(min = 44.dp)
+                    .clickable(role = Role.Button) { confirmRestart = true }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+        }
+    }
+
+    if (confirmRestart) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirmRestart = false },
+            title = { Text(stringResource(R.string.pause_restart_confirm_title)) },
+            text = { Text(stringResource(R.string.pause_restart_confirm_body)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        confirmRestart = false
+                        onRestart()
+                    },
+                ) { Text(stringResource(R.string.pause_restart)) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { confirmRestart = false }) {
+                    Text(stringResource(R.string.pause_restart_cancel))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun PauseStat(label: String, value: String, modifier: Modifier = Modifier) {
+    val colors = SudokuTheme.colors
+
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = label,
+            color = colors.inkSoft,
+            fontSize = 13.sp,
+            fontFamily = AppFont,
             maxLines = 1,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = 24.sp,
-                maxFontSize = 36.sp,
-                stepSize = 1.sp,
-            ),
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            text = stringResource(R.string.pause_subtitle),
-            color = colors.inkSoft,
-            fontSize = 16.sp,
+            text = value,
+            color = colors.ink,
+            fontSize = 17.sp,
             fontFamily = AppFont,
-        )
-        Spacer(Modifier.height(18.dp))
-        OverlayButton(
-            text = stringResource(R.string.action_resume),
-            primary = true,
-            seed = 600,
-            onClick = onResume,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            textAlign = TextAlign.Center,
         )
     }
 }

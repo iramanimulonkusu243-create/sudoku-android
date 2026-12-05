@@ -102,4 +102,16 @@
     <string name="records_hint_with_mistakes">Mejor tiempo y partidas resueltas con errores.</string>
     <string name="theme_lake">Lago Tanganica</string>
     <string name="mistakes_label">Errores: %1$d</string>
+    <string name="wheel_title">Ruleta de la suerte</string>
+    <string name="wheel_spinning">La ruleta está girando…</string>
+    <string name="daily_level_wheel">Nivel: sorteado por la ruleta</string>
+    <string name="daily_catch_up">Aún sin resolver: puedes recuperarlo.</string>
+    <string name="pause_stat_errors">Errores</string>
+    <string name="pause_stat_level">Dificultad</string>
+    <string name="pause_undo_desc">Volver atrás y hacer cambios</string>
+    <string name="pause_resume_game">Reanudar el juego</string>
+    <string name="pause_restart">REINICIAR</string>
+    <string name="pause_restart_confirm_title">¿Reiniciar este tablero?</string>
+    <string name="pause_restart_confirm_body">Tu progreso y el cronómetro de este tablero se reiniciarán.</string>
+    <string name="pause_restart_cancel">Cancelar</string>
 </resources>

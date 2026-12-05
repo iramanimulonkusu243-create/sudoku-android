@@ -94,4 +94,16 @@
     <string name="records_hint_with_mistakes">Muda bora na idadi ya michezo iliyotatuliwa na makosa.</string>
     <string name="theme_lake">Ziwa Tanganyika</string>
     <string name="mistakes_label">Makosa: %1$d</string>
+    <string name="wheel_title">Gurudumu la bahati</string>
+    <string name="wheel_spinning">Gurudumu linazunguka…</string>
+    <string name="daily_level_wheel">Kiwango: kimechaguliwa na gurudumu la bahati</string>
+    <string name="daily_catch_up">Bado haijatatuliwa: unaweza kuifidia.</string>
+    <string name="pause_stat_errors">Makosa</string>
+    <string name="pause_stat_level">Ugumu</string>
+    <string name="pause_undo_desc">Rudi nyuma na ufanye mabadiliko</string>
+    <string name="pause_resume_game">Endelea na mchezo</string>
+    <string name="pause_restart">ANZA UPYA</string>
+    <string name="pause_restart_confirm_title">Anza upya fumbo hili?</string>
+    <string name="pause_restart_confirm_body">Maendeleo yako na kipima muda cha fumbo hili vitawekwa upya.</string>
+    <string name="pause_restart_cancel">Ghairi</string>
 </resources>

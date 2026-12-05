@@ -94,4 +94,16 @@
     <string name="records_hint_with_mistakes">Ntango ya malamu mpe motángo ya masano ebongisami na mabunga.</string>
     <string name="theme_lake">Ebale Tanganyika</string>
     <string name="mistakes_label">Mabunga: %1$d</string>
+    <string name="wheel_title">Kalibu ya esengo</string>
+    <string name="wheel_spinning">Kalibu ezali kobaluka…</string>
+    <string name="daily_level_wheel">Level: ekeli na kalibu ya esengo</string>
+    <string name="daily_catch_up">Esilisami naino te: okoki kozongela yango.</string>
+    <string name="pause_stat_errors">Mabunga</string>
+    <string name="pause_stat_level">Level</string>
+    <string name="pause_undo_desc">Zonga sima mpe ba changements</string>
+    <string name="pause_resume_game">Kobá lisano</string>
+    <string name="pause_restart">KOKANGA SIKA</string>
+    <string name="pause_restart_confirm_title">Kobanda lisano oyo lisusu?</string>
+    <string name="pause_restart_confirm_body">Progrès na yo na chronomètre ya lisano oyo ekozonga na zéro.</string>
+    <string name="pause_restart_cancel">Kozanga</string>
 </resources>
