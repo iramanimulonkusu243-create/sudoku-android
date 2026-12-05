@@ -122,5 +122,9 @@
     <string name="pause_tip_rotate">Gira el tablero; los dígitos siempre quedan rectos.</string>
     <string name="pause_tip_brush_title">Entrada rápida</string>
     <string name="pause_tip_brush">Mantén pulsado un dígito y toca casillas vacías para rellenarlas.</string>
+    <string name="settings_audio">Audio</string>
+    <string name="settings_sfx">Efectos de sonido</string>
+    <string name="settings_music">Música de ambiente</string>
+    <string name="settings_volume">Volumen</string>
     <string name="settings_victory_celebrations">Celebración de victoria</string>
 </resources>

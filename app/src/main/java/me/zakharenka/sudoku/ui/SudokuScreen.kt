@@ -113,6 +113,8 @@ import me.zakharenka.sudoku.GameUiState
 import me.zakharenka.sudoku.BuildConfig
 import me.zakharenka.sudoku.R
 import me.zakharenka.sudoku.SudokuViewModel
+import me.zakharenka.sudoku.audio.LocalGameAudio
+import me.zakharenka.sudoku.audio.Sfx
 import me.zakharenka.sudoku.data.DataError
 import me.zakharenka.sudoku.data.DataTransferResult
 import me.zakharenka.sudoku.data.ThemeMode
@@ -160,6 +162,8 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
     val winDismissed = dismissedGameId == state.gameId
     val keyboardFocus = remember { FocusRequester() }
 
+    OpenCloseSound(dialogOpen)
+
     LaunchedEffect(dialogOpen, state.paused, state.won) {
         if (!dialogOpen && !state.paused && !state.won) {
             keyboardFocus.requestFocus()
@@ -186,11 +190,11 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
         if (dialogOpen) {
             if (!state.paused && !state.loading && !state.won) {
                 pausedByDialog = true
-                viewModel.pause()
+                viewModel.pause(silent = true)
             }
         } else if (pausedByDialog) {
             pausedByDialog = false
-            viewModel.resume()
+            viewModel.resume(silent = true)
         }
     }
 
@@ -1501,6 +1505,8 @@ internal fun SettingsDialog(
             onToggle = { onKeypadSoundChange(!keypadSoundEnabled) },
         )
 
+        AudioSettingsSection()
+
         SettingsCheckRow(
             label = stringResource(R.string.settings_victory_celebrations),
             checked = victoryCelebrations,
@@ -2061,4 +2067,85 @@ private fun openAppLanguageSettings(context: Context) {
 
     runCatching { context.startActivity(appLocaleIntent) }
         .recoverCatching { context.startActivity(fallbackIntent) }
+}
+
+/** Effects and ambient music: independent switches and 0–100 % volumes, saved automatically. */
+@Composable
+private fun AudioSettingsSection() {
+    val audio = LocalGameAudio.current ?: return
+
+    Spacer(Modifier.height(6.dp))
+    SectionLabel(stringResource(R.string.settings_audio))
+
+    SettingsCheckRow(
+        label = stringResource(R.string.settings_sfx),
+        checked = audio.sfxEnabled,
+        seed = 838,
+        onToggle = { audio.updateSfxEnabled(!audio.sfxEnabled) },
+    )
+    AudioVolumeRow(
+        label = stringResource(R.string.settings_volume),
+        percent = audio.sfxVolume,
+        enabled = audio.sfxEnabled,
+        onChange = audio::updateSfxVolume,
+        onFinished = { audio.play(Sfx.CORRECT) },
+    )
+
+    SettingsCheckRow(
+        label = stringResource(R.string.settings_music),
+        checked = audio.musicEnabled,
+        seed = 839,
+        onToggle = { audio.updateMusicEnabled(!audio.musicEnabled) },
+    )
+    AudioVolumeRow(
+        label = stringResource(R.string.settings_volume),
+        percent = audio.musicVolume,
+        enabled = audio.musicEnabled,
+        onChange = audio::updateMusicVolume,
+        onFinished = {},
+    )
+}
+
+@Composable
+private fun AudioVolumeRow(
+    label: String,
+    percent: Int,
+    enabled: Boolean,
+    onChange: (Int) -> Unit,
+    onFinished: () -> Unit,
+) {
+    val colors = SudokuTheme.colors
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            color = if (enabled) colors.inkSoft else colors.inkSoft.copy(alpha = 0.5f),
+            fontSize = 14.sp,
+            fontFamily = AppFont,
+        )
+        androidx.compose.material3.Slider(
+            value = percent.toFloat(),
+            onValueChange = { onChange(it.toInt()) },
+            onValueChangeFinished = onFinished,
+            valueRange = 0f..100f,
+            enabled = enabled,
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 8.dp),
+        )
+        Text(
+            text = "$percent %",
+            color = if (enabled) colors.ink else colors.inkSoft.copy(alpha = 0.5f),
+            fontSize = 14.sp,
+            fontFamily = AppFont,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.widthIn(min = 48.dp),
+            textAlign = TextAlign.End,
+        )
+    }
 }

@@ -122,5 +122,9 @@
     <string name="pause_tip_rotate">Gire o tabuleiro; os dígitos ficam sempre retos.</string>
     <string name="pause_tip_brush_title">Preenchimento rápido</string>
     <string name="pause_tip_brush">Pressione e segure um dígito e toque nas células vazias para preenchê-las.</string>
+    <string name="settings_audio">Áudio</string>
+    <string name="settings_sfx">Efeitos sonoros</string>
+    <string name="settings_music">Música ambiente</string>
+    <string name="settings_volume">Volume</string>
     <string name="settings_victory_celebrations">Celebração de vitória</string>
 </resources>

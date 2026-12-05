@@ -18,6 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
+import me.zakharenka.sudoku.audio.LocalGameAudio
+import me.zakharenka.sudoku.audio.Sfx
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -74,12 +77,29 @@ internal fun LuckyWheelDialog(
     val measurer = rememberTextMeasurer()
     val labels = levels.map { stringResource(it.labelRes()) }
 
+    val audio = LocalGameAudio.current
+
+    // One tick each time the pointer passes a real boundary between two levels, so the
+    // click rate follows the wheel's actual speed and stops as soon as the wheel does.
     LaunchedEffect(Unit) {
+        var lastBoundary = 0
+        snapshotFlow { rotation.value }.collect { angle ->
+            val boundary = (angle / sector).toInt()
+            if (boundary > lastBoundary) {
+                audio?.play(Sfx.WHEEL_TICK)
+            }
+            lastBoundary = boundary
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        audio?.play(Sfx.WHEEL_START)
         val center = levels.indexOf(target) * sector + sector / 2f
         val jitter = (Random.nextFloat() - 0.5f) * sector * 0.6f
         val finalAngle = 360f * 5 + (360f - center) + jitter
         rotation.animateTo(finalAngle, tween(3600, easing = FastOutSlowInEasing))
         finished = true
+        audio?.play(Sfx.WHEEL_RESULT)
         delay(1300)
         onResult(target)
     }

@@ -122,5 +122,9 @@
     <string name="pause_tip_rotate">Поворачивайте поле; цифры всегда остаются прямыми.</string>
     <string name="pause_tip_brush_title">Быстрый ввод</string>
     <string name="pause_tip_brush">Долго нажмите на цифру, затем касайтесь пустых клеток, чтобы заполнить их.</string>
+    <string name="settings_audio">Звук</string>
+    <string name="settings_sfx">Звуковые эффекты</string>
+    <string name="settings_music">Фоновая музыка</string>
+    <string name="settings_volume">Громкость</string>
     <string name="settings_victory_celebrations">Анимация победы</string>
 </resources>
