@@ -198,6 +198,11 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         val existing = data.games.firstOrNull { it.dailyEpochDay == epochDay }
 
         if (existing == null) {
+            // The grid of this very day is already being generated: do not ask the wheel again.
+            if (uiState.loading && uiState.dailyEpochDay == epochDay) {
+                return
+            }
+
             if (difficulty == null) {
                 uiState = uiState.copy(wheelDay = epochDay)
                 return
