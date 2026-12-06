@@ -127,4 +127,18 @@
     <string name="settings_music">Hintergrundmusik</string>
     <string name="settings_volume">Lautstärke</string>
     <string name="settings_victory_celebrations">Siegesanimation</string>
+    <string name="hint_title_last">Letzte verbleibende Zelle</string>
+    <string name="hint_title_naked">Einzig mögliche Zahl</string>
+    <string name="hint_stage1_desc">Beachte diese Zellen und ihren Bereich</string>
+    <string name="hint_region_row">dieser Zeile</string>
+    <string name="hint_region_column">dieser Spalte</string>
+    <string name="hint_region_box">diesem Block</string>
+    <string name="hint_stage2_hidden">In %1$s bleibt nur eine Zelle für den Kandidaten %2$s</string>
+    <string name="hint_stage2_last">In %1$s sind alle Zahlen außer %2$s bereits gesetzt</string>
+    <string name="hint_stage2_naked">Die anderen Ziffern stehen bereits in Zeile, Spalte und Block dieser Zelle</string>
+    <string name="hint_stage3">Diese Zelle kann nur den Kandidaten %1$s enthalten, weil es die einzige Möglichkeit ist</string>
+    <string name="hint_stage3_naked">Diese Zelle kann nur die %1$s enthalten, weil alle anderen Ziffern ringsum bereits gesetzt sind</string>
+    <string name="hint_next">Weiter</string>
+    <string name="hint_back">Zurück</string>
+    <string name="hint_apply">Anwenden</string>
 </resources>

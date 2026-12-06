@@ -127,4 +127,18 @@
     <string name="settings_music">Фонова музика</string>
     <string name="settings_volume">Гучність</string>
     <string name="settings_victory_celebrations">Анімація перемоги</string>
+    <string name="hint_title_last">Остання клітинка</string>
+    <string name="hint_title_naked">Єдина можлива цифра</string>
+    <string name="hint_stage1_desc">Зверніть увагу на ці клітинки та їхню зону</string>
+    <string name="hint_region_row">цьому рядку</string>
+    <string name="hint_region_column">цьому стовпці</string>
+    <string name="hint_region_box">цьому блоці</string>
+    <string name="hint_stage2_hidden">У %1$s залишилася лише одна клітинка для кандидата %2$s</string>
+    <string name="hint_stage2_last">У %1$s усі числа, крім %2$s, уже розставлені</string>
+    <string name="hint_stage2_naked">Решта цифр уже є в рядку, стовпці та блоці цієї клітинки</string>
+    <string name="hint_stage3">Ця клітинка може бути лише кандидатом %1$s, бо це єдиний можливий варіант</string>
+    <string name="hint_stage3_naked">У цій клітинці може бути лише %1$s, бо всі інші цифри вже стоять навколо</string>
+    <string name="hint_next">Далі</string>
+    <string name="hint_back">Назад</string>
+    <string name="hint_apply">Застосувати</string>
 </resources>

@@ -197,6 +197,23 @@ class SudokuSession(
         return MoveOutcome(changed = true)
     }
 
+    /** Digits that are placed correctly (0 for empty or wrong cells): the base of hint deductions. */
+    fun knownDigits(): IntArray = IntArray(CELLS) { if (cells[it].value == solution[it]) cells[it].value else 0 }
+
+    /** Applies the hint to one precise cell; does nothing when it is already filled correctly. */
+    fun hintAt(index: Int): MoveOutcome {
+        if (won || hintsRemaining <= 0 || index !in 0 until CELLS) {
+            return MoveOutcome()
+        }
+
+        if (cells[index].given || cells[index].value == solution[index]) {
+            return MoveOutcome()
+        }
+
+        selected = index
+        return hint()
+    }
+
     fun hint(): MoveOutcome {
         if (won) {
             return MoveOutcome()

@@ -119,4 +119,18 @@
     <string name="settings_music">Muziki wa mandharinyuma</string>
     <string name="settings_volume">Kiwango cha sauti</string>
     <string name="settings_victory_celebrations">Sherehe ya ushindi</string>
+    <string name="hint_title_last">Kisanduku cha mwisho kilichobaki</string>
+    <string name="hint_title_naked">Nambari pekee inayowezekana</string>
+    <string name="hint_stage1_desc">Angalia visanduku hivi na eneo lake</string>
+    <string name="hint_region_row">safu mlalo hii</string>
+    <string name="hint_region_column">safu wima hii</string>
+    <string name="hint_region_box">kizuizi hiki</string>
+    <string name="hint_stage2_hidden">Katika %1$s, kimebaki kisanduku kimoja tu cha mgombea %2$s</string>
+    <string name="hint_stage2_last">Katika %1$s, nambari zote isipokuwa %2$s tayari zimewekwa</string>
+    <string name="hint_stage2_naked">Tarakimu nyingine tayari zipo katika safu mlalo, safu wima na kizuizi cha kisanduku hiki</string>
+    <string name="hint_stage3">Kisanduku hiki kinaweza kuwa mgombea %1$s pekee, kwa sababu ndiyo chaguo pekee linalowezekana</string>
+    <string name="hint_stage3_naked">Kisanduku hiki kinaweza kuwa na %1$s pekee, kwa sababu tarakimu nyingine zote tayari zimewekwa kuzunguka</string>
+    <string name="hint_next">Endelea</string>
+    <string name="hint_back">Rudi</string>
+    <string name="hint_apply">Tumia</string>
 </resources>

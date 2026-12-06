@@ -127,4 +127,18 @@
     <string name="settings_music">Фоновая музыка</string>
     <string name="settings_volume">Громкость</string>
     <string name="settings_victory_celebrations">Анимация победы</string>
+    <string name="hint_title_last">Последняя оставшаяся клетка</string>
+    <string name="hint_title_naked">Единственная возможная цифра</string>
+    <string name="hint_stage1_desc">Обратите внимание на эти клетки и их область</string>
+    <string name="hint_region_row">этой строке</string>
+    <string name="hint_region_column">этом столбце</string>
+    <string name="hint_region_box">этом блоке</string>
+    <string name="hint_stage2_hidden">В %1$s остаётся только одна клетка для кандидата %2$s</string>
+    <string name="hint_stage2_last">В %1$s все числа, кроме %2$s, уже расставлены</string>
+    <string name="hint_stage2_naked">Остальные цифры уже есть в строке, столбце и блоке этой клетки</string>
+    <string name="hint_stage3">Эта клетка может быть только кандидатом %1$s, потому что это единственный возможный вариант</string>
+    <string name="hint_stage3_naked">В этой клетке может быть только %1$s, потому что все остальные цифры уже стоят вокруг</string>
+    <string name="hint_next">Далее</string>
+    <string name="hint_back">Назад</string>
+    <string name="hint_apply">Применить</string>
 </resources>
