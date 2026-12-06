@@ -4,6 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,6 +60,7 @@ import me.zakharenka.sudoku.ui.theme.AppFont
 import me.zakharenka.sudoku.ui.theme.SudokuTheme
 
 private const val MAX_MONTHS_BACK = 24
+private val DaySelectedGreen = Color(0xFF2ECC71)
 
 @Composable
 internal fun DailyScreen(
@@ -73,78 +79,46 @@ internal fun DailyScreen(
     val overview = remember(state.savedGames, month, state.today) {
         DailyChallenge.overview(state.savedGames, month, today, zone)
     }
-    val monthName = month.month.getDisplayName(DateTextStyle.FULL, locale)
+
+    var showRewards by rememberSaveable { mutableStateOf(false) }
+    val shortMonth = month.month.getDisplayName(DateTextStyle.SHORT, locale)
         .replaceFirstChar { it.titlecase(locale) }
 
-    ScreenColumn {
+    val selected = LocalDate.ofEpochDay(selectedDay)
+    val allCompleted = remember(state.savedGames) { DailyChallenge.completedDays(state.savedGames, zone) }
+    val selectedDone = selectedDay in allCompleted
+    val isToday = selectedDay == state.today
+    val isFuture = selectedDay > state.today
+    val dateText = remember(selectedDay, locale) {
+        selected.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale))
+    }
+
+    // Full-screen page: the banner is attached to the calendar, both reach the screen edges.
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.paper)
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         DailyHero(
-            title = "$monthName ${month.year}",
+            title = "$shortMonth ${month.year}",
             prevLabel = stringResource(R.string.daily_prev),
             nextLabel = stringResource(R.string.daily_next),
+            rewardsLabel = stringResource(R.string.daily_badges),
             canPrev = shownIndex > currentIndex - MAX_MONTHS_BACK,
             canNext = shownIndex < currentIndex,
             onPrev = { monthIndex = shownIndex - 1 },
             onNext = { monthIndex = shownIndex + 1 },
+            onRewards = { showRewards = true },
         )
 
-        Spacer(Modifier.height(12.dp))
-
-        // Month and year banner with the month's progress.
         Column(
             modifier = Modifier
+                .widthIn(max = 640.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(colors.brandWash)
-                .border(1.dp, colors.gridLine, RoundedCornerShape(24.dp))
-                .padding(16.dp),
+                .padding(horizontal = 12.dp, vertical = 16.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SketchIcon(
-                    icon = SketchIcon.TROPHY,
-                    tint = colors.brand,
-                    modifier = Modifier.size(24.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(
-                        R.string.daily_month_progress,
-                        overview.monthCompleted,
-                        overview.monthPlayable,
-                    ),
-                    color = colors.ink,
-                    fontSize = 16.sp,
-                    fontFamily = AppFont,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            ProgressBar(
-                fraction = if (overview.monthPlayable == 0) {
-                    0f
-                } else {
-                    overview.monthCompleted.toFloat() / overview.monthPlayable
-                },
-            )
-            Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(
-                    text = stringResource(R.string.daily_streak) + " : " + overview.currentStreak,
-                    color = colors.ink,
-                    fontSize = 14.sp,
-                    fontFamily = AppFont,
-                )
-                Text(
-                    text = stringResource(R.string.daily_best_streak) + " : " + overview.bestStreak,
-                    color = colors.ink,
-                    fontSize = 14.sp,
-                    fontFamily = AppFont,
-                )
-            }
-        }
-
-        Spacer(Modifier.height(12.dp))
-
-        GlassCard {
             WeekdayHeader(locale)
             Spacer(Modifier.height(6.dp))
             val first = month.atDay(1)
@@ -171,20 +145,9 @@ internal fun DailyScreen(
                     }
                 }
             }
-        }
 
-        Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(18.dp))
 
-        val selected = LocalDate.ofEpochDay(selectedDay)
-        val allCompleted = remember(state.savedGames) { DailyChallenge.completedDays(state.savedGames, zone) }
-        val selectedDone = selectedDay in allCompleted
-        val isToday = selectedDay == state.today
-        val isFuture = selectedDay > state.today
-        val dateText = remember(selectedDay, locale) {
-            selected.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale))
-        }
-
-        GlassCard {
             Text(
                 text = dateText.replaceFirstChar { it.titlecase(locale) },
                 color = colors.ink,
@@ -225,62 +188,10 @@ internal fun DailyScreen(
                 onClick = { onPlay(selectedDay) },
             )
         }
-
-        Spacer(Modifier.height(12.dp))
-
-        GlassCard {
-            SectionTitle(stringResource(R.string.daily_badges))
-            DailyBadge.entries.forEach { badge ->
-                BadgeRow(badge = badge, unlocked = badge in overview.badges)
-            }
-        }
     }
-}
 
-@Composable
-private fun MonthArrow(label: String, forward: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val colors = SudokuTheme.colors
-
-    Box(
-        modifier = Modifier
-            .size(ButtonMetrics.calendarArrowSize)
-            .alpha(if (enabled) 1f else 0.3f)
-            .clip(CircleShape)
-            .semantics { contentDescription = label }
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        SketchIcon(
-            icon = SketchIcon.BACK,
-            tint = colors.ink,
-            modifier = Modifier
-                .size(ButtonMetrics.calendarArrowGlyphSize)
-                .then(if (forward) Modifier.rotate(180f) else Modifier),
-        )
-    }
-}
-
-@Composable
-private fun ProgressBar(fraction: Float) {
-    val colors = SudokuTheme.colors
-    val clamped = fraction.coerceIn(0f, 1f)
-
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(8.dp)
-            .clip(CircleShape)
-            .background(colors.paperSunken),
-    ) {
-        if (clamped > 0f) {
-            Box(
-                Modifier
-                    .fillMaxWidth(clamped)
-                    .height(8.dp)
-                    .clip(CircleShape)
-                    .background(colors.brand),
-            )
-        }
+    if (showRewards) {
+        RewardsDialog(state = state, onDismiss = { showRewards = false })
     }
 }
 
@@ -325,11 +236,11 @@ private fun DayCell(
             .aspectRatio(0.9f)
             .padding(2.dp)
             .alpha(if (future) 0.45f else 1f)
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (isSelected) colors.brandWash else Color.Transparent)
+            .clip(CircleShape)
+            .background(if (isSelected) DaySelectedGreen else Color.Transparent)
             .then(
-                if (isToday) {
-                    Modifier.border(2.dp, colors.brand, RoundedCornerShape(14.dp))
+                if (isToday && !isSelected) {
+                    Modifier.border(2.dp, colors.brand, CircleShape)
                 } else {
                     Modifier
                 },
@@ -341,7 +252,11 @@ private fun DayCell(
     ) {
         Text(
             text = date.dayOfMonth.toString(),
-            color = if (isToday) colors.brand else colors.ink,
+            color = when {
+                isSelected -> Color.White
+                isToday -> colors.brand
+                else -> colors.ink
+            },
             fontSize = 15.sp,
             fontFamily = AppFont,
             fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal,
@@ -350,7 +265,7 @@ private fun DayCell(
         if (done) {
             SketchIcon(
                 icon = SketchIcon.TROPHY,
-                tint = colors.brand,
+                tint = if (isSelected) Color.White else colors.brand,
                 modifier = Modifier.size(16.dp),
             )
         } else {
@@ -360,7 +275,7 @@ private fun DayCell(
 }
 
 @Composable
-private fun BadgeRow(badge: DailyBadge, unlocked: Boolean) {
+internal fun BadgeRow(badge: DailyBadge, unlocked: Boolean) {
     val colors = SudokuTheme.colors
     val (title, description) = when (badge) {
         DailyBadge.FIRST_DAY -> R.string.badge_first_day to R.string.badge_first_day_desc
