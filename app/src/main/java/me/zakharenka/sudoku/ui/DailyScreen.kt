@@ -77,6 +77,10 @@ internal fun DailyScreen(
         .replaceFirstChar { it.titlecase(locale) }
 
     ScreenColumn {
+        DailyHero()
+
+        Spacer(Modifier.height(12.dp))
+
         // Month and year banner with the month's progress.
         Column(
             modifier = Modifier
