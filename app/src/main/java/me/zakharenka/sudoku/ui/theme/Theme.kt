@@ -54,6 +54,11 @@ data class SketchColors(
     // Brand blue for icons, tabs and highlights outside the board (board colours are separate).
     val brand: Color = accent,
     val brandWash: Color = accentWash,
+    // Game screen: page background and board highlight fills.
+    val gameBg: Color = paper,
+    val selectFill: Color = Color(0x8C5AB8FF),
+    val peerFill: Color = Color(0x2E6CB9F5),
+    val sameFill: Color = Color(0x47FFD84D),
 )
 
 val LightSketchColors = SketchColors(
@@ -86,6 +91,10 @@ val LightSketchColors = SketchColors(
     buttonDisabled = Color(0xFFE6E9EF),
     brand = Color(0xFF3867E8),
     brandWash = Color(0xFFEAF0FF),
+    gameBg = Color(0xFFF5F6FB),
+    selectFill = Color(0xFFC2D3FF),
+    peerFill = Color(0xFFE8EAF6),
+    sameFill = Color(0xFFC5C9E0),
 )
 
 val DarkSketchColors = SketchColors(
@@ -118,6 +127,10 @@ val DarkSketchColors = SketchColors(
     buttonDisabled = Color(0xFF30343D),
     brand = Color(0xFF7C9BFF),
     brandWash = Color(0xFF29364F),
+    gameBg = Color(0xFF000000),
+    selectFill = Color(0xFF2B4A8F),
+    peerFill = Color(0xFF1B1F2E),
+    sameFill = Color(0xFF353B57),
 )
 
 val LakeSketchColors = SketchColors(

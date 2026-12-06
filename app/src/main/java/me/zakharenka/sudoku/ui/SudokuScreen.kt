@@ -1,5 +1,7 @@
 package me.zakharenka.sudoku.ui
 
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.shadow
 import me.zakharenka.sudoku.ui.sketch.SketchIcon.PLUS
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
@@ -161,6 +163,9 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
     val dialogOpen = showRecords || showHistory || showRules || showSettings || showNewGameDialog
     val winDismissed = dismissedGameId == state.gameId
     val keyboardFocus = remember { FocusRequester() }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val levelLabel = stringResource(state.difficulty.labelRes())
+    val shareLabel = stringResource(R.string.action_share)
 
     OpenCloseSound(dialogOpen)
 
@@ -217,7 +222,11 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
             }
             .focusable(),
     ) {
-        AppBackground()
+        if (colors.scenic) {
+            AppBackground()
+        } else {
+            Box(Modifier.fillMaxSize().background(colors.gameBg))
+        }
 
         BoxWithConstraints(
             modifier = Modifier
@@ -227,7 +236,7 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
             val isWide = maxWidth > maxHeight && maxWidth >= 600.dp
             val contentMax = if (isWide) 1120.dp else 600.dp
             // Portrait: the grid has priority; the keys take the height left over.
-            val widthBoard = minOf(maxWidth - 12.dp, contentMax)
+            val widthBoard = minOf(maxWidth - 36.dp, contentMax)
             val fullBoardSize = if (isWide) {
                 maxOf(240.dp, minOf(maxHeight - 160.dp, maxWidth * 0.55f))
             } else {
@@ -247,19 +256,32 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
                     .padding(horizontal = 6.dp, vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Header(
+                GameTopBar(
                     contentMax = contentMax,
                     state = state,
                     onHome = viewModel::goHome,
-                    onRules = { showRules = true },
-                    onHistory = {
-                        viewModel.openHistory()
-                        showHistory = true
+                    onRotate = { rotationQuarters += 1 },
+                    onTheme = { showSettings = true },
+                    onShare = {
+                        val level = state.dailyEpochDay?.let {
+                            java.time.LocalDate.ofEpochDay(it).toString()
+                        } ?: levelLabel
+                        val grid = (0 until 9).joinToString("\n") { r ->
+                            (0 until 9).joinToString(" ") { c ->
+                                state.cells.getOrNull(r * 9 + c)
+                                    ?.takeIf { it.given && it.value != 0 }
+                                    ?.value?.toString() ?: "·"
+                            }
+                        }
+                        val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(android.content.Intent.EXTRA_TEXT, "Sudoku Key · $level\n\n$grid")
+                        }
+                        context.startActivity(
+                            android.content.Intent.createChooser(send, shareLabel),
+                        )
                     },
                     onSettings = { showSettings = true },
-                    onRotate = { rotationQuarters += 1 },
-                    onTogglePause = viewModel::togglePause,
-                    onNewGame = { showNewGameDialog = true },
                 )
 
                 Spacer(Modifier.height(8.dp))
@@ -447,7 +469,9 @@ private fun GamePanel(
     }
 
     val board: @Composable () -> Unit = {
-        BoardBox(
+        GameCard(Modifier.width(boardSize + 16.dp).padding(horizontal = 0.dp)) {
+            GameStatsRow(state = state, onTogglePause = viewModel::togglePause)
+            BoardBox(
             state = state,
             sameHighlight = sameHighlight,
             onSelect = viewModel::select,
@@ -471,7 +495,8 @@ private fun GamePanel(
             onRestart = viewModel::restartCurrent,
             rotationQuarters = rotationQuarters,
             modifier = Modifier.size(boardSize),
-        )
+            )
+        }
     }
 
     if (isWide) {
@@ -493,12 +518,14 @@ private fun GamePanel(
     } else {
         board()
         Spacer(Modifier.height(12.dp))
-        GameControls(
-            state = state,
-            keyHeight = keyHeight,
-            viewModel = viewModel,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        GameCard(Modifier.width(boardSize + 16.dp)) {
+            GameControls(
+                state = state,
+                keyHeight = keyHeight,
+                viewModel = viewModel,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
@@ -652,82 +679,151 @@ private fun BoardBox(
 
 private const val MaxBoardZoom = 2.5f
 
-/** Discreet header: a row of round tool buttons, then the level and the time. */
+/** White rounded card used for the grid and the tools, as in the reference design. */
 @Composable
-private fun Header(
+private fun GameCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val colors = SudokuTheme.colors
+    val shape = RoundedCornerShape(16.dp)
+
+    Column(
+        modifier = modifier
+            .shadow(3.dp, shape, clip = false)
+            .clip(shape)
+            .background(if (colors.scenic) colors.paperSunken else colors.paper)
+            .then(if (colors.scenic) Modifier.border(1.dp, colors.gridLine, shape) else Modifier)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        content()
+    }
+}
+
+/** Level (or date) on the left, mistakes in the middle, time and pause on the right. */
+@Composable
+private fun GameStatsRow(state: GameUiState, onTogglePause: () -> Unit) {
+    val colors = SudokuTheme.colors
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val level = state.dailyEpochDay?.let { day ->
+        LocalDate.ofEpochDay(day).format(
+            DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(locale),
+        )
+    } ?: stringResource(state.difficulty.labelRes())
+    val time = me.zakharenka.sudoku.game.formatTime(state.elapsedSeconds)
+    val pauseLabel = stringResource(if (state.paused) R.string.action_resume else R.string.action_pause)
+    val textStyle = TextStyle(
+        color = colors.inkSoft,
+        fontFamily = AppFont,
+        fontSize = 19.sp,
+        platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),
+    )
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 6.dp, end = 2.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            Text(text = level, style = textStyle, maxLines = 1, softWrap = false)
+        }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            if (state.showErrors) {
+                Text(
+                    text = stringResource(R.string.mistakes_fraction, state.mistakes.coerceAtMost(3), 3),
+                    style = textStyle,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text = time, style = textStyle, maxLines = 1, softWrap = false)
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .semantics { contentDescription = pauseLabel }
+                    .clickable(enabled = !state.loading && !state.won, role = Role.Button, onClick = onTogglePause),
+                contentAlignment = Alignment.Center,
+            ) {
+                SketchIcon(
+                    icon = if (state.paused) PLAY else PAUSE,
+                    tint = colors.inkSoft,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Top bar: back on the left; points, rotate, theme, share and settings in a pill on the right. */
+@Composable
+private fun GameTopBar(
     contentMax: Dp,
     state: GameUiState,
     onHome: () -> Unit,
-    onRules: () -> Unit,
-    onHistory: () -> Unit,
-    onSettings: () -> Unit,
     onRotate: () -> Unit,
-    onTogglePause: () -> Unit,
-    onNewGame: () -> Unit,
+    onTheme: () -> Unit,
+    onShare: () -> Unit,
+    onSettings: () -> Unit,
 ) {
-    val colors = SudokuTheme.colors
-    val panel = RoundedCornerShape(24.dp)
-
-    Column(
+    Row(
         modifier = Modifier
             .widthIn(max = contentMax)
             .fillMaxWidth()
-            .then(
-                if (colors.scenic) {
-                    Modifier
-                        .background(colors.paperSunken, panel)
-                        .border(1.dp, colors.gridLine, panel)
-                } else {
-                    Modifier
-                },
-            )
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            HeaderIconButton(BACK, stringResource(R.string.action_back_home), onHome)
-            HeaderIconButton(INFO, stringResource(R.string.header_rules), onRules)
-            HeaderIconButton(HISTORY, stringResource(R.string.header_history), onHistory)
-            HeaderIconButton(SETTINGS, stringResource(R.string.header_settings), onSettings)
-            Spacer(Modifier.weight(1f))
+        BarPill {
+            BarIcon(BACK, stringResource(R.string.action_back_home), onHome)
+        }
+        BarPill {
             PointsChip(points = state.totalPoints)
-            Spacer(Modifier.width(8.dp))
-            HeaderIconButton(PLUS, stringResource(R.string.new_game), onNewGame)
+            BarIcon(SketchIcon.ROTATE, stringResource(R.string.action_rotate), onRotate, enabled = !state.loading)
+            BarIcon(SketchIcon.PALETTE, stringResource(R.string.settings_theme), onTheme)
+            BarIcon(SketchIcon.SHARE, stringResource(R.string.action_share), onShare, enabled = !state.loading)
+            BarIcon(SETTINGS, stringResource(R.string.header_settings), onSettings)
         }
+    }
+}
 
-        Spacer(Modifier.height(4.dp))
+@Composable
+private fun BarPill(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    val colors = SudokuTheme.colors
+    val shape = RoundedCornerShape(50)
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) {
-                TopToolbar(
-                    difficulty = state.difficulty,
-                    dailyEpochDay = state.dailyEpochDay,
-                    mistakes = state.mistakes,
-                    showErrors = state.showErrors,
-                    elapsedSeconds = state.elapsedSeconds,
-                    onNewGame = onNewGame,
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            HeaderIconButton(
-                icon = SketchIcon.ROTATE,
-                description = stringResource(R.string.action_rotate),
-                onClick = onRotate,
-                enabled = !state.loading,
-            )
-            Spacer(Modifier.width(8.dp))
-            HeaderIconButton(
-                icon = if (state.paused) PLAY else PAUSE,
-                description = stringResource(
-                    if (state.paused) R.string.action_resume else R.string.action_pause,
-                ),
-                onClick = onTogglePause,
-                enabled = !state.loading && !state.won,
-            )
-        }
+    Row(
+        modifier = Modifier
+            .shadow(3.dp, shape, clip = false)
+            .clip(shape)
+            .background(if (colors.scenic) colors.paperSunken else colors.paper)
+            .then(if (colors.scenic) Modifier.border(1.dp, colors.gridLine, shape) else Modifier)
+            .padding(horizontal = 6.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        content = content,
+    )
+}
+
+@Composable
+private fun BarIcon(icon: SketchIcon, description: String, onClick: () -> Unit, enabled: Boolean = true) {
+    val colors = SudokuTheme.colors
+
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .alpha(if (enabled) 1f else 0.4f)
+            .semantics { contentDescription = description }
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        SketchIcon(icon = icon, tint = colors.ink, modifier = Modifier.size(26.dp))
     }
 }
 
@@ -2055,10 +2151,10 @@ private fun ThemeMode.labelRes(): Int = when (this) {
 
 /** Portrait height taken by everything except the grid and the number keys. */
 /** The grid is deliberately drawn smaller than the space available. */
-private const val BoardScale = 0.88f
-private val ReservedHeight = 236.dp
-private val MinKeyHeight = 68.dp
-private val MaxKeyHeight = 96.dp
+private const val BoardScale = 1f
+private val ReservedHeight = 272.dp
+private val MinKeyHeight = 66.dp
+private val MaxKeyHeight = 86.dp
 
 private const val APP_LOCALE_SETTINGS_ACTION = "android.settings.APP_LOCALE_SETTINGS"
 private const val DEVELOPER_WEBSITE = "https://zakharenka.me"

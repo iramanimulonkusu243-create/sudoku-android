@@ -1,5 +1,8 @@
 package me.zakharenka.sudoku.ui
 
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.border
@@ -172,6 +175,7 @@ private fun DifficultyTitle(
     )
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun NumberPad(
     cells: List<Cell>,
@@ -211,7 +215,7 @@ fun NumberPad(
         modifier = Modifier
             .widthIn(max = 520.dp)
             .fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         for (number in 1..9) {
             val remaining = (9 - counts[number]).coerceAtLeast(0)
@@ -221,43 +225,47 @@ fun NumberPad(
             } else {
                 stringResource(R.string.number_remaining, number, remaining)
             }
+            val keyEnabled = enabled && (!complete || highlightOnly)
 
-            SketchButton(
-                onClick = {
-                    // The ViewModel invokes this immediately before mistake vibration,
-                    // keeping the audio and haptic start commands in the same click path.
-                    onNumber(number) {
-                        if (soundEnabled) {
-                            keyClickPlayer.play()
-                        }
-                    }
-                },
+            // Plain big blue digits with the remaining count below: no frame around the keys.
+            Column(
                 modifier = Modifier
                     .weight(1f)
-                    .height(keyHeight),
-                onLongClick = { if (!complete) onLongPress(number) },
-                active = number == brushDigit,
-                enabled = enabled && (!complete || highlightOnly),
-                fill = colors.paperSunken,
-                border = colors.gridLine,
-                shape = ButtonMetrics.keypadShape,
-                contentPadding = PaddingValues(0.dp),
-                description = description,
+                    .height(keyHeight)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(if (number == brushDigit) colors.brandWash else Color.Transparent)
+                    .alpha(if (complete) 0.35f else 1f)
+                    .semantics { contentDescription = description }
+                    .combinedClickable(
+                        enabled = keyEnabled,
+                        role = Role.Button,
+                        onLongClick = { if (!complete) onLongPress(number) },
+                        onClick = {
+                            // The ViewModel invokes this immediately before mistake vibration,
+                            // keeping the audio and haptic start commands in the same click path.
+                            onNumber(number) {
+                                if (soundEnabled) {
+                                    keyClickPlayer.play()
+                                }
+                            }
+                        },
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    DigitText(
-                        value = number,
-                        color = if (colors.scenic) colors.ink else colors.accent,
-                        size = 32.dp,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = remaining.toString(),
-                        color = colors.inkSoft,
-                        fontSize = countSize,
-                        fontFamily = AppFont,
-                    )
-                }
+                DigitText(
+                    value = number,
+                    color = if (colors.scenic) colors.ink else colors.brand,
+                    size = 46.dp,
+                    thin = true,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = remaining.toString(),
+                    color = colors.inkSoft,
+                    fontSize = countSize,
+                    fontFamily = AppFont,
+                )
             }
         }
     }
@@ -299,6 +307,8 @@ fun ActionRow(
             label = stringResource(R.string.action_notes),
             enabled = !locked,
             active = state.notesMode,
+            badge = stringResource(if (state.notesMode) R.string.notes_on_badge else R.string.notes_off_badge),
+            badgeOn = state.notesMode,
             onClick = onNotes,
             modifier = Modifier.weight(1f),
         )
@@ -306,7 +316,8 @@ fun ActionRow(
             icon = HINT,
             label = stringResource(R.string.action_hint),
             enabled = !locked && state.hintsRemaining > 0,
-            badge = state.hintsRemaining.toString(),
+            badge = stringResource(R.string.hint_free_badge, state.hintsRemaining),
+            badgeOn = true,
             onClick = onHint,
             modifier = Modifier.weight(1f),
         )
@@ -322,57 +333,59 @@ private fun ActionButton(
     modifier: Modifier = Modifier,
     active: Boolean = false,
     badge: String? = null,
+    badgeOn: Boolean = false,
 ) {
     val colors = SudokuTheme.colors
-    val contentColor = if (active) colors.buttonOnSecondary else colors.inkSoft
-    val labelSize = with(LocalDensity.current) { 12.dp.toSp() }
+    val contentColor = if (active) colors.brand else colors.inkSoft
     val description = if (badge == null) label else "$label $badge"
 
     Column(
-        modifier = modifier,
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .alpha(if (enabled) 1f else 0.4f)
+            .semantics {
+                selected = active
+                contentDescription = description
+            }
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box {
-            SketchButton(
-                onClick = onClick,
-                modifier = Modifier
-                    .size(ButtonMetrics.actionIconSize)
-                    .semantics { selected = active },
-                enabled = enabled,
-                fill = colors.paperSunken,
-                border = colors.gridLine,
-                active = active,
-                contentPadding = PaddingValues(0.dp),
-                description = description,
-            ) {
-                SketchIcon(icon = icon, tint = contentColor, modifier = Modifier.size(ButtonMetrics.actionGlyphSize))
-            }
+        Box(Modifier.fillMaxWidth().height(34.dp)) {
+            SketchIcon(
+                icon = icon,
+                tint = contentColor,
+                modifier = Modifier.align(Alignment.Center).size(30.dp),
+            )
             if (badge != null) {
-                Box(
+                Text(
+                    text = badge,
+                    color = if (badgeOn) Color.White else colors.ink,
+                    fontSize = 11.sp,
+                    fontFamily = AppFont,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    softWrap = false,
+                    style = ToolbarTextStyle,
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .size(20.dp)
-                        .background(colors.badge, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = badge,
-                        color = colors.onBadge,
-                        fontSize = labelSize,
-                        fontFamily = AppFont,
-                        fontWeight = FontWeight.Bold,
-                        style = ToolbarTextStyle,
-                    )
-                }
+                        .align(Alignment.TopCenter)
+                        .wrapContentSize(Alignment.TopCenter, unbounded = true)
+                        .offset(x = 26.dp, y = (-4).dp)
+                        .background(
+                            if (badgeOn) colors.brand else colors.inkSoft.copy(alpha = 0.25f),
+                            RoundedCornerShape(50),
+                        )
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                )
             }
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
             text = label,
             color = contentColor,
-            fontSize = labelSize,
+            fontSize = 15.sp,
             fontFamily = AppFont,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.Normal,
             maxLines = 1,
         )
     }

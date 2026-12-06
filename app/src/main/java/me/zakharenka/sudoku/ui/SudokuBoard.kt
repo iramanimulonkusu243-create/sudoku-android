@@ -225,9 +225,9 @@ private fun SudokuCell(
     // one discreet light blue. Identical digits get a soft yellow glow. Errors are only a red
     // digit (no red fill), so ordinary cells stay transparent.
     val wash = when {
-        selected -> SelectedBlue.copy(alpha = 0.55f)
-        same -> SameYellow.copy(alpha = 0.28f)
-        peer -> PeerBlue.copy(alpha = 0.18f)
+        selected -> colors.selectFill
+        same -> colors.sameFill
+        peer -> colors.peerFill
         else -> Color.Transparent
     }
 
@@ -236,7 +236,7 @@ private fun SudokuCell(
         selected -> colors.ink
         same -> colors.ink
         cell.given -> colors.ink
-        else -> colors.accent
+        else -> if (colors.scenic) colors.accent else colors.brand
     }
 
     val interactionSource = remember { MutableInteractionSource() }
@@ -288,7 +288,7 @@ private fun SudokuCell(
                 if (glow > 0f) {
                     drawRect(DigitYellow.copy(alpha = 0.85f * glow))
                 }
-                if (selected) {
+                if (selected && colors.scenic) {
                     val outer = 3.dp.toPx()
                     drawRect(
                         color = SelectedGlow.copy(alpha = 0.35f),
@@ -303,7 +303,7 @@ private fun SudokuCell(
                         size = Size(size.width - inner, size.height - inner),
                         style = Stroke(inner),
                     )
-                } else if (same) {
+                } else if (same && colors.scenic) {
                     val width = 1.5.dp.toPx()
                     drawRect(
                         color = SameYellow.copy(alpha = 0.45f),
@@ -350,7 +350,8 @@ private fun SudokuCell(
                         value = value,
                         color = textColor,
                         size = cellSize * 0.66f,
-                        bold = cell.given || cell.error,
+                        bold = colors.scenic && (cell.given || cell.error),
+                        thin = !colors.scenic,
                     )
                 }
             }
@@ -444,7 +445,7 @@ private fun arePeers(first: Int, second: Int): Boolean {
 
 /** A digit sized in dp, so the system font scale cannot make it overflow its cell. */
 @Composable
-internal fun DigitText(value: Int, color: Color, size: Dp, bold: Boolean = false) {
+internal fun DigitText(value: Int, color: Color, size: Dp, bold: Boolean = false, thin: Boolean = false) {
     val romanNumerals = LocalRomanNumerals.current
     val fontSize = with(LocalDensity.current) { size.toSp() } * if (romanNumerals) 0.62f else 1f
     val boardRotation = LocalBoardRotation.current
@@ -460,7 +461,7 @@ internal fun DigitText(value: Int, color: Color, size: Dp, bold: Boolean = false
         },
         style = TextStyle(
             fontFamily = AppFont,
-            fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
+            fontWeight = if (bold) FontWeight.SemiBold else if (thin) FontWeight.Light else FontWeight.Normal,
             fontSize = fontSize,
             lineHeight = fontSize,
             platformStyle = PlatformTextStyle(includeFontPadding = false),

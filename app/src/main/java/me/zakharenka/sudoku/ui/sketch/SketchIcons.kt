@@ -48,6 +48,8 @@ enum class SketchIcon {
     BACK,
     USER,
     ROTATE,
+    PALETTE,
+    SHARE,
 }
 
 /**
@@ -362,6 +364,34 @@ private fun BuiltInSketchIcon(
                 )
                 line(0.12f, -0.21f, 0.28f, -0.2f, 82)
                 line(0.12f, -0.21f, 0.15f, -0.37f, 83)
+            }
+
+            SketchIcon.PALETTE -> {
+                // Painter's palette: a blob outline with four colour dots.
+                val blob = Path().apply {
+                    val a = point(0f, -0.32f)
+                    moveTo(a.x, a.y)
+                    cubicTo(point(0.3f, -0.32f).x, point(0.3f, -0.32f).y, point(0.4f, -0.05f).x, point(0.4f, -0.05f).y, point(0.3f, 0.14f).x, point(0.3f, 0.14f).y)
+                    cubicTo(point(0.22f, 0.3f).x, point(0.22f, 0.3f).y, point(0.08f, 0.14f).x, point(0.08f, 0.14f).y, point(0.04f, 0.22f).x, point(0.04f, 0.22f).y)
+                    cubicTo(point(0f, 0.34f).x, point(0f, 0.34f).y, point(-0.14f, 0.34f).x, point(-0.14f, 0.34f).y, point(-0.26f, 0.26f).x, point(-0.26f, 0.26f).y)
+                    cubicTo(point(-0.44f, 0.12f).x, point(-0.44f, 0.12f).y, point(-0.42f, -0.32f).x, point(-0.42f, -0.32f).y, point(0f, -0.32f).x, point(0f, -0.32f).y)
+                    close()
+                }
+                drawPath(blob, tint, style = Stroke(stroke, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                listOf(-0.24f to -0.08f, -0.14f to -0.2f, 0.02f to -0.2f, -0.26f to 0.1f).forEach { (x, y) ->
+                    drawCircle(tint, radius = stroke * 0.8f, center = point(x, y))
+                }
+            }
+
+            SketchIcon.SHARE -> {
+                // Open square with an arrow leaving through its top-right corner.
+                line(-0.3f, -0.3f, 0.02f, -0.3f, 90)
+                line(-0.3f, -0.3f, -0.3f, 0.3f, 91)
+                line(-0.3f, 0.3f, 0.3f, 0.3f, 92)
+                line(0.3f, 0.3f, 0.3f, -0.02f, 93)
+                line(-0.02f, 0.02f, 0.32f, -0.32f, 94)
+                line(0.32f, -0.32f, 0.12f, -0.32f, 95)
+                line(0.32f, -0.32f, 0.32f, -0.12f, 96)
             }
 
             SketchIcon.HOME -> {

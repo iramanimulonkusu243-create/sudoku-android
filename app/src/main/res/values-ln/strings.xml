@@ -133,4 +133,9 @@
     <string name="hint_next">Kokoba</string>
     <string name="hint_back">Zonga</string>
     <string name="hint_apply">Salela</string>
+    <string name="notes_on_badge">EZALI</string>
+    <string name="notes_off_badge">EZALI TE</string>
+    <string name="hint_free_badge">Ya ofele × %1$d</string>
+    <string name="action_share">Kokabola</string>
+    <string name="mistakes_fraction">Mabunga: %1$d/%2$d</string>
 </resources>

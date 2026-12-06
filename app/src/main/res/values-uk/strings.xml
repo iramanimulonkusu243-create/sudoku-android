@@ -141,4 +141,9 @@
     <string name="hint_next">Далі</string>
     <string name="hint_back">Назад</string>
     <string name="hint_apply">Застосувати</string>
+    <string name="notes_on_badge">УВІМК</string>
+    <string name="notes_off_badge">ВИМК</string>
+    <string name="hint_free_badge">Безкоштовно × %1$d</string>
+    <string name="action_share">Поділитися</string>
+    <string name="mistakes_fraction">Помилки: %1$d/%2$d</string>
 </resources>

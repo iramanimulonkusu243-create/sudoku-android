@@ -133,4 +133,9 @@
     <string name="hint_next">Endelea</string>
     <string name="hint_back">Rudi</string>
     <string name="hint_apply">Tumia</string>
+    <string name="notes_on_badge">IMEWASHWA</string>
+    <string name="notes_off_badge">IMEZIMWA</string>
+    <string name="hint_free_badge">Bure × %1$d</string>
+    <string name="action_share">Shiriki</string>
+    <string name="mistakes_fraction">Makosa: %1$d/%2$d</string>
 </resources>
