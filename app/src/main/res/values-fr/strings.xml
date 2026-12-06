@@ -141,4 +141,9 @@
     <string name="hint_next">Suivant</string>
     <string name="hint_back">Retour</string>
     <string name="hint_apply">Appliquer</string>
+    <string name="notes_on_badge">ACTIVÉ</string>
+    <string name="notes_off_badge">DÉSACTIVÉ</string>
+    <string name="hint_free_badge">Gratuit × %1$d</string>
+    <string name="action_share">Partager</string>
+    <string name="mistakes_fraction">Erreur : %1$d/%2$d</string>
 </resources>

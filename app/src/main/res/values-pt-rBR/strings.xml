@@ -141,4 +141,9 @@
     <string name="hint_next">Avançar</string>
     <string name="hint_back">Voltar</string>
     <string name="hint_apply">Aplicar</string>
+    <string name="notes_on_badge">ATIVADO</string>
+    <string name="notes_off_badge">DESATIVADO</string>
+    <string name="hint_free_badge">Grátis × %1$d</string>
+    <string name="action_share">Compartilhar</string>
+    <string name="mistakes_fraction">Erros: %1$d/%2$d</string>
 </resources>
