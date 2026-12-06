@@ -1,6 +1,27 @@
 package me.zakharenka.sudoku.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import me.zakharenka.sudoku.R
+import me.zakharenka.sudoku.ui.sketch.SketchIcon
+import me.zakharenka.sudoku.ui.theme.AppFont
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,30 +51,47 @@ private const val RAY_COUNT = 24
 private const val STAR_SLOTS = 8
 
 /**
- * Blue "trophy" banner of the daily screen. The light rays turn slowly behind the trophy, and
- * small sparkles rotate on their own axis while they fade in and out at ever-changing places.
- * Everything animates inside the banner; the trophy itself never moves.
+ * Full-width blue banner of the daily screen: month title and arrows, the owner's trophy picture
+ * (never animated), slowly turning light rays and sparkles that spin and fade in and out.
  */
 @Composable
-internal fun DailyHero(modifier: Modifier = Modifier) {
+internal fun DailyHero(
+    title: String,
+    prevLabel: String,
+    nextLabel: String,
+    canPrev: Boolean,
+    canNext: Boolean,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val time = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
         while (true) {
             androidx.compose.runtime.withFrameMillis { time.floatValue = it / 1000f }
         }
     }
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
+    val bleed = 16.dp // the screen column pads its content by 16 dp: undo it for a full-width banner
 
     Box(
         modifier = modifier
-            .fillMaxWidth()
-            .height(230.dp)
-            .clip(shape)
-            .clearAndSetSemantics { },
+            .layout { measurable, constraints ->
+                val extra = bleed.roundToPx()
+                val placeable = measurable.measure(
+                    constraints.copy(
+                        minWidth = constraints.maxWidth + extra * 2,
+                        maxWidth = constraints.maxWidth + extra * 2,
+                    ),
+                )
+                layout(constraints.maxWidth, placeable.height) { placeable.place(-extra, 0) }
+            }
+            .height(270.dp)
+            .clip(shape),
     ) {
-        Canvas(Modifier.fillMaxWidth().height(230.dp)) {
+        Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) {
             val t = time.floatValue
-            val center = Offset(size.width / 2f, size.height * 0.52f)
+            val center = Offset(size.width / 2f, size.height * 0.56f)
             drawRect(
                 Brush.verticalGradient(listOf(Color(0xFF2F7DEA), Color(0xFF3A86F0), Color(0xFF2E78E4))),
             )
@@ -66,8 +104,52 @@ internal fun DailyHero(modifier: Modifier = Modifier) {
                 ),
             )
             drawStars(t)
-            drawTrophy(center)
         }
+
+        // The trophy picture stays perfectly still.
+        Image(
+            painter = painterResource(R.drawable.daily_trophy),
+            contentDescription = null,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 14.dp)
+                .height(190.dp),
+        )
+
+        Text(
+            text = title,
+            color = Color.White,
+            fontSize = 24.sp,
+            fontFamily = AppFont,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 18.dp),
+        )
+        HeroArrow(prevLabel, forward = false, enabled = canPrev, onClick = onPrev, modifier = Modifier.align(Alignment.CenterStart).padding(start = bleed + 4.dp))
+        HeroArrow(nextLabel, forward = true, enabled = canNext, onClick = onNext, modifier = Modifier.align(Alignment.CenterEnd).padding(end = bleed + 4.dp))
+    }
+}
+
+@Composable
+private fun HeroArrow(label: String, forward: Boolean, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .alpha(if (enabled) 1f else 0.35f)
+            .clip(CircleShape)
+            .semantics { contentDescription = label }
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        SketchIcon(
+            icon = SketchIcon.BACK,
+            tint = Color.White,
+            modifier = Modifier
+                .size(28.dp)
+                .then(if (forward) Modifier.rotate(180f) else Modifier),
+        )
     }
 }
 
@@ -136,57 +218,3 @@ private fun DrawScope.drawSparkle(c: Offset, r: Float, color: Color) {
     drawPath(path, color)
 }
 
-/** A simple, original trophy drawn with paths; it is static. */
-private fun DrawScope.drawTrophy(center: Offset) {
-    val u = size.height / 230f
-    val cx = center.x
-    val steel = Brush.horizontalGradient(
-        listOf(Color(0xFF2C3A66), Color(0xFF5A6AA0), Color(0xFF2C3A66)),
-        startX = cx - 50 * u,
-        endX = cx + 50 * u,
-    )
-    val dark = Color(0xFF141C3A)
-
-    // Handles
-    val handle = Stroke(width = 7 * u, cap = StrokeCap.Round)
-    for (side in listOf(-1f, 1f)) {
-        val p = Path().apply {
-            moveTo(cx + side * 46 * u, 62 * u)
-            cubicTo(
-                cx + side * 88 * u, 52 * u,
-                cx + side * 84 * u, 110 * u,
-                cx + side * 36 * u, 112 * u,
-            )
-        }
-        drawPath(p, Color(0xFF4A5A90), style = handle)
-    }
-
-    // Cup
-    val cup = Path().apply {
-        moveTo(cx - 52 * u, 56 * u)
-        lineTo(cx + 52 * u, 56 * u)
-        cubicTo(cx + 52 * u, 100 * u, cx + 30 * u, 118 * u, cx + 10 * u, 124 * u)
-        lineTo(cx - 10 * u, 124 * u)
-        cubicTo(cx - 30 * u, 118 * u, cx - 52 * u, 100 * u, cx - 52 * u, 56 * u)
-        close()
-    }
-    drawPath(cup, steel)
-    // Rim and lid
-    drawRoundRect(Color(0xFF3B4A7C), Offset(cx - 56 * u, 50 * u), Size(112 * u, 10 * u), androidx.compose.ui.geometry.CornerRadius(5 * u))
-    drawCircle(Color(0xFF5A6AA0), 5 * u, Offset(cx, 44 * u))
-    // Soft highlight on the cup
-    drawRoundRect(Color.White.copy(alpha = 0.16f), Offset(cx - 34 * u, 66 * u), Size(10 * u, 34 * u), androidx.compose.ui.geometry.CornerRadius(5 * u))
-
-    // Stem
-    drawRect(Color(0xFF3B4A7C), Offset(cx - 7 * u, 124 * u), Size(14 * u, 26 * u))
-    // Dome and base
-    val dome = Path().apply {
-        moveTo(cx - 36 * u, 172 * u)
-        cubicTo(cx - 36 * u, 140 * u, cx - 14 * u, 148 * u, cx, 148 * u)
-        cubicTo(cx + 14 * u, 148 * u, cx + 36 * u, 140 * u, cx + 36 * u, 172 * u)
-        close()
-    }
-    drawPath(dome, steel)
-    drawRoundRect(dark, Offset(cx - 52 * u, 170 * u), Size(104 * u, 30 * u), androidx.compose.ui.geometry.CornerRadius(6 * u))
-    drawRoundRect(Color(0xFF6C7BB0), Offset(cx - 16 * u, 178 * u), Size(32 * u, 14 * u), androidx.compose.ui.geometry.CornerRadius(3 * u))
-}

@@ -636,6 +636,8 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         uiState = uiState.copy(hintPlan = plan, hintStage = 1)
+        // The clock stands still while the explanation is read.
+        stopTimer()
     }
 
     fun hintNext() {
@@ -654,6 +656,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
 
     fun hintDismiss() {
         uiState = uiState.copy(hintPlan = null, hintStage = 0)
+        startTimer()
     }
 
     fun hintApply() {
@@ -663,6 +666,8 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         if (session == null || session.won) {
             return
         }
+
+        startTimer()
 
         // Never apply a stale or wrong deduction: the cell must still be open and the digit right.
         if (session.solution[plan.target] != plan.number) {
@@ -1035,7 +1040,7 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         }
 
         val session = session ?: return
-        if (session.won || uiState.paused || uiState.loading) {
+        if (session.won || uiState.paused || uiState.loading || uiState.hintPlan != null) {
             return
         }
 
