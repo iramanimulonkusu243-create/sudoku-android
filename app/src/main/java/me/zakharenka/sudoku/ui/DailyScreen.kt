@@ -77,7 +77,15 @@ internal fun DailyScreen(
         .replaceFirstChar { it.titlecase(locale) }
 
     ScreenColumn {
-        DailyHero()
+        DailyHero(
+            title = "$monthName ${month.year}",
+            prevLabel = stringResource(R.string.daily_prev),
+            nextLabel = stringResource(R.string.daily_next),
+            canPrev = shownIndex > currentIndex - MAX_MONTHS_BACK,
+            canNext = shownIndex < currentIndex,
+            onPrev = { monthIndex = shownIndex - 1 },
+            onNext = { monthIndex = shownIndex + 1 },
+        )
 
         Spacer(Modifier.height(12.dp))
 
@@ -90,41 +98,6 @@ internal fun DailyScreen(
                 .border(1.dp, colors.gridLine, RoundedCornerShape(24.dp))
                 .padding(16.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                MonthArrow(
-                    label = stringResource(R.string.daily_prev),
-                    forward = false,
-                    enabled = shownIndex > currentIndex - MAX_MONTHS_BACK,
-                    onClick = { monthIndex = shownIndex - 1 },
-                )
-                Column(
-                    modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        text = monthName,
-                        color = colors.ink,
-                        fontSize = 26.sp,
-                        fontFamily = AppFont,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = month.year.toString(),
-                        color = colors.inkSoft,
-                        fontSize = 16.sp,
-                        fontFamily = AppFont,
-                    )
-                }
-                MonthArrow(
-                    label = stringResource(R.string.daily_next),
-                    forward = true,
-                    enabled = shownIndex < currentIndex,
-                    onClick = { monthIndex = shownIndex + 1 },
-                )
-            }
-
-            Spacer(Modifier.height(12.dp))
-
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SketchIcon(
                     icon = SketchIcon.TROPHY,
