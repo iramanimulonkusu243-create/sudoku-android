@@ -119,8 +119,13 @@ private fun MainShell(viewModel: SudokuViewModel) {
                 .fillMaxSize()
                 .windowInsetsPadding(
                     WindowInsets.safeDrawing.only(
-                        androidx.compose.foundation.layout.WindowInsetsSides.Top +
-                            androidx.compose.foundation.layout.WindowInsetsSides.Horizontal,
+                        // The daily banner goes under the status bar.
+                        if (state.tab == AppTab.DAILY) {
+                            androidx.compose.foundation.layout.WindowInsetsSides.Horizontal
+                        } else {
+                            androidx.compose.foundation.layout.WindowInsetsSides.Top +
+                                androidx.compose.foundation.layout.WindowInsetsSides.Horizontal
+                        },
                     ),
                 ),
         ) {

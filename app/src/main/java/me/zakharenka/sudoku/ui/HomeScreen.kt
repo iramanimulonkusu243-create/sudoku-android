@@ -17,6 +17,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -68,6 +73,7 @@ internal fun HomeScreen(
     onPlayDaily: (Long) -> Unit,
 ) {
     val colors = SudokuTheme.colors
+    var showRewards by rememberSaveable { mutableStateOf(false) }
     val zone = remember { ZoneId.systemDefault() }
     val locale = LocalConfiguration.current.locales[0]
     val today = LocalDate.ofEpochDay(state.today)
@@ -101,7 +107,11 @@ internal fun HomeScreen(
                     description = stringResource(R.string.home_settings),
                     onClick = onSettings,
                 )
-                PointsPill(points = state.totalPoints)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PointsPill(points = state.totalPoints)
+                    Spacer(Modifier.width(8.dp))
+                    RewardsButton(onClick = { showRewards = true })
+                }
             }
 
             Text(
@@ -150,6 +160,10 @@ internal fun HomeScreen(
             }
             NewGameButton(hasCurrentGame = state.canContinue, onClick = onNewGame)
         }
+    }
+
+    if (showRewards) {
+        RewardsDialog(state = state, onDismiss = { showRewards = false })
     }
 }
 
