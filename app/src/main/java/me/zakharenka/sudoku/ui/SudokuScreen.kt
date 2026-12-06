@@ -435,6 +435,17 @@ private fun GamePanel(
     onOpenSettings: () -> Unit,
     viewModel: SudokuViewModel,
 ) {
+    state.hintPlan?.let { plan ->
+        HintSheet(
+            plan = plan,
+            stage = state.hintStage,
+            onNext = viewModel::hintNext,
+            onBack = viewModel::hintBack,
+            onApply = viewModel::hintApply,
+            onDismiss = viewModel::hintDismiss,
+        )
+    }
+
     val board: @Composable () -> Unit = {
         BoardBox(
             state = state,
@@ -590,6 +601,10 @@ private fun BoardBox(
                         completion = state.completionFlash,
                         digitFlash = state.digitFlash,
                     )
+
+                    state.hintPlan?.let { plan ->
+                        HintBoardOverlay(plan = plan, stage = state.hintStage)
+                    }
 
                     SudokuBoardFrame()
                 }

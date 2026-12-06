@@ -66,6 +66,9 @@ data class GameUiState(
     val completionFlash: CompletionFlash? = null,
     /** Digit whose cells are shown in yellow because its key was tapped on a filled cell (0 = none). */
     val highlightDigit: Int = 0,
+    /** Guided hint being explained (null = none) and its stage 1..3. */
+    val hintPlan: me.zakharenka.sudoku.game.HintPlan? = null,
+    val hintStage: Int = 0,
     /** Digit "painted" onto empty cells by tapping them after a long press on its key (0 = none). */
     val brushDigit: Int = 0,
     /** Bumped when a tap outside the keypad must still play the key sound. */
@@ -610,13 +613,63 @@ class SudokuViewModel(application: Application) : AndroidViewModel(application) 
         restoreGame(fresh, startPaused = false)
     }
 
+    /**
+     * "Indice" button: explains one real deduction in three stages. Nothing is placed before the
+     * player taps "Appliquer". When only advanced techniques remain, the hint is applied directly.
+     */
     fun hint() {
-        if (uiState.loading || uiState.paused) {
+        if (uiState.loading || uiState.paused || uiState.hintPlan != null) {
             return
         }
 
         val session = session ?: return
-        val outcome = session.hint()
+        if (session.won || session.hintsRemaining <= 0) {
+            return
+        }
+
+        val plan = me.zakharenka.sudoku.game.HintEngine.find(session.knownDigits(), session.selected)
+        if (plan == null) {
+            val outcome = session.hint()
+            if (outcome.changed) audio.play(Sfx.HINT)
+            handleOutcome(session, outcome)
+            return
+        }
+
+        uiState = uiState.copy(hintPlan = plan, hintStage = 1)
+    }
+
+    fun hintNext() {
+        val stage = uiState.hintStage
+        if (uiState.hintPlan != null && stage in 1..2) {
+            uiState = uiState.copy(hintStage = stage + 1)
+        }
+    }
+
+    fun hintBack() {
+        val stage = uiState.hintStage
+        if (uiState.hintPlan != null && stage in 2..3) {
+            uiState = uiState.copy(hintStage = stage - 1)
+        }
+    }
+
+    fun hintDismiss() {
+        uiState = uiState.copy(hintPlan = null, hintStage = 0)
+    }
+
+    fun hintApply() {
+        val plan = uiState.hintPlan ?: return
+        val session = session
+        uiState = uiState.copy(hintPlan = null, hintStage = 0)
+        if (session == null || session.won) {
+            return
+        }
+
+        // Never apply a stale or wrong deduction: the cell must still be open and the digit right.
+        if (session.solution[plan.target] != plan.number) {
+            return
+        }
+
+        val outcome = session.hintAt(plan.target)
         if (outcome.changed) audio.play(Sfx.HINT)
         handleOutcome(session, outcome)
     }

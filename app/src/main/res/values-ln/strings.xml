@@ -119,4 +119,18 @@
     <string name="settings_music">Miziki ya lisano</string>
     <string name="settings_volume">Volume</string>
     <string name="settings_victory_celebrations">Esengo ya kolonga</string>
+    <string name="hint_title_last">Case ya suka oyo etikali</string>
+    <string name="hint_title_naked">Motuya se moko ekoki</string>
+    <string name="hint_stage1_desc">Tala ba case oyo mpe esika na yango</string>
+    <string name="hint_region_row">molongo oyo</string>
+    <string name="hint_region_column">kolono oyo</string>
+    <string name="hint_region_box">bloc oyo</string>
+    <string name="hint_stage2_hidden">Na %1$s, case moko kaka etikali mpo na motuya %2$s</string>
+    <string name="hint_stage2_last">Na %1$s, ba motuya nyonso longola %2$s ezali déjà na esika</string>
+    <string name="hint_stage2_naked">Ba chiffre mosusu ezali déjà na molongo, kolono mpe bloc ya case oyo</string>
+    <string name="hint_stage3">Case oyo ekoki kozala kaka motuya %1$s, mpo ezali nzela moko ekoki</string>
+    <string name="hint_stage3_naked">Case oyo ekoki kozala na kaka %1$s, mpo ba chiffre mosusu nyonso ezali déjà zingazinga na yango</string>
+    <string name="hint_next">Kokoba</string>
+    <string name="hint_back">Zonga</string>
+    <string name="hint_apply">Salela</string>
 </resources>

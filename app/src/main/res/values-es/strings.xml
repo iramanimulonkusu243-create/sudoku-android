@@ -127,4 +127,18 @@
     <string name="settings_music">Música de ambiente</string>
     <string name="settings_volume">Volumen</string>
     <string name="settings_victory_celebrations">Celebración de victoria</string>
+    <string name="hint_title_last">Última celda restante</string>
+    <string name="hint_title_naked">Único número posible</string>
+    <string name="hint_stage1_desc">Fíjate en estas celdas y su zona</string>
+    <string name="hint_region_row">esta fila</string>
+    <string name="hint_region_column">esta columna</string>
+    <string name="hint_region_box">este bloque</string>
+    <string name="hint_stage2_hidden">En %1$s solo queda una celda para el candidato %2$s</string>
+    <string name="hint_stage2_last">En %1$s todos los números excepto el %2$s ya están colocados</string>
+    <string name="hint_stage2_naked">Los demás dígitos ya aparecen en la fila, la columna y el bloque de esta celda</string>
+    <string name="hint_stage3">Esta celda solo puede ser el candidato %1$s, porque es la única opción posible</string>
+    <string name="hint_stage3_naked">Esta celda solo puede contener el %1$s, porque los demás dígitos ya están colocados a su alrededor</string>
+    <string name="hint_next">Siguiente</string>
+    <string name="hint_back">Atrás</string>
+    <string name="hint_apply">Aplicar</string>
 </resources>

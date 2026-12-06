@@ -127,4 +127,18 @@
     <string name="settings_music">Musique d\'ambiance</string>
     <string name="settings_volume">Volume</string>
     <string name="settings_victory_celebrations">Célébration de victoire</string>
+    <string name="hint_title_last">Dernière cellule restante</string>
+    <string name="hint_title_naked">Seul chiffre possible</string>
+    <string name="hint_stage1_desc">Remarquez ces cellules et leur zone respective</string>
+    <string name="hint_region_row">cette rangée</string>
+    <string name="hint_region_column">cette colonne</string>
+    <string name="hint_region_box">ce bloc</string>
+    <string name="hint_stage2_hidden">Dans %1$s, il ne reste qu\'une seule cellule pour le candidat %2$s</string>
+    <string name="hint_stage2_last">Dans %1$s, tous les chiffres sauf le %2$s sont déjà placés</string>
+    <string name="hint_stage2_naked">Les autres chiffres sont déjà présents dans la rangée, la colonne et le bloc de cette cellule</string>
+    <string name="hint_stage3">Cette cellule ne peut être candidate que %1$s, car c\'est la seule option possible</string>
+    <string name="hint_stage3_naked">Cette cellule ne peut contenir que le %1$s, car tous les autres chiffres sont déjà placés autour</string>
+    <string name="hint_next">Suivant</string>
+    <string name="hint_back">Retour</string>
+    <string name="hint_apply">Appliquer</string>
 </resources>

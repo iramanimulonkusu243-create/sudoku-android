@@ -127,4 +127,18 @@
     <string name="settings_music">Ambient music</string>
     <string name="settings_volume">Volume</string>
     <string name="settings_victory_celebrations">Victory celebration</string>
+    <string name="hint_title_last">Last remaining cell</string>
+    <string name="hint_title_naked">Only possible number</string>
+    <string name="hint_stage1_desc">Notice these cells and their zone</string>
+    <string name="hint_region_row">this row</string>
+    <string name="hint_region_column">this column</string>
+    <string name="hint_region_box">this box</string>
+    <string name="hint_stage2_hidden">In %1$s, only one cell remains for candidate %2$s</string>
+    <string name="hint_stage2_last">In %1$s, every number except %2$s is already placed</string>
+    <string name="hint_stage2_naked">The other digits already appear in the row, column and box of this cell</string>
+    <string name="hint_stage3">This cell can only be candidate %1$s, because it is the only possible option</string>
+    <string name="hint_stage3_naked">This cell can only contain %1$s, because all the other digits are already placed around it</string>
+    <string name="hint_next">Next</string>
+    <string name="hint_back">Back</string>
+    <string name="hint_apply">Apply</string>
 </resources>
