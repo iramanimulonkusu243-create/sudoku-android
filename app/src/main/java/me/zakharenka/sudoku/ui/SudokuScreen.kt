@@ -164,6 +164,8 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
     val winDismissed = dismissedGameId == state.gameId
     val keyboardFocus = remember { FocusRequester() }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val levelLabel = stringResource(state.difficulty.labelRes())
+    val shareLabel = stringResource(R.string.action_share)
 
     OpenCloseSound(dialogOpen)
 
@@ -263,7 +265,7 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
                     onShare = {
                         val level = state.dailyEpochDay?.let {
                             java.time.LocalDate.ofEpochDay(it).toString()
-                        } ?: context.getString(state.difficulty.labelRes())
+                        } ?: levelLabel
                         val grid = (0 until 9).joinToString("\n") { r ->
                             (0 until 9).joinToString(" ") { c ->
                                 state.cells.getOrNull(r * 9 + c)
@@ -276,7 +278,7 @@ fun SudokuScreen(viewModel: SudokuViewModel = viewModel()) {
                             putExtra(android.content.Intent.EXTRA_TEXT, "Sudoku Key · $level\n\n$grid")
                         }
                         context.startActivity(
-                            android.content.Intent.createChooser(send, context.getString(R.string.action_share)),
+                            android.content.Intent.createChooser(send, shareLabel),
                         )
                     },
                     onSettings = { showSettings = true },
